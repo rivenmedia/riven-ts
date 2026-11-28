@@ -39,7 +39,7 @@ export async function enqueueRequestSubtitles({
     },
     {
       children: childNodes,
-      opts: { parent },
+      opts: { parent, ignoreDependencyOnFailure: true },
     },
   );
 
