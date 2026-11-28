@@ -26,3 +26,8 @@ export function sumJobCounts(counts: readonly JobCounts[]): JobCounts {
 
   return total;
 }
+
+/** Whether any job, in any state, is counted. */
+export function hasJobs(counts: JobCounts): boolean {
+  return JOB_STATES.some((state) => counts[state] > 0);
+}

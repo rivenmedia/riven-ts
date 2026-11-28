@@ -1,8 +1,13 @@
 "use client";
 
+import { useState } from "react";
+
+import { Label } from "#components/_ui/label.tsx";
+import { Switch } from "#components/_ui/switch.tsx";
 import {
   Table,
   TableBody,
+  TableCell,
   TableHead,
   TableHeader,
   TableRow,
@@ -10,6 +15,7 @@ import {
 import { EmptyState } from "#components/empty-state/empty-state.tsx";
 
 import { groupQueues } from "../../_utilities/group-queues.ts";
+import { hasJobs } from "../../_utilities/job-counts.ts";
 import { PluginGroupRows } from "./plugin-group-rows.tsx";
 import { COUNT_COLUMNS, QueueRow, STICKY_CELL_CLASSES } from "./queue-row.tsx";
 
@@ -19,6 +25,8 @@ export interface QueuesTableProps {
   queues: readonly QueueSummary[];
   locale: string;
 }
+
+const queueHasJobs = (queue: QueueSummary) => hasJobs(queue.counts);
 
 const pluralise = (count: number, noun: string) =>
   `${count.toString()} ${noun}${count === 1 ? "" : "s"}`;
@@ -39,11 +47,14 @@ function SectionHeading({ children }: { children: string }) {
 
 /** Every queue, in flows, sandboxed jobs and collapsible plugin groups. */
 export function QueuesTable({ queues, locale }: QueuesTableProps) {
+  const [showEmpty, setShowEmpty] = useState(false);
+
   if (queues.length === 0) {
     return <EmptyState message="No queues yet" />;
   }
 
-  const { flows, sandboxed, plugins } = groupQueues(queues);
+  const visibleQueues = showEmpty ? queues : queues.filter(queueHasJobs);
+  const { flows, sandboxed, plugins } = groupQueues(visibleQueues);
   const pluginQueueCount = plugins.reduce(
     (total, group) => total + group.queues.length,
     0,
@@ -56,8 +67,19 @@ export function QueuesTable({ queues, locale }: QueuesTableProps) {
           All queues
         </h2>
         <span className="text-muted-foreground text-sm">
-          {pluralise(queues.length, "queue")}
+          {pluralise(visibleQueues.length, "queue")}
         </span>
+      </div>
+      <div className="mb-3 flex items-center gap-2">
+        <Switch
+          id="show-empty-queues"
+          size="sm"
+          checked={showEmpty}
+          onCheckedChange={setShowEmpty}
+        />
+        <Label htmlFor="show-empty-queues" className="text-sm font-normal">
+          Show empty queues
+        </Label>
       </div>
       <div className="rounded-lg border">
         <Table className="min-w-[66rem] table-fixed">
@@ -81,6 +103,16 @@ export function QueuesTable({ queues, locale }: QueuesTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {visibleQueues.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={COUNT_COLUMNS.length + 1}
+                  className="text-muted-foreground text-center"
+                >
+                  No queues have any jobs
+                </TableCell>
+              </TableRow>
+            ) : null}
             {flows.length > 0 ? (
               <>
                 <SectionHeading>

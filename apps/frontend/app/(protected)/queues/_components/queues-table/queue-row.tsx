@@ -73,9 +73,6 @@ export function QueueRow({ queue, locale, indented = false }: QueueRowProps) {
           </Link>
           {queue.isPaused ? <Badge variant="outline">Paused</Badge> : null}
         </div>
-        <div className="text-muted-foreground font-mono text-xs">
-          {queue.name}
-        </div>
       </TableCell>
       <CountCells counts={queue.counts} locale={locale} />
     </TableRow>

@@ -3,8 +3,11 @@ import { expect } from "storybook/test";
 import { preview } from "#.storybook/preview.tsx";
 
 import { getQueues } from "../../_data/queue-data.ts";
+import { emptyJobCounts } from "../../_utilities/job-counts.ts";
 import { queueHref } from "../../_utilities/queue-routes.ts";
 import { QueuesTable } from "./queues-table.tsx";
+
+import type { QueueSummary } from "../../_types/job-queue.ts";
 
 const meta = preview.meta({
   title: "Pages / Queues / Components / QueuesTable",
@@ -32,16 +35,23 @@ Default.test(
     const toggle = canvas.getByRole("button", { name: /^Expand StremThru\b/u });
 
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(canvas.queryAllByText(/^riven\..*stremthru/u)).toHaveLength(0);
 
+    const stremthruLinks = () =>
+      canvas
+        .queryAllByRole("link")
+        .filter((link) => link.getAttribute("href")?.includes("stremthru"));
+
+    await expect(stremthruLinks()).toHaveLength(0);
+
+    await userEvent.click(
+      canvas.getByRole("switch", { name: "Show empty queues" }),
+    );
     await userEvent.click(toggle);
 
     await expect(
       canvas.getByRole("button", { name: /^Collapse StremThru\b/u }),
     ).toHaveAttribute("aria-expanded", "true");
-    await expect(canvas.getAllByText(/^riven\..*\[stremthru\]$/u)).toHaveLength(
-      6,
-    );
+    await expect(stremthruLinks()).toHaveLength(6);
   },
 );
 
@@ -66,6 +76,37 @@ Default.test("Marks a paused queue", async ({ canvas }) => {
 
   await expect(link.parentElement).toHaveTextContent("Paused");
 });
+
+const withoutJobs = (queue: QueueSummary): QueueSummary => ({
+  ...queue,
+  counts: emptyJobCounts(),
+});
+
+export const WithIdleQueues = meta.story({
+  args: {
+    queues: getQueues().map((queue, index) =>
+      index % 4 === 0 ? withoutJobs(queue) : queue,
+    ),
+  },
+});
+
+WithIdleQueues.test(
+  "Hides queues without jobs until asked to show them",
+  async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("switch", { name: "Show empty queues" });
+    const total = canvas.getByRole("heading", {
+      name: "All queues",
+    }).nextElementSibling;
+
+    await expect(toggle).not.toBeChecked();
+    await expect(total).toHaveTextContent("24 queues");
+
+    await userEvent.click(toggle);
+
+    await expect(toggle).toBeChecked();
+    await expect(total).toHaveTextContent("32 queues");
+  },
+);
 
 export const Empty = meta.story({ args: { queues: [] } });
 

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { emptyJobCounts, sumJobCounts } from "./job-counts.ts";
+import { emptyJobCounts, hasJobs, sumJobCounts } from "./job-counts.ts";
 
 it("sums no counts to the empty counts", () => {
   expect(sumJobCounts([])).toStrictEqual(emptyJobCounts());
@@ -16,4 +16,12 @@ it("adds counts per state", () => {
     failed: 1,
     waiting: 4,
   });
+});
+
+it("has no jobs when every count is zero", () => {
+  expect(hasJobs(emptyJobCounts())).toBe(false);
+});
+
+it("has jobs when any state is counted", () => {
+  expect(hasJobs({ ...emptyJobCounts(), completed: 1 })).toBe(true);
 });
