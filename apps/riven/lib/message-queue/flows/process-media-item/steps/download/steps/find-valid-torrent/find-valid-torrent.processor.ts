@@ -4,6 +4,7 @@ import assert from "node:assert";
 
 import { createJobParentConfig } from "#message-queue/utilities/create-job-parent-config.ts";
 import { filterChildrenValues } from "#message-queue/utilities/filter-children-values.ts";
+import { contextOf } from "#message-queue/utilities/job-context.ts";
 import { getPluginEventSubscribers } from "#state-machines/main-runner/utilities/get-plugin-event-subscribers.ts";
 import { logger } from "#utilities/logger/logger.ts";
 
@@ -12,6 +13,7 @@ import { attemptInfoHashDownload } from "./utilities/attempt-infohash-download.t
 import { formatReattemptTime } from "./utilities/format-reattempt-time.ts";
 
 import type { StreamService } from "#database/services/stream/stream.service.ts";
+import type { JobContext } from "#message-queue/utilities/job-context.ts";
 import type { FindValidTorrentFlow } from "./find-valid-torrent.schema.ts";
 import type { RivenPlugin } from "@repo/util-plugin-sdk";
 import type { MediaItem } from "@repo/util-plugin-sdk/dto/entities";
@@ -30,6 +32,10 @@ export interface FindValidTorrentContext {
   mediaItem: MediaItem;
   infoHashes: string[];
   parent: ParentOptions;
+  /**
+   * The job's context, passed on to the child jobs it enqueues.
+   */
+  rivenContext: JobContext;
   streamService: StreamService;
   availableDownloaders: RivenPlugin[];
   /**
@@ -82,6 +88,7 @@ export const findValidTorrentProcessor =
         mediaItem,
         infoHashes,
         parent: createJobParentConfig(job),
+        rivenContext: contextOf(job),
         streamService,
         availableDownloaders: getPluginEventSubscribers(
           "riven.media-item.download.requested",

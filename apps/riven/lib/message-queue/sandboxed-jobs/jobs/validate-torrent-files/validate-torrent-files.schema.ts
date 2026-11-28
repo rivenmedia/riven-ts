@@ -6,10 +6,12 @@ import { MatchedFile } from "#message-queue/flows/process-media-item/steps/downl
 import { MapItemsToFilesSandboxedJob } from "#message-queue/sandboxed-jobs/jobs/map-items-to-files/map-items-to-files.schema.ts";
 import { createSandboxedJobSchema } from "#message-queue/sandboxed-jobs/utilities/create-sandboxed-job-schema.ts";
 import { createFlowJobBuilder } from "#message-queue/utilities/create-flow-job-builder.ts";
+import { JobContext } from "#message-queue/utilities/job-context.ts";
 
 export const ValidateTorrentFilesSandboxedJob = createSandboxedJobSchema(
   "download-item.validate-torrent-files",
   {
+    context: JobContext.required({ mediaItemId: true }),
     children: MapItemsToFilesSandboxedJob.shape.output,
     output: z.discriminatedUnion("success", [
       z.object({

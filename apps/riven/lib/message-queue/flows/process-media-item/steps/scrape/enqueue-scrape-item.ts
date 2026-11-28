@@ -32,6 +32,8 @@ export async function enqueueScrapeItem({
     return null;
   }
 
+  const rivenContext = { mediaItemId: item.id };
+
   const childNodes = subscribers.map((plugin) =>
     createPluginFlowJob(
       MediaItemScrapeRequestedEvent,
@@ -39,6 +41,8 @@ export async function enqueueScrapeItem({
       plugin.name.description ?? "unknown",
       { item },
       { ignoreDependencyOnFailure: true },
+      [],
+      rivenContext,
     ),
   );
 
@@ -57,6 +61,7 @@ export async function enqueueScrapeItem({
             children: childNodes,
             opts: {
               ignoreDependencyOnFailure: true,
+              rivenContext,
             },
           },
         ),
@@ -64,6 +69,7 @@ export async function enqueueScrapeItem({
       opts: {
         parent,
         continueParentOnFailure: true,
+        rivenContext,
         attempts,
         backoff: {
           type: "custom",
