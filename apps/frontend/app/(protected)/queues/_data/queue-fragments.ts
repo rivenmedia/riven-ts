@@ -94,6 +94,7 @@ export const JOB_FLOW_ENTRY_FRAGMENT = gql`
     queueName
     state
     parentId
+    parentQueueName
     failureIgnoredByParent
     hiddenChildCount
   }

@@ -190,39 +190,48 @@ const toFlowNode = (entry: JobFlowEntryFragment): FlowNodeDraft => ({
   children: [],
 });
 
+/** Identifies a job in a flow, as a job's ID is only unique within its queue. */
+const flowNodeKey = (queueName: string, id: string) =>
+  JSON.stringify([queueName, id]);
+
 /**
  * Rebuilds a flow tree from its flat list, whose root is the entry without a parent.
  *
- * Riven lists the flow depth first, each node before its children. A job's ID is only unique within its queue, so
- * each entry's parent is the nearest node above it, on the path from the root, with that ID.
+ * Each entry names its parent by queue and ID, so the list can come in any order. Children keep their order in the
+ * list.
  */
 export function toFlowTree(entries: readonly JobFlowEntryFragment[]): FlowNode {
-  const [rootEntry, ...childEntries] = entries;
+  const nodes = new Map(
+    entries.map((entry) => [
+      flowNodeKey(entry.queueName, entry.id),
+      toFlowNode(entry),
+    ]),
+  );
+  const rootEntry = entries.find(({ parentId }) => parentId === null);
+  const root =
+    rootEntry && nodes.get(flowNodeKey(rootEntry.queueName, rootEntry.id));
 
-  if (rootEntry?.parentId !== null) {
-    throw new Error("A flow must start with its root job");
+  if (!root) {
+    throw new Error("A flow needs a root job");
   }
 
-  const root = toFlowNode(rootEntry);
-  const path: FlowNodeDraft[] = [root];
-
-  for (const entry of childEntries) {
-    while (path.length > 0 && path.at(-1)?.id !== entry.parentId) {
-      path.pop();
+  for (const entry of entries) {
+    if (entry.parentId === null) {
+      continue;
     }
 
-    const parent = path.at(-1);
+    const node = nodes.get(flowNodeKey(entry.queueName, entry.id));
+    const parent = nodes.get(
+      flowNodeKey(entry.parentQueueName ?? "", entry.parentId),
+    );
 
-    if (!parent) {
+    if (!node || !parent) {
       throw new Error(
-        `Flow job ${entry.queueName} #${entry.id} has no parent before it`,
+        `Flow job ${entry.queueName} #${entry.id} has no parent in the flow`,
       );
     }
 
-    const node = toFlowNode(entry);
-
     parent.children.push(node);
-    path.push(node);
   }
 
   return root;

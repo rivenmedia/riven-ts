@@ -172,7 +172,7 @@ export const toQueueJobPageResult = (page: JobPage): QueueJobPageFragment => ({
 /** Flattens a flow depth first, each node before its children, as Riven does. */
 function toFlowEntries(
   node: FlowNode,
-  parentId: string | null = null,
+  parent?: FlowNode,
 ): JobFlowEntryFragment[] {
   return [
     {
@@ -180,11 +180,12 @@ function toFlowEntries(
       id: node.id,
       queueName: node.queueName,
       state: toGraphQLJobState(node.state),
-      parentId,
+      parentId: parent?.id ?? null,
+      parentQueueName: parent?.queueName ?? null,
       failureIgnoredByParent: node.failureIgnoredByParent ?? false,
       hiddenChildCount: node.hiddenChildCount,
     },
-    ...node.children.flatMap((child) => toFlowEntries(child, node.id)),
+    ...node.children.flatMap((child) => toFlowEntries(child, node)),
   ];
 }
 

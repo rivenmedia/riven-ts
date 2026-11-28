@@ -50,7 +50,10 @@ const queueJob = (overrides: Partial<QueueJobFragment> = {}) =>
   }) satisfies QueueJobFragment;
 
 const flowEntry = (
-  entry: Pick<JobFlowEntryFragment, "id" | "queueName" | "state" | "parentId">,
+  entry: Pick<
+    JobFlowEntryFragment,
+    "id" | "queueName" | "state" | "parentId" | "parentQueueName"
+  >,
   failureIgnoredByParent = false,
 ) =>
   ({
@@ -67,18 +70,21 @@ it("rebuilds job 48213's flow from a flat list, with children in list order", ()
       queueName: "process-item-request",
       state: "COMPLETED",
       parentId: null,
+      parentQueueName: null,
     }),
     flowEntry({
       id: "48190",
       queueName: "process-media-item",
       state: "WAITING_CHILDREN",
       parentId: "48177",
+      parentQueueName: "process-item-request",
     }),
     flowEntry({
       id: "48213",
       queueName: "scrape-item",
       state: "FAILED",
       parentId: "48190",
+      parentQueueName: "process-media-item",
     }),
     flowEntry(
       {
@@ -86,6 +92,7 @@ it("rebuilds job 48213's flow from a flat list, with children in list order", ()
         queueName: "riven.media-item.scrape.requested.plugin[torrentio]",
         state: "FAILED",
         parentId: "48213",
+        parentQueueName: "scrape-item",
       },
       true,
     ),
@@ -94,12 +101,14 @@ it("rebuilds job 48213's flow from a flat list, with children in list order", ()
       queueName: "riven.media-item.scrape.requested.plugin[comet]",
       state: "COMPLETED",
       parentId: "48213",
+      parentQueueName: "scrape-item",
     }),
     flowEntry({
       id: "48216",
       queueName: "parse-scrape-results",
       state: "COMPLETED",
       parentId: "48213",
+      parentQueueName: "scrape-item",
     }),
   ];
 
@@ -108,34 +117,52 @@ it("rebuilds job 48213's flow from a flat list, with children in list order", ()
   );
 });
 
-it("links a child to its parent in the flow when ids repeat across queues", () => {
+it("links each job to its parent by queue and id, in any order", () => {
   const tree = toFlowTree([
+    flowEntry({
+      id: "9",
+      queueName: "process-item-request",
+      state: "FAILED",
+      parentId: "7",
+      parentQueueName: "scrape-item",
+    }),
     flowEntry({
       id: "7",
       queueName: "process-item-request",
-      state: "COMPLETED",
+      state: "WAITING_CHILDREN",
       parentId: null,
+      parentQueueName: null,
     }),
     flowEntry({
       id: "7",
       queueName: "scrape-item",
-      state: "COMPLETED",
+      state: "WAITING_CHILDREN",
       parentId: "7",
+      parentQueueName: "process-item-request",
     }),
     flowEntry({
-      id: "9",
+      id: "5",
       queueName: "parse-scrape-results",
       state: "COMPLETED",
       parentId: "7",
+      parentQueueName: "process-item-request",
     }),
   ]);
 
-  expect(tree.children.map((child) => child.queueName)).toStrictEqual([
-    "scrape-item",
-  ]);
-  expect(
-    tree.children[0]?.children.map((child) => child.queueName),
-  ).toStrictEqual(["parse-scrape-results"]);
+  expect(tree).toMatchObject({
+    id: "7",
+    queueName: "process-item-request",
+    children: [
+      {
+        id: "7",
+        queueName: "scrape-item",
+        children: [
+          { id: "9", queueName: "process-item-request", children: [] },
+        ],
+      },
+      { id: "5", queueName: "parse-scrape-results", children: [] },
+    ],
+  });
 });
 
 it("builds a movie's details path", () => {
