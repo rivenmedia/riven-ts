@@ -49,6 +49,7 @@ const meta = preview.meta({
     liveStatus: getLiveStatus(),
     now: FIXTURE_NOW,
     locale: "en-GB",
+    canManage: true,
   },
 });
 
@@ -180,6 +181,21 @@ Disconnected.test("Turns actions off", async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name })).toBeDisabled();
   }
 });
+
+export const ReadOnly = meta.story({
+  args: { canManage: false, initialSelectedIds: ["49012", "48702"] },
+});
+
+ReadOnly.test(
+  "Turns actions off without the manage permission",
+  async ({ canvas }) => {
+    await expect(canvas.queryByText(/^Showing data from/u)).toBeNull();
+
+    for (const name of ["Retry", "Remove", "Pause queue", "Clean"]) {
+      await expect(canvas.getByRole("button", { name })).toBeDisabled();
+    }
+  },
+);
 
 export const ChildJobPreselected = meta.story({
   args: { initialSelectedIds: ["48998", "49012", "48702"] },

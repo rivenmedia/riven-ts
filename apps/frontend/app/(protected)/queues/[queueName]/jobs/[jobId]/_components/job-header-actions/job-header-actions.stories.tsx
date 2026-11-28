@@ -12,6 +12,7 @@ const meta = preview.meta({
     queueLabel: "Process media item",
     canRetry: true,
     canRemove: true,
+    canManage: true,
     disabled: false,
     onRetry: fn(),
     onRemove: fn(),
@@ -56,6 +57,19 @@ CopyOnly.test("Offers only Copy link", async ({ canvas }) => {
   await expect(canvas.queryByRole("button", { name: "Retry" })).toBeNull();
   await expect(canvas.queryByRole("button", { name: "Remove" })).toBeNull();
 });
+
+export const ReadOnly = meta.story({ args: { canManage: false } });
+
+ReadOnly.test(
+  "Turns Retry and Remove off but keeps Copy link",
+  async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Retry" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Remove" })).toBeDisabled();
+    await expect(
+      canvas.getByRole("button", { name: "Copy link" }),
+    ).toBeEnabled();
+  },
+);
 
 export const Disabled = meta.story({ args: { disabled: true } });
 

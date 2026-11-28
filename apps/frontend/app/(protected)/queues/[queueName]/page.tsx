@@ -1,11 +1,13 @@
+import { DateTime } from "luxon";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, unauthorized } from "next/navigation";
 
+import { authClient } from "#lib/auth/client.ts";
 import { resolveLocale } from "#lib/utils/resolve-locale.ts";
 
 import { getJobs, getQueue } from "../_data/queue-data.ts";
 // The live status and the fixture clock stay until the live views replace them
-import { getLiveStatus, getNow } from "../_fixtures/fixture-data.ts";
+import { getLiveStatus } from "../_fixtures/fixture-data.ts";
 import { parseJobStateParam } from "../_utilities/job-states.ts";
 import {
   decodeRouteParam,
@@ -23,7 +25,23 @@ export default async function QueueRoute({
     headers(),
   ]);
 
-  const queue = await getQueue(decodeRouteParam(rawQueueName));
+  const authData = await authClient.getSession({
+    fetchOptions: {
+      throw: true,
+    },
+  });
+
+  if (!authData?.user) {
+    unauthorized();
+  }
+
+  const [queue, { data: canManage }] = await Promise.all([
+    getQueue(decodeRouteParam(rawQueueName)),
+    authClient.admin.hasPermission({
+      permissions: { queue: ["manage"] },
+      userId: authData.user.id,
+    }),
+  ]);
 
   if (!queue) {
     notFound();
@@ -39,7 +57,8 @@ export default async function QueueRoute({
       state={state}
       jobPage={jobPage}
       liveStatus={getLiveStatus()}
-      now={getNow()}
+      canManage={Boolean(canManage?.success)}
+      now={DateTime.utc().toISO()}
       locale={resolveLocale(headersList.get("accept-language"))}
     />
   );

@@ -20,12 +20,12 @@ export default async function QueuesLayout({
     unauthorized();
   }
 
-  const { data: canManageSettings } = await authClient.admin.hasPermission({
-    permissions: { instance: ["manage-settings"] },
+  const { data: canReadQueues } = await authClient.admin.hasPermission({
+    permissions: { queue: ["read"] },
     userId: authData.user.id,
   });
 
-  if (!canManageSettings?.success) {
+  if (!canReadQueues?.success) {
     unauthorized();
   }
 

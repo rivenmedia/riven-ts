@@ -55,6 +55,7 @@ const meta = preview.meta({
     liveStatus: getLiveStatus(),
     now: FIXTURE_NOW,
     locale: "en-GB",
+    canManage: true,
   },
   parameters: { layout: "fullscreen" },
 });
@@ -208,6 +209,18 @@ Disconnected.test("Turns actions off", async ({ canvas }) => {
   for (const name of ["Retry", "Remove", "Copy link"]) {
     await expect(canvas.getByRole("button", { name })).toBeDisabled();
   }
+});
+
+export const ReadOnly = meta.story({
+  args: { ...props("process-media-item", "49012"), canManage: false },
+});
+
+ReadOnly.test("Turns Retry and Remove off", async ({ canvas }) => {
+  for (const name of ["Retry", "Remove"]) {
+    await expect(canvas.getByRole("button", { name })).toBeDisabled();
+  }
+
+  await expect(canvas.getByRole("button", { name: "Copy link" })).toBeEnabled();
 });
 
 export const Mobile = meta.story({

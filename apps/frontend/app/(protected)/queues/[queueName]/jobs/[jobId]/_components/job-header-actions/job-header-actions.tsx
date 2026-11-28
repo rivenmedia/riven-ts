@@ -13,6 +13,8 @@ export interface JobHeaderActionsProps {
   queueLabel: string;
   canRetry: boolean;
   canRemove: boolean;
+  /** Whether the reader may change jobs. Copy link needs no permission. */
+  canManage: boolean;
   disabled: boolean;
   onRetry: () => void;
   onRemove: () => void;
@@ -25,12 +27,14 @@ export function JobHeaderActions({
   queueLabel,
   canRetry,
   canRemove,
+  canManage,
   disabled,
   onRetry,
   onRemove,
   onCopyLink,
 }: JobHeaderActionsProps) {
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
+  const isMutationDisabled = disabled || !canManage;
 
   return (
     <>
@@ -39,7 +43,7 @@ export function JobHeaderActions({
           type="button"
           variant="outline"
           size="sm"
-          disabled={disabled}
+          disabled={isMutationDisabled}
           onClick={onRetry}
         >
           <RotateCcw aria-hidden="true" />
@@ -51,7 +55,7 @@ export function JobHeaderActions({
           type="button"
           variant="outline"
           size="sm"
-          disabled={disabled}
+          disabled={isMutationDisabled}
           onClick={() => {
             setIsRemoveOpen(true);
           }}

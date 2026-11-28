@@ -34,6 +34,8 @@ export interface JobPageProps {
   job: JobDetail;
   queue: QueueSummary;
   liveStatus: LiveStatus;
+  /** Whether the reader holds the queue manage permission. */
+  canManage: boolean;
   /** ISO 8601. Running durations are measured from this. */
   now: string;
   locale: string;
@@ -56,7 +58,14 @@ const copyLink = async () => {
 };
 
 /** One job: its failure, logs, data, summary and flow. */
-export function JobPage({ job, queue, liveStatus, now, locale }: JobPageProps) {
+export function JobPage({
+  job,
+  queue,
+  liveStatus,
+  canManage,
+  now,
+  locale,
+}: JobPageProps) {
   const router = useRouter();
   const [isUpdatesPaused, setIsUpdatesPaused] = useState(false);
   const displayName = getQueueDisplayName(queue.name);
@@ -115,6 +124,7 @@ export function JobPage({ job, queue, liveStatus, now, locale }: JobPageProps) {
               queueLabel={displayName}
               canRetry={isTopLevel && job.state === "failed"}
               canRemove={isTopLevel && job.state !== "active"}
+              canManage={canManage}
               disabled={!isActionable}
               onRetry={handleRetry}
               onRemove={handleRemove}

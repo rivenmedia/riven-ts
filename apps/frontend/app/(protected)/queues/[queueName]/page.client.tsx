@@ -36,6 +36,8 @@ export interface QueuePageProps {
   state: JobState;
   jobPage: JobPage;
   liveStatus: LiveStatus;
+  /** Whether the reader holds the queue manage permission. */
+  canManage: boolean;
   /** ISO 8601. Relative times and durations are measured from this. */
   now: string;
   locale: string;
@@ -51,6 +53,7 @@ export function QueuePage({
   state,
   jobPage,
   liveStatus,
+  canManage,
   now,
   locale,
   initialSelectedIds,
@@ -69,7 +72,8 @@ export function QueuePage({
   const jobsRegionRef = useRef<HTMLElement>(null);
   const selectedIds = selection.scope === scope ? selection.ids : NO_SELECTION;
   const displayName = getQueueDisplayName(queue.name);
-  const isActionable = isLive(liveStatus);
+  // Actions need a live connection and the manage permission.
+  const isActionable = isLive(liveStatus) && canManage;
   // Only visible, top-level jobs can reach an action, never a stale ID.
   const actionableIds = jobPage.jobs
     .filter((job) => isSelectableJob(job) && selectedIds.has(job.id))
