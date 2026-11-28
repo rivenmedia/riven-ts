@@ -1,8 +1,6 @@
+import { act, renderHook } from "@testing-library/react";
 import { createClient } from "graphql-ws";
-import { act } from "react";
 import { expect, it } from "vitest";
-
-import { renderHook } from "#lib/testing/render-hook.ts";
 
 import {
   createConnectionStore,

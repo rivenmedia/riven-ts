@@ -1,7 +1,5 @@
-import { act } from "react";
+import { act, renderHook } from "@testing-library/react";
 import { expect, it, onTestFinished, vi } from "vitest";
-
-import { renderHook } from "#lib/testing/render-hook.ts";
 
 import { useNow } from "./use-now.ts";
 
@@ -18,9 +16,9 @@ const fakeClock = () => {
 it("returns the server's time on the first render", () => {
   fakeClock();
 
-  const { renders } = renderHook(() => useNow(serverNow));
+  const { result } = renderHook(() => useNow(serverNow));
 
-  expect(renders[0]).toBe(serverNow);
+  expect(result.current).toBe(serverNow);
 });
 
 it("returns the client's time once a second has passed", () => {
