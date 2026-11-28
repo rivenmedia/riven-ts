@@ -274,11 +274,7 @@ export function NotificationCenter({
           </div>
 
           {connectionStatus === "error" && (
-            <div
-              className="
-              border-t border-destructive/20 bg-destructive/10 p-3
-            "
-            >
+            <div className="border-t border-destructive/20 bg-destructive/10 p-3">
               <p className="text-xs text-destructive">
                 Connection error. Notifications may be delayed.
               </p>

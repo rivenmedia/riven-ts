@@ -59,11 +59,7 @@ export function ProfilePage({
             {user.image ? (
               <AvatarImage src={user.image} alt={user.name} />
             ) : (
-              <AvatarFallback
-                className="
-                bg-primary font-semibold text-primary-foreground
-              "
-              >
+              <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
                 {getInitials(user.name)}
               </AvatarFallback>
             )}

@@ -145,11 +145,7 @@ export function LibraryPage({
         bg-transparent
       "
     >
-      <div
-        className="
-        relative z-10 mx-auto flex w-full max-w-600 flex-col gap-8
-      "
-      >
+      <div className="relative z-10 mx-auto flex w-full max-w-600 flex-col gap-8">
         <FormProvider {...form}>
           <form
             className="flex flex-col gap-8"

@@ -86,11 +86,7 @@ export function LibraryChartsCard({
           {isLoading && <Spinner />}
           {stateRows.map((item) => (
             <div key={item.label}>
-              <div
-                className="
-                mb-1 flex items-center justify-between gap-3 text-sm
-              "
-              >
+              <div className="mb-1 flex items-center justify-between gap-3 text-sm">
                 <span className="text-neutral-300">{item.label}</span>
                 <span className="font-mono text-neutral-50">
                   {item.value.toLocaleString()}
