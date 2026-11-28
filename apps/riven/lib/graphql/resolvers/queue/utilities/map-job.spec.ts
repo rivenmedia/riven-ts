@@ -35,6 +35,14 @@ it("runs a delayed job at its timestamp plus its delay", () => {
   ).toStrictEqual(new Date(1500));
 });
 
+it("runs a delayed job when the delayed set says it runs", () => {
+  expect(
+    mapJob(createJob({ timestamp: 1000, delay: 500 }), "delayed", {
+      delayedUntil: 9000,
+    }).runAt,
+  ).toStrictEqual(new Date(9000));
+});
+
 it.for([
   { progress: 0, expected: undefined },
   { progress: 40, expected: 40 },

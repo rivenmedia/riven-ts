@@ -1,4 +1,5 @@
 import { gql } from "@apollo/client";
+import { setTimeout } from "node:timers/promises";
 import { expect, vi } from "vitest";
 
 import { it as baseIt } from "#__tests__/test-context.ts";
@@ -70,6 +71,8 @@ const QUEUE_JOBS: TypedDocumentNode<
       jobs {
         id
         state
+        runAt
+        delayReason
         mediaItem {
           ... on Movie {
             id
@@ -88,6 +91,7 @@ const QUEUE_JOB: TypedDocumentNode<
   query QueueQueriesSpecQueueJob($queueName: ID!, $jobId: ID!) {
     queueJob(queueName: $queueName, jobId: $jobId) {
       id
+      runAt
       flow {
         id
         parentId
@@ -265,6 +269,54 @@ it("lists delayed jobs soonest first", async ({ execute, idleFlowQueue }) => {
   expect(queueJobs?.jobs.map(({ id }) => id)).toStrictEqual(["2", "3", "1"]);
 });
 
+it("runs a retrying job one backoff after its attempt failed", async ({
+  createFlowWorker,
+  execute,
+}) => {
+  const backoff = 60_000;
+  const attemptDuration = 100;
+
+  const { queue } = createFlowWorker(ProcessMediaItemFlow, async () => {
+    await setTimeout(attemptDuration);
+
+    throw new Error("Failed");
+  });
+
+  const job = await queue.add(
+    "job",
+    {},
+    { attempts: 2, backoff: { type: "fixed", delay: backoff } },
+  );
+
+  expect.assert(job.id);
+
+  await vi.waitFor(async () => {
+    await expect(job.getState()).resolves.toBe("delayed");
+  });
+
+  const delayedAt = Date.now();
+
+  const [{ queueJobs }, { queueJob }] = await Promise.all([
+    execute(QUEUE_JOBS, { queueName: queue.name, state: "DELAYED" }),
+    execute(QUEUE_JOB, { queueName: queue.name, jobId: job.id }),
+  ]);
+
+  const [listedJob] = queueJobs?.jobs ?? [];
+
+  expect(listedJob?.delayReason).toBe("RETRY_BACKOFF");
+  expect(queueJob?.runAt).toBe(listedJob?.runAt);
+
+  expect.assert(listedJob?.runAt);
+
+  const runAt = Date.parse(listedJob.runAt);
+
+  // The backoff starts when the attempt fails, not when the job was added.
+  expect(runAt).toBeGreaterThanOrEqual(
+    job.timestamp + attemptDuration + backoff,
+  );
+  expect(runAt).toBeLessThanOrEqual(delayedAt + backoff);
+});
+
 it("returns the last page for a page past the end", async ({
   execute,
   idleFlowQueue,
@@ -329,9 +381,17 @@ it("resolves the media item of a job from its context", async ({
     {
       id: "1",
       state: "WAITING",
+      runAt: null,
+      delayReason: null,
       mediaItem: { id: movie.id, title: "A Movie" },
     },
-    { id: "2", state: "WAITING", mediaItem: null },
+    {
+      id: "2",
+      state: "WAITING",
+      runAt: null,
+      delayReason: null,
+      mediaItem: null,
+    },
   ]);
 });
 

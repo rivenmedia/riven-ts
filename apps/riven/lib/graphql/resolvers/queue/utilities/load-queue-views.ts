@@ -21,6 +21,9 @@ const PAGE_SIZE = 25;
 const MAX_CHILDREN = 50;
 const LOG_LINES = 500;
 
+/** BullMQ scores a delayed job as `runAt * 0x1000` plus a counter below 0x1000. */
+const DELAYED_SCORE_MULTIPLIER = 0x10_00;
+
 /** The states whose next job to run (or soonest to run) comes first. */
 const ASCENDING_STATES: ReadonlySet<JobState> = new Set<JobState>([
   "waiting",
@@ -87,6 +90,48 @@ export async function loadQueue(name: string) {
   const metadata = queueMetadataRegistry.get(name);
 
   return queue && metadata ? summariseQueue(queue, metadata) : null;
+}
+
+/**
+ * Reads when each delayed job runs from its score in the queue's delayed set, with one
+ * round trip. A job that has left the delayed set is left out.
+ */
+async function loadDelayedUntil(queue: Queue, jobs: readonly Job[]) {
+  const ids = jobs.map(({ id }) => String(id));
+
+  if (ids.length === 0) {
+    return new Map<string, number>();
+  }
+
+  const client = await queue.client;
+  const delayedKey = queue.toKey("delayed");
+  const pipeline = client.pipeline();
+
+  for (const id of ids) {
+    pipeline.zscore(delayedKey, id);
+  }
+
+  const results = (await pipeline.exec()) ?? [];
+
+  return new Map<string, number>(
+    ids.flatMap((id, index) => {
+      const [error, score] = results[index] ?? [];
+
+      return error || typeof score !== "string"
+        ? []
+        : [[id, Math.floor(Number(score) / DELAYED_SCORE_MULTIPLIER)] as const];
+    }),
+  );
+}
+
+async function loadDelayedUntilOf(
+  queue: Queue,
+  jobs: readonly Job[],
+  state: JobState,
+) {
+  return state === "delayed"
+    ? loadDelayedUntil(queue, jobs)
+    : new Map<string, number>();
 }
 
 /** Loads the media items of the given jobs' contexts with one query. */
@@ -166,7 +211,10 @@ export async function loadQueueJobs(
   );
   const jobs = listedJobs.filter((job) => job !== undefined);
 
-  const mappedJobs = jobs.map((job) => mapJob(job, state));
+  const delayedUntil = await loadDelayedUntilOf(queue, jobs, state);
+  const mappedJobs = jobs.map((job) =>
+    mapJob(job, state, { delayedUntil: delayedUntil.get(String(job.id)) }),
+  );
 
   const [mediaItems, children] = await Promise.all([
     loadMediaItems(em, mappedJobs),
@@ -300,7 +348,10 @@ export async function loadJob(
     return null;
   }
 
-  const mappedJob = mapJob(job, state);
+  const delayedUntil = await loadDelayedUntilOf(queue, [job], state);
+  const mappedJob = mapJob(job, state, {
+    delayedUntil: delayedUntil.get(String(job.id)),
+  });
 
   const [mediaItems, children, logs, jobFlow] = await Promise.all([
     loadMediaItems(em, [mappedJob]),

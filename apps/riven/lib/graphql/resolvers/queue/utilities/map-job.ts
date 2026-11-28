@@ -32,8 +32,16 @@ const delayReasonOf = (job: Job) =>
  * Maps a BullMQ job to the fields of a queue job that need no I/O.
  *
  * The loaders add `mediaItem` and `children`.
+ *
+ * @param options.delayedUntil When a delayed job runs, from its delayed set score.
+ * BullMQ starts a retry's backoff when the attempt fails, but keeps `timestamp` as the
+ * time the job was added, so `timestamp + delay` is only right for a scheduled job.
  */
-export function mapJob(job: Job, state: JobState) {
+export function mapJob(
+  job: Job,
+  state: JobState,
+  { delayedUntil }: { delayedUntil?: number | undefined } = {},
+) {
   const { opts, progress } = job;
   const isDelayed = state === "delayed";
 
@@ -48,7 +56,9 @@ export function mapJob(job: Job, state: JobState) {
     createdAt: toDate(job.timestamp),
     processedAt: toOptionalDate(job.processedOn),
     finishedAt: toOptionalDate(job.finishedOn),
-    runAt: isDelayed ? toDate(job.timestamp + job.delay) : undefined,
+    runAt: isDelayed
+      ? toDate(delayedUntil ?? job.timestamp + job.delay)
+      : undefined,
     delayReason: isDelayed ? delayReasonOf(job) : undefined,
     progress:
       typeof progress === "number" && progress > 0 ? progress : undefined,
