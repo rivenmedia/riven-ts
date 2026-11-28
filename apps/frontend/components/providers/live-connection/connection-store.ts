@@ -41,6 +41,19 @@ const isFatalCloseCode = (code: number) =>
     code <= 1999 &&
     !retryableInternalCloseCodes.has(code));
 
+/**
+ * The graphql-ws `shouldRetry` option that keeps the client's retries in step with the store.
+ *
+ * When a WebSocket can't connect, it fires `error` before `close`, and graphql-ws decides on whichever comes first.
+ * Its default retries only close events, so it would give up on that `error` while the store, which sees the
+ * `close` that follows, still expects a retry. This also retries the socket's error `Event`, so both decide on the
+ * close event's code and the retry count. Internal client errors (an `Error`) still aren't retried, and graphql-ws
+ * closes the socket with a fatal code after them.
+ */
+export const shouldRetryConnection = (errorOrCloseEvent: unknown) =>
+  closeCodeOf(errorOrCloseEvent) !== undefined ||
+  errorOrCloseEvent instanceof Event;
+
 export interface ConnectionStore {
   /** The graphql-ws `on` listeners that feed the store. */
   on: {
@@ -55,11 +68,16 @@ export interface ConnectionStore {
 /**
  * Tracks a graphql-ws client's connection for `useSyncExternalStore`.
  *
- * It counts retries the way graphql-ws does, so it knows whether a closed socket will be retried:
+ * It counts retries the way graphql-ws does, so it knows whether a closed socket will be retried. That only holds for a
+ * client created with `retryAttempts: maxReconnectAttempts` and `shouldRetry: shouldRetryConnection`.
  * - A retry's `connecting` event adds one, and a successful connection resets the count.
  * - A close with a fatal code, or after `maxReconnectAttempts` retries, isn't retried.
  * - A normal closure (1000) is a lazy client closing its idle socket, so it returns to the idle state.
  *   If something is still subscribed, graphql-ws connects again as a fresh connection.
+ *
+ * If every subscription ends while graphql-ws waits to retry, it drops the retry without a `closed` event, so the
+ * status stays at "Reconnecting" until the next connection. Pages that pause their subscriptions show that state
+ * over this one.
  */
 export function createConnectionStore(): ConnectionStore {
   const listeners = new Set<() => void>();

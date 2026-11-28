@@ -1,6 +1,11 @@
+import { createClient } from "graphql-ws";
 import { expect, it, vi } from "vitest";
 
-import { createConnectionStore } from "./connection-store.ts";
+import { maxReconnectAttempts } from "./connection-reducer.ts";
+import {
+  createConnectionStore,
+  shouldRetryConnection,
+} from "./connection-store.ts";
 
 const closeEvent = (code: number) => ({ code, reason: "", wasClean: false });
 
@@ -145,3 +150,46 @@ it("keeps the same snapshot until the state changes", () => {
 
   expect(store.getSnapshot()).not.toBe(snapshot);
 });
+
+it("is disconnected once a client that can't reach the server gives up", async () => {
+  expect.hasAssertions();
+
+  const store = createConnectionStore();
+  const client = createClient({
+    // Nothing listens on port 1, so every connection attempt fails
+    url: "ws://127.0.0.1:1/graphql",
+    retryAttempts: maxReconnectAttempts,
+    retryWait: () => Promise.resolve(),
+    shouldRetry: shouldRetryConnection,
+    on: store.on,
+  });
+
+  await expect(
+    client.iterate({ query: "subscription { ping }" }).next(),
+  ).rejects.toBeDefined();
+
+  await vi.waitFor(() => {
+    expect(store.getSnapshot()).toStrictEqual({
+      status: "disconnected",
+      reconnectAttempts: 5,
+      maxReconnectAttempts: 5,
+    });
+  });
+
+  await client.dispose();
+});
+
+it.for([
+  ["a close event", closeEvent(1006), true],
+  ["a WebSocket error event", new Event("error"), true],
+  [
+    "an internal client error",
+    new Error("First message cannot be of type next"),
+    false,
+  ],
+] as const)(
+  "decides whether to retry after %s",
+  ([, errorOrCloseEvent, expected]) => {
+    expect(shouldRetryConnection(errorOrCloseEvent)).toBe(expected);
+  },
+);

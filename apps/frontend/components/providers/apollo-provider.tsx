@@ -14,6 +14,7 @@ import { maxReconnectAttempts } from "#components/providers/live-connection/conn
 import {
   createConnectionStore,
   registerConnectionStore,
+  shouldRetryConnection,
 } from "#components/providers/live-connection/connection-store.ts";
 import { LiveConnectionProvider } from "#components/providers/live-connection/live-connection.tsx";
 import { privateEnvironment } from "#environment/private-environment.schema.ts";
@@ -44,6 +45,7 @@ function getWsClient() {
       createClient({
         url: wsUrl.toString(),
         retryAttempts: maxReconnectAttempts,
+        shouldRetry: shouldRetryConnection,
         on: store.on,
       }),
       store,
