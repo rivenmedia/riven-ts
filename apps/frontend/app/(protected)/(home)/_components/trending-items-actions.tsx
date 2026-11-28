@@ -44,9 +44,9 @@ export function TrendingItemsActions({
       <Button
         asChild
         className="
-          h-9 w-24 rounded-xl
-          border border-white/10
-          bg-black/20 text-xs font-bold text-muted-foreground shadow-inner backdrop-blur-md transition-all
+          h-9 w-24 rounded-xl border border-white/10 bg-black/20 text-xs
+          font-bold text-muted-foreground shadow-inner backdrop-blur-md
+          transition-all
           hover:bg-black/40 hover:text-foreground
         "
         variant="ghost"

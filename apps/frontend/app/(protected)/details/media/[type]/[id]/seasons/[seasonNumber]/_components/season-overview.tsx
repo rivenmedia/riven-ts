@@ -32,9 +32,9 @@ export function SeasonOverview({ show, season }: SeasonOverviewProps) {
   return (
     <div
       className="
-      grid grid-cols-1 gap-4
-      lg:grid-cols-[auto_1fr] lg:gap-6
-    "
+        grid grid-cols-1 gap-4
+        lg:grid-cols-[auto_1fr] lg:gap-6
+      "
     >
       <div
         className={cn(
@@ -79,10 +79,10 @@ export function SeasonOverview({ show, season }: SeasonOverviewProps) {
         >
           <h1
             className="
-            text-3xl font-black tracking-tight text-foreground drop-shadow-md
-            sm:text-4xl
-            lg:text-5xl
-          "
+              text-3xl font-black tracking-tight text-foreground drop-shadow-md
+              sm:text-4xl
+              lg:text-5xl
+            "
           >
             {title}
           </h1>

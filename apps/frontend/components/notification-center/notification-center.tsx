@@ -109,7 +109,7 @@ export function NotificationCenter({
                       variant="ghost"
                       size="icon"
                       className="
-                        h-7 w-7 text-muted-foreground
+                        size-7 text-muted-foreground
                         hover:text-foreground
                       "
                       onClick={handleMarkAllAsRead}
@@ -130,7 +130,7 @@ export function NotificationCenter({
                       variant="ghost"
                       size="icon"
                       className="
-                        h-7 w-7 text-muted-foreground
+                        size-7 text-muted-foreground
                         hover:text-destructive
                       "
                       onClick={handleClearAll}
@@ -152,14 +152,14 @@ export function NotificationCenter({
             {notifications.length === 0 ? (
               <div
                 className="
-                flex flex-col items-center justify-center p-8 text-center
-              "
+                  flex flex-col items-center justify-center p-8 text-center
+                "
               >
                 <div
                   className="
-                  mb-4 flex items-center justify-center rounded-full bg-muted/20
-                  p-4
-                "
+                    mb-4 flex items-center justify-center rounded-full
+                    bg-muted/20 p-4
+                  "
                 >
                   <Bell className="size-8 text-muted-foreground/50" />
                 </div>
@@ -197,9 +197,9 @@ export function NotificationCenter({
                         {notification.count > 1 && (
                           <span
                             className="
-                            rounded-full bg-muted px-1.5 py-0.5 text-[10px]
-                            font-medium text-muted-foreground tabular-nums
-                          "
+                              rounded-full bg-muted px-1.5 py-0.5 text-[10px]
+                              font-medium text-muted-foreground tabular-nums
+                            "
                           >
                             ×{notification.count}
                           </span>
@@ -274,11 +274,7 @@ export function NotificationCenter({
           </div>
 
           {connectionStatus === "error" && (
-            <div
-              className="
-              border-t border-destructive/20 bg-destructive/10 p-3
-            "
-            >
+            <div className="border-t border-destructive/20 bg-destructive/10 p-3">
               <p className="text-xs text-destructive">
                 Connection error. Notifications may be delayed.
               </p>

@@ -50,20 +50,16 @@ export function ProfilePage({
     <>
       <section
         className="
-        flex flex-col gap-5 border-b border-border/60 pb-6
-        lg:flex-row lg:items-start lg:justify-between
-      "
+          flex flex-col gap-5 border-b border-border/60 pb-6
+          lg:flex-row lg:items-start lg:justify-between
+        "
       >
         <div className="flex items-start gap-4">
           <Avatar className="size-16 text-xl">
             {user.image ? (
               <AvatarImage src={user.image} alt={user.name} />
             ) : (
-              <AvatarFallback
-                className="
-                bg-primary font-semibold text-primary-foreground
-              "
-              >
+              <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
                 {getInitials(user.name)}
               </AvatarFallback>
             )}
@@ -84,9 +80,9 @@ export function ProfilePage({
 
             <dl
               className="
-              mt-3 grid gap-x-6 gap-y-1 text-sm text-muted-foreground
-              sm:grid-cols-2
-            "
+                mt-3 grid gap-x-6 gap-y-1 text-sm text-muted-foreground
+                sm:grid-cols-2
+              "
             >
               <div className="flex gap-2">
                 <dt>Member since</dt>
@@ -109,9 +105,9 @@ export function ProfilePage({
         </div>
         <div
           className="
-          flex flex-col gap-2
-          sm:flex-row
-        "
+            flex flex-col gap-2
+            sm:flex-row
+          "
         >
           <LogoutButton />
           <DeleteAccountConfirmationDialog />

@@ -21,16 +21,16 @@ function EpisodeListSkeleton({ count }: { count: number }) {
         <div
           key={i}
           className="
-          flex gap-4 p-2
-          md:gap-6
-        "
+            flex gap-4 p-2
+            md:gap-6
+          "
         >
           <Skeleton
             className="
-            aspect-video w-32 shrink-0 rounded-lg
-            sm:w-44
-            md:w-56
-          "
+              aspect-video w-32 shrink-0 rounded-lg
+              sm:w-44
+              md:w-56
+            "
           />
           <div className="flex w-full flex-col gap-2 py-1">
             <Skeleton className="h-5 w-1/3" />
@@ -67,9 +67,9 @@ export function SeasonEpisodes(props: SeasonEpisodesProps) {
     <section
       className={cn(
         `
-        mt-8 delay-300 animation-duration-400
-        md:mt-12
-      `,
+          mt-8 delay-300 animation-duration-400
+          md:mt-12
+        `,
         fly,
       )}
     >

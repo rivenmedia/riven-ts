@@ -91,9 +91,8 @@ export function ListItem({
 
   const containerClasses = cn(
     `
-      group relative block w-full rounded-xl ring-offset-2
-      outline-none focus-visible:ring-2
-      focus-visible:ring-primary
+      group relative block w-full rounded-xl ring-offset-2 outline-none
+      focus-visible:ring-2 focus-visible:ring-primary
     `,
     className,
   );

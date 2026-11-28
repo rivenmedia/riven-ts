@@ -83,8 +83,9 @@ export function OauthProviderButton({
       {isLastUsed && (
         <Star
           className="
-          absolute top-0 -right-2 size-4 rotate-45 animate-pulse text-yellow-400
-        "
+            absolute top-0 -right-2 size-4 rotate-45 animate-pulse
+            text-yellow-400
+          "
         />
       )}
     </Button>

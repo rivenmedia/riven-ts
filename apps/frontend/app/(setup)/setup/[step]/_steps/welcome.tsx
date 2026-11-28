@@ -15,17 +15,17 @@ export function SetupWelcomeStep() {
         <div>
           <h2
             className="
-            text-2xl font-semibold tracking-tight
-            md:text-3xl
-          "
+              text-2xl font-semibold tracking-tight
+              md:text-3xl
+            "
           >
             What Riven does
           </h2>
           <p
             className="
-            mt-2 text-sm text-muted-foreground
-            md:text-base
-          "
+              mt-2 text-sm text-muted-foreground
+              md:text-base
+            "
           >
             Riven ties your media server, scrapers, metadata providers, and
             request services into one workflow so new media can be found,
@@ -40,9 +40,9 @@ export function SetupWelcomeStep() {
           </CardHeader>
           <CardContent
             className="
-            grid gap-4 p-0
-            md:grid-cols-3
-          "
+              grid gap-4 p-0
+              md:grid-cols-3
+            "
           >
             <div className="space-y-1">
               <p className="font-medium">Media server</p>

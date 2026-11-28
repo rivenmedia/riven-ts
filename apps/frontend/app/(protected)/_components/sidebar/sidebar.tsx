@@ -42,10 +42,10 @@ export function Sidebar({ currentPath, items, user }: SidebarProps) {
   return (
     <aside
       className="
-      top-0 left-0 z-50 hidden h-screen w-14 flex-col items-center border-r
-      border-white/5 bg-background/40 backdrop-blur-md
-      md:flex
-    "
+        top-0 left-0 z-50 hidden h-screen w-14 flex-col items-center border-r
+        border-white/5 bg-background/40 backdrop-blur-md
+        md:flex
+      "
     >
       <div className="flex h-18 w-full items-center justify-center">
         <div className="flex items-center justify-center text-primary">
@@ -70,7 +70,7 @@ export function Sidebar({ currentPath, items, user }: SidebarProps) {
                   href={item.href}
                   className={cn(
                     `
-                      group relative flex h-10 w-10 items-center justify-center
+                      group relative flex size-10 items-center justify-center
                       rounded-md transition-colors
                       hover:bg-accent/80
                       [&_svg]:size-5
@@ -119,11 +119,7 @@ export function Sidebar({ currentPath, items, user }: SidebarProps) {
                     {user.image && (
                       <AvatarImage src={user.image} alt={user.name} />
                     )}
-                    <AvatarFallback
-                      className="
-                      bg-primary text-primary-foreground
-                    "
-                    >
+                    <AvatarFallback className="bg-primary text-primary-foreground">
                       {getInitials(user.name)}
                     </AvatarFallback>
                   </Avatar>

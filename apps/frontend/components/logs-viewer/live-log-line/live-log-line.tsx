@@ -7,16 +7,16 @@ export function LiveLogLine({ line }: LiveLogLineProps) {
   return (
     <div
       className="
-      border-b border-border/50 transition-colors
-      last:border-b-0
-      hover:bg-muted/20
-    "
+        border-b border-border/50 transition-colors
+        last:border-b-0
+        hover:bg-muted/20
+      "
     >
       <div
         className="
-        p-2 font-mono text-xs wrap-break-word whitespace-pre-wrap
-        text-foreground/90
-      "
+          p-2 font-mono text-xs wrap-break-word whitespace-pre-wrap
+          text-foreground/90
+        "
       >
         {line}
       </div>

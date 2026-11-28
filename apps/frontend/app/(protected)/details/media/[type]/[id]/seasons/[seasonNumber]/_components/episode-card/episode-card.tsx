@@ -46,11 +46,11 @@ export function EpisodeCard({ episode, href, state }: EpisodeCardProps) {
     >
       <div
         className="
-        relative flex aspect-video w-32 shrink-0 items-center justify-center
-        overflow-hidden rounded-lg bg-muted text-muted-foreground
-        sm:w-44
-        md:w-56
-      "
+          relative flex aspect-video w-32 shrink-0 items-center justify-center
+          overflow-hidden rounded-lg bg-muted text-muted-foreground
+          sm:w-44
+          md:w-56
+        "
       >
         {episode.posterUrl ? (
           <Image

@@ -27,8 +27,8 @@ export function SingleMediaItem({ indexerData, slots }: SingleMediaItemProps) {
             <Image
               alt=""
               className="
-                size-full  object-cover opacity-30 blur-3xl
-                transition-opacity duration-1000 ease-[easeOutCubic]
+                size-full object-cover opacity-30 blur-3xl transition-opacity
+                duration-1000 ease-[easeOutCubic]
                 starting:opacity-0
               "
               src={indexerData.backdropUrl}
@@ -47,10 +47,10 @@ export function SingleMediaItem({ indexerData, slots }: SingleMediaItemProps) {
         />
         <div
           className="
-          px-8 pb-24
-          md:px-20
-          lg:px-24
-        "
+            px-8 pb-24
+            md:px-20
+            lg:px-24
+          "
         >
           <ItemOverview data={indexerData} />
           {slots.seasonList}

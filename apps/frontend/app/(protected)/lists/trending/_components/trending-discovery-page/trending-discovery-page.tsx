@@ -40,19 +40,20 @@ export function TrendingDiscoveryPage<
   return (
     <div
       className="
-      relative z-10 mx-auto flex w-full max-w-600 flex-col gap-6 px-6 pt-6 pb-24
-      md:px-12 md:pt-16 md:pb-12
-      lg:px-16
-    "
+        relative z-10 mx-auto flex w-full max-w-600 flex-col gap-6 px-6 pt-6
+        pb-24
+        md:px-12 md:pt-16 md:pb-12
+        lg:px-16
+      "
     >
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1
             className="
-            text-3xl font-black tracking-tight text-foreground drop-shadow-md
-            sm:text-4xl
-            lg:text-5xl
-          "
+              text-3xl font-black tracking-tight text-foreground drop-shadow-md
+              sm:text-4xl
+              lg:text-5xl
+            "
           >
             {title}
           </h1>

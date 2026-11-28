@@ -8,14 +8,14 @@ export function SectionHeading({ title }: SectionHeadingProps) {
     <div className="mb-4 flex items-center gap-3">
       <div
         className="
-        h-6 w-1 rounded-full bg-primary
-        shadow-[0_0_10px_rgba(var(--primary),0.5)]
-      "
+          h-6 w-1 rounded-full bg-primary
+          shadow-[0_0_10px_rgba(var(--primary),0.5)]
+        "
       />
       <h2
         className="
-        text-xl font-bold tracking-tight text-foreground drop-shadow-md
-      "
+          text-xl font-bold tracking-tight text-foreground drop-shadow-md
+        "
       >
         {title}
       </h2>

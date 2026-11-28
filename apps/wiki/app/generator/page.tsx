@@ -27,9 +27,9 @@ export default function GeneratorPage() {
         <div className="mb-8">
           <h1
             className="
-            text-3xl font-bold
-            md:text-4xl
-          "
+              text-3xl font-bold
+              md:text-4xl
+            "
           >
             Docker Compose Generator
           </h1>

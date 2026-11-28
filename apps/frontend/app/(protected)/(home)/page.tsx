@@ -15,16 +15,16 @@ export default function HomePage() {
   return (
     <div
       className="
-      relative z-10 flex w-full flex-col gap-10 pb-24
-      md:gap-12
-    "
+        relative z-10 flex w-full flex-col gap-10 pb-24
+        md:gap-12
+      "
     >
       <div
         className={cn(
           `
-        w-full px-4 fill-mode-backwards
-        md:px-8
-      `,
+            w-full px-4 fill-mode-backwards
+            md:px-8
+          `,
           fly,
         )}
       >
@@ -32,10 +32,10 @@ export default function HomePage() {
       </div>
       <div
         className="
-        mx-auto flex w-full max-w-600 flex-col gap-12 px-6
-        md:px-12
-        lg:px-16
-      "
+          mx-auto flex w-full max-w-600 flex-col gap-12 px-6
+          md:px-12
+          lg:px-16
+        "
       >
         <RecentlyAdded />
         <div

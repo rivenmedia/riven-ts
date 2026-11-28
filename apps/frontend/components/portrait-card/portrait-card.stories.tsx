@@ -176,9 +176,9 @@ export const WithTopRight = meta.story({
     topRight: (
       <Badge
         className="
-        border-0 border-white/10 bg-green-600/90 px-2 py-0.5 text-[10px]
-        text-white shadow-sm backdrop-blur-md
-      "
+          border-0 border-white/10 bg-green-600/90 px-2 py-0.5 text-[10px]
+          text-white shadow-sm backdrop-blur-md
+        "
       >
         New
       </Badge>

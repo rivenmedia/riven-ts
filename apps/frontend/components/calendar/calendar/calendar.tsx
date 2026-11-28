@@ -90,9 +90,9 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
       return (
         <div
           className="
-          rounded-md border border-dashed border-border bg-background/40 p-8
-          text-center text-muted-foreground
-        "
+            rounded-md border border-dashed border-border bg-background/40 p-8
+            text-center text-muted-foreground
+          "
         >
           No releases match the current filters for this month.
         </div>
@@ -116,9 +116,9 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
     return (
       <div
         className="
-        grid grid-cols-7 gap-px overflow-hidden rounded-md border
-        border-border/70 bg-border/70
-      "
+          grid grid-cols-7 gap-px overflow-hidden rounded-md border
+          border-border/70 bg-border/70
+        "
       >
         {dayNames.map((day) => (
           <div
@@ -148,9 +148,9 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
     <>
       <header
         className="
-        flex flex-col gap-4 border-b border-border/60 pb-5
-        md:flex-row md:items-end md:justify-between
-      "
+          flex flex-col gap-4 border-b border-border/60 pb-5
+          md:flex-row md:items-end md:justify-between
+        "
       >
         <h1 className="truncate text-3xl font-bold tracking-tight">
           {selectedMonth.toFormat("LLLL yyyy")}
@@ -196,9 +196,9 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
       >
         <div
           className="
-          p-2
-          md:p-3
-        "
+            p-2
+            md:p-3
+          "
         >
           {shouldRenderMobileCalendar
             ? renderMobileCalendar()

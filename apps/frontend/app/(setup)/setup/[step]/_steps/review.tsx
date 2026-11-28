@@ -28,15 +28,15 @@ export function SetupReviewStep({
       </div>
       <div
         className="
-        grid gap-4
-        md:grid-cols-3
-      "
+          grid gap-4
+          md:grid-cols-3
+        "
       >
         <div className="rounded-2xl border p-5">
           <p
             className="
-            text-xs font-medium tracking-wide text-muted-foreground uppercase
-          "
+              text-xs font-medium tracking-wide text-muted-foreground uppercase
+            "
           >
             Valid Plugins
           </p>
@@ -45,8 +45,8 @@ export function SetupReviewStep({
         <div className="rounded-2xl border p-5">
           <p
             className="
-            text-xs font-medium tracking-wide text-muted-foreground uppercase
-          "
+              text-xs font-medium tracking-wide text-muted-foreground uppercase
+            "
           >
             Enabled Profiles
           </p>
@@ -55,8 +55,8 @@ export function SetupReviewStep({
         <div className="rounded-2xl border p-5">
           <p
             className="
-            text-xs font-medium tracking-wide text-muted-foreground uppercase
-          "
+              text-xs font-medium tracking-wide text-muted-foreground uppercase
+            "
           >
             Status
           </p>

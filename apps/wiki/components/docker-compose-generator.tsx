@@ -1012,8 +1012,8 @@ function V1ConfigForm({
 
       <div
         className="
-        space-y-3 rounded-lg border border-fd-border bg-fd-muted/30 p-4
-      "
+          space-y-3 rounded-lg border border-fd-border bg-fd-muted/30 p-4
+        "
       >
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">Secrets</span>
@@ -1097,9 +1097,9 @@ function TSPreview({
                 tab === id
                   ? "border-b-2 border-purple-500 text-purple-400"
                   : `
-                  text-fd-muted-foreground
-                  hover:text-fd-foreground
-                `
+                    text-fd-muted-foreground
+                    hover:text-fd-foreground
+                  `
               }
             `}
             type="button"
@@ -1113,16 +1113,16 @@ function TSPreview({
         <>
           <div
             className="
-            space-y-2 rounded-lg border border-fd-border bg-fd-muted/30 p-4
-            text-sm
-          "
+              space-y-2 rounded-lg border border-fd-border bg-fd-muted/30 p-4
+              text-sm
+            "
           >
             <p className="font-medium">Installation:</p>
             <ol
               className="
-              list-inside list-decimal space-y-1 text-xs
-              text-fd-muted-foreground
-            "
+                list-inside list-decimal space-y-1 text-xs
+                text-fd-muted-foreground
+              "
             >
               <li>
                 Create mount dir:{" "}
@@ -1158,9 +1158,9 @@ function TSPreview({
         <>
           <div
             className="
-            space-y-2 rounded-lg border border-fd-border bg-fd-muted/30 p-4
-            text-sm
-          "
+              space-y-2 rounded-lg border border-fd-border bg-fd-muted/30 p-4
+              text-sm
+            "
           >
             <p className="font-medium">Before starting:</p>
             <p className="text-xs text-fd-muted-foreground">
@@ -1212,9 +1212,9 @@ function V1Preview({
               tab === "systemd"
                 ? "border-b-2 border-fd-primary text-fd-primary"
                 : `
-                text-fd-muted-foreground
-                hover:text-fd-foreground
-              `
+                  text-fd-muted-foreground
+                  hover:text-fd-foreground
+                `
             }
           `}
           type="button"
@@ -1231,9 +1231,9 @@ function V1Preview({
               tab === "compose"
                 ? "border-b-2 border-fd-primary text-fd-primary"
                 : `
-                text-fd-muted-foreground
-                hover:text-fd-foreground
-              `
+                  text-fd-muted-foreground
+                  hover:text-fd-foreground
+                `
             }
           `}
           type="button"
@@ -1318,8 +1318,8 @@ export default function DockerComposeGenerator() {
       {/* Version Tabs */}
       <div
         className="
-        flex gap-1 rounded-lg border border-fd-border bg-fd-muted/30 p-1
-      "
+          flex gap-1 rounded-lg border border-fd-border bg-fd-muted/30 p-1
+        "
       >
         <button
           onClick={() => {
@@ -1331,9 +1331,9 @@ export default function DockerComposeGenerator() {
               version === "ts"
                 ? "bg-purple-600 text-white shadow-sm"
                 : `
-                text-fd-muted-foreground
-                hover:text-fd-foreground
-              `
+                  text-fd-muted-foreground
+                  hover:text-fd-foreground
+                `
             }
           `}
           type="button"
@@ -1350,9 +1350,9 @@ export default function DockerComposeGenerator() {
               version === "v1"
                 ? "bg-fd-muted text-fd-foreground shadow-sm"
                 : `
-                text-fd-muted-foreground
-                hover:text-fd-foreground
-              `
+                  text-fd-muted-foreground
+                  hover:text-fd-foreground
+                `
             }
           `}
           type="button"
@@ -1362,16 +1362,12 @@ export default function DockerComposeGenerator() {
       </div>
 
       {version === "v1" && (
-        <div
-          className="
-          rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-4
-        "
-        >
+        <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-4">
           <p
             className="
-            text-sm font-medium text-yellow-600
-            dark:text-yellow-400
-          "
+              text-sm font-medium text-yellow-600
+              dark:text-yellow-400
+            "
           >
             Riven v1 is in maintenance mode and will not receive new features.
             Consider using Riven TS instead.
@@ -1381,9 +1377,9 @@ export default function DockerComposeGenerator() {
 
       <div
         className="
-        grid gap-8
-        lg:grid-cols-2
-      "
+          grid gap-8
+          lg:grid-cols-2
+        "
       >
         {/* Config Form */}
         <div className="space-y-6">

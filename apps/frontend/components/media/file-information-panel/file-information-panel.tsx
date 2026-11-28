@@ -81,9 +81,9 @@ export function FileInformationPanel({
           <div className="flex flex-col gap-1">
             <p
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Filename
             </p>
@@ -97,9 +97,9 @@ export function FileInformationPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Video
             </span>
@@ -167,9 +167,9 @@ export function FileInformationPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Audio
             </span>
@@ -196,9 +196,9 @@ export function FileInformationPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Subtitles
             </span>
@@ -226,9 +226,9 @@ export function FileInformationPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Source
             </span>
@@ -285,9 +285,9 @@ export function FileInformationPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Metrics
             </span>
@@ -326,9 +326,9 @@ export function FileInformationPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Container
             </span>
@@ -353,9 +353,9 @@ export function FileInformationPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Provider
             </span>
@@ -390,9 +390,9 @@ export function FileInformationPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Download
             </span>

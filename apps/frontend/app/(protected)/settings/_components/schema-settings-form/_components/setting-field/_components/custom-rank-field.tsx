@@ -47,9 +47,9 @@ export function SettingsCustomRankField({
     <div className="space-y-2">
       <div
         className="
-        flex items-center justify-between gap-3 rounded-lg bg-muted/30 px-3 py-2
-        text-sm
-      "
+          flex items-center justify-between gap-3 rounded-lg bg-muted/30 px-3
+          py-2 text-sm
+        "
       >
         <div>
           <span className="min-w-0 truncate">{label}</span>

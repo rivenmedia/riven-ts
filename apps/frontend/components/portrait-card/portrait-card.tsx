@@ -38,9 +38,9 @@ export function PortraitCard({
       return (
         <div
           className="
-          flex size-full items-center justify-center bg-muted
-          text-muted-foreground
-        "
+            flex size-full items-center justify-center bg-muted
+            text-muted-foreground
+          "
         >
           <Mountain size={32} strokeWidth={1} />
         </div>
@@ -66,17 +66,17 @@ export function PortraitCard({
         />
         <div
           className="
-          absolute inset-0 bg-linear-to-t from-black/90 via-black/50
-          to-transparent opacity-90 transition-opacity duration-500
-          group-hover:opacity-100
-        "
+            absolute inset-0 bg-linear-to-t from-black/90 via-black/50
+            to-transparent opacity-90 transition-opacity duration-500
+            group-hover:opacity-100
+          "
         />
         <div
           className="
-          absolute inset-0 bg-linear-to-t from-primary/20 via-transparent
-          to-transparent opacity-0 transition-opacity duration-500
-          group-hover:opacity-100
-        "
+            absolute inset-0 bg-linear-to-t from-primary/20 via-transparent
+            to-transparent opacity-0 transition-opacity duration-500
+            group-hover:opacity-100
+          "
         />
       </>
     );
@@ -118,8 +118,8 @@ export function PortraitCard({
     return (
       <div
         className="
-        absolute top-3 right-3 z-20 transition-transform duration-300
-      "
+          absolute top-3 right-3 z-20 transition-transform duration-300
+        "
       >
         {topRight}
       </div>
@@ -130,15 +130,15 @@ export function PortraitCard({
     return (
       <div
         className="
-        absolute inset-x-0 bottom-0 z-20 p-4 transition-transform duration-300
-        group-hover:-translate-y-1
-      "
+          absolute inset-x-0 bottom-0 z-20 p-4 transition-transform duration-300
+          group-hover:-translate-y-1
+        "
       >
         <h3
           className="
-          line-clamp-2 leading-tight font-bold text-balance text-white
-          drop-shadow-md
-        "
+            line-clamp-2 leading-tight font-bold text-balance text-white
+            drop-shadow-md
+          "
         >
           {title}
         </h3>

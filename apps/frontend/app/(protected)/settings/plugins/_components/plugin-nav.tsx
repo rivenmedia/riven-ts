@@ -58,9 +58,9 @@ export function PluginNav({ plugins, enabledPluginsLocked }: PluginNavProps) {
     <nav
       aria-label="Plugins"
       className="
-      w-full
-      md:w-60 md:shrink-0
-    "
+        w-full
+        md:w-60 md:shrink-0
+      "
     >
       <ul className="flex flex-col gap-1">
         {optimisticState.map((plugin) => {

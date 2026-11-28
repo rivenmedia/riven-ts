@@ -89,9 +89,9 @@ export function DatePicker({
         {rawInputValue && (
           <div
             className="
-            pointer-events-none absolute inset-0 flex items-center px-3
-            font-mono text-sm tracking-normal
-          "
+              pointer-events-none absolute inset-0 flex items-center px-3
+              font-mono text-sm tracking-normal
+            "
           >
             <span className="opacity-0">{rawInputValue}</span>
             <span className="text-muted-foreground/50">

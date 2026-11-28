@@ -94,9 +94,9 @@ export default function SetupStepPage() {
       <div className="mx-auto mb-5 w-full max-w-5xl overflow-x-auto pb-2">
         <div
           className="
-          flex min-w-max items-center justify-start gap-0 px-1
-          md:justify-center
-        "
+            flex min-w-max items-center justify-start gap-0 px-1
+            md:justify-center
+          "
         >
           {steps.map(({ id, label }, index) => (
             <Button
@@ -146,31 +146,31 @@ export default function SetupStepPage() {
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col">
         <Card
           className="
-          flex min-h-0 flex-1 rounded-3xl border border-border/40 bg-card/90
-          py-0 shadow-lg
-        "
+            flex min-h-0 flex-1 rounded-3xl border border-border/40 bg-card/90
+            py-0 shadow-lg
+          "
         >
           <CardHeader
             className="
-            p-5
-            sm:px-6
-            md:px-10 md:py-6
-          "
+              p-5
+              sm:px-6
+              md:px-10 md:py-6
+            "
           >
             <div className="max-w-3xl">
               <h2
                 className="
-                text-3xl font-semibold tracking-tight
-                md:text-4xl
-              "
+                  text-3xl font-semibold tracking-tight
+                  md:text-4xl
+                "
               >
                 {activeStep.label}
               </h2>
               <p
                 className="
-                mt-2 text-sm text-muted-foreground
-                md:text-base
-              "
+                  mt-2 text-sm text-muted-foreground
+                  md:text-base
+                "
               >
                 {activeStep.description}
               </p>
@@ -179,26 +179,26 @@ export default function SetupStepPage() {
           <Separator className="opacity-60" />
           <CardContent
             className="
-            min-h-0 flex-1 px-5 py-6
-            sm:px-6
-            md:p-10
-          "
+              min-h-0 flex-1 px-5 py-6
+              sm:px-6
+              md:p-10
+            "
           >
             {renderActiveStep()}
           </CardContent>
           <Separator className="opacity-60" />
           <CardFooter
             className="
-            px-5 py-4
-            sm:px-6
-            md:px-10 md:py-5
-          "
+              px-5 py-4
+              sm:px-6
+              md:px-10 md:py-5
+            "
           >
             <div
               className="
-              flex w-full flex-col gap-3
-              sm:flex-row sm:items-center sm:justify-between
-            "
+                flex w-full flex-col gap-3
+                sm:flex-row sm:items-center sm:justify-between
+              "
             >
               {renderPreviousButton()}
               {renderNextButton()}

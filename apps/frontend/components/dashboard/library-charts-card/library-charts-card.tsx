@@ -76,9 +76,9 @@ export function LibraryChartsCard({
   return (
     <section
       className="
-      grid gap-12 border-b border-border/60 py-8
-      lg:grid-cols-2
-    "
+        grid gap-12 border-b border-border/60 py-8
+        lg:grid-cols-2
+      "
     >
       <div className="min-w-0">
         <h2 className="text-base font-semibold">Library States</h2>
@@ -86,11 +86,7 @@ export function LibraryChartsCard({
           {isLoading && <Spinner />}
           {stateRows.map((item) => (
             <div key={item.label}>
-              <div
-                className="
-                mb-1 flex items-center justify-between gap-3 text-sm
-              "
-              >
+              <div className="mb-1 flex items-center justify-between gap-3 text-sm">
                 <span className="text-neutral-300">{item.label}</span>
                 <span className="font-mono text-neutral-50">
                   {item.value.toLocaleString()}
@@ -112,9 +108,9 @@ export function LibraryChartsCard({
         <h2 className="text-base font-semibold">Content Breakdown</h2>
         <div
           className="
-          mt-6 grid items-center gap-6
-          sm:grid-cols-[14rem_minmax(0,1fr)]
-        "
+            mt-6 grid items-center gap-6
+            sm:grid-cols-[14rem_minmax(0,1fr)]
+          "
         >
           {isLoading && <Spinner />}
           {contentRows.length === 0 && !isLoading && (

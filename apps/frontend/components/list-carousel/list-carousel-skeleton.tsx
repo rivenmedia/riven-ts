@@ -8,10 +8,10 @@ export function ListCarouselSkeleton() {
         <div
           key={i}
           className="
-          w-36 flex-none
-          md:w-44
-          lg:w-48
-        "
+            w-36 flex-none
+            md:w-44
+            lg:w-48
+          "
         >
           <PortraitCardSkeleton />
         </div>

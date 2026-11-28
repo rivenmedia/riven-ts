@@ -59,9 +59,9 @@ export function StatusBadge({
           `,
         state === "scraped" &&
           `
-          bg-sky-600/80 text-sky-50
-          hover:bg-sky-600/70
-        `,
+            bg-sky-600/80 text-sky-50
+            hover:bg-sky-600/70
+          `,
         state === "indexed" &&
           `
             bg-blue-600/80 text-blue-50
@@ -79,14 +79,14 @@ export function StatusBadge({
           `,
         state === "failed" &&
           `
-          bg-red-600/80 text-red-50
-          hover:bg-red-600/70
-        `,
+            bg-red-600/80 text-red-50
+            hover:bg-red-600/70
+          `,
         !isRequested &&
           `
-          bg-slate-500/80 text-slate-50
-          hover:bg-slate-500/70
-        `,
+            bg-slate-500/80 text-slate-50
+            hover:bg-slate-500/70
+          `,
         className,
       )}
     >

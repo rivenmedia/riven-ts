@@ -31,9 +31,9 @@ export function EpisodeOverview({ show, episode }: EpisodeOverviewProps) {
   return (
     <div
       className="
-      grid grid-cols-1 gap-4
-      lg:grid-cols-[auto_1fr] lg:gap-6
-    "
+        grid grid-cols-1 gap-4
+        lg:grid-cols-[auto_1fr] lg:gap-6
+      "
     >
       <div
         className={cn(
@@ -66,9 +66,9 @@ export function EpisodeOverview({ show, episode }: EpisodeOverviewProps) {
         >
           <ol
             className="
-            flex flex-wrap items-center gap-1 text-sm font-medium
-            text-muted-foreground
-          "
+              flex flex-wrap items-center gap-1 text-sm font-medium
+              text-muted-foreground
+            "
           >
             <li>
               <Link
@@ -105,10 +105,10 @@ export function EpisodeOverview({ show, episode }: EpisodeOverviewProps) {
         >
           <h1
             className="
-            text-3xl font-black tracking-tight text-foreground drop-shadow-md
-            sm:text-4xl
-            lg:text-5xl
-          "
+              text-3xl font-black tracking-tight text-foreground drop-shadow-md
+              sm:text-4xl
+              lg:text-5xl
+            "
           >
             {episode.title}
           </h1>

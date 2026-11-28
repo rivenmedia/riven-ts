@@ -104,32 +104,32 @@ export default async function HomePage() {
       {/* Hero */}
       <section
         className="
-        relative overflow-hidden border-b border-fd-border px-4 py-20
-        md:py-32
-      "
+          relative overflow-hidden border-b border-fd-border px-4 py-20
+          md:py-32
+        "
       >
         {/* Gradient background */}
         <div
           className="
-          pointer-events-none absolute inset-0 bg-linear-to-b from-fd-background
-          via-fd-background to-fd-muted/30
-        "
+            pointer-events-none absolute inset-0 bg-linear-to-b
+            from-fd-background via-fd-background to-fd-muted/30
+          "
         />
         <div
           className="
-          animate-glow-pulse pointer-events-none absolute top-0 left-1/2
-          h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-purple-500/5
-          blur-3xl
-        "
+            animate-glow-pulse pointer-events-none absolute top-0 left-1/2
+            h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-purple-500/5
+            blur-3xl
+          "
         />
 
         <div className="relative mx-auto max-w-6xl">
           <div className="flex flex-col items-center text-center">
             <div
               className="
-              animate-fade-in mb-6 inline-flex items-center gap-2 rounded-full
-              border border-fd-border bg-fd-muted/50 px-4 py-2 text-sm
-            "
+                animate-fade-in mb-6 inline-flex items-center gap-2 rounded-full
+                border border-fd-border bg-fd-muted/50 px-4 py-2 text-sm
+              "
             >
               <Zap className="size-4 text-purple-400" />
               <span className="text-fd-muted-foreground">
@@ -139,18 +139,18 @@ export default async function HomePage() {
 
             <h1
               className="
-              animate-fade-in stagger-1 mb-6 text-4xl font-bold tracking-tight
-              md:text-6xl
-              lg:text-7xl
-            "
+                animate-fade-in stagger-1 mb-6 text-4xl font-bold tracking-tight
+                md:text-6xl
+                lg:text-7xl
+              "
             >
               Automate Your
               <br />
               <span
                 className="
-                bg-linear-to-r from-purple-400 via-violet-400 to-indigo-400
-                bg-clip-text text-transparent
-              "
+                  bg-linear-to-r from-purple-400 via-violet-400 to-indigo-400
+                  bg-clip-text text-transparent
+                "
               >
                 Media Library
               </span>
@@ -158,10 +158,10 @@ export default async function HomePage() {
 
             <p
               className="
-              animate-fade-in stagger-2 mb-8 max-w-2xl text-lg
-              text-fd-muted-foreground
-              md:text-xl
-            "
+                animate-fade-in stagger-2 mb-8 max-w-2xl text-lg
+                text-fd-muted-foreground
+                md:text-xl
+              "
             >
               Riven is a self-hosted media automation system. It discovers
               content, finds streams via debrid services, and serves them
@@ -170,9 +170,9 @@ export default async function HomePage() {
 
             <div
               className="
-              animate-fade-in stagger-3 flex flex-col gap-4
-              sm:flex-row sm:items-center
-            "
+                animate-fade-in stagger-3 flex flex-col gap-4
+                sm:flex-row sm:items-center
+              "
             >
               <Link
                 href="/docs"
@@ -205,17 +205,17 @@ export default async function HomePage() {
 
             <div
               className="
-              animate-fade-in stagger-4 mt-8 flex items-center gap-6 text-sm
-              text-fd-muted-foreground
-            "
+                animate-fade-in stagger-4 mt-8 flex items-center gap-6 text-sm
+                text-fd-muted-foreground
+              "
             >
               {statusIndicators.map((status) => (
                 <div key={status.label} className="flex items-center gap-2">
                   <div
                     className={`
-                    size-2 rounded-full
-                    ${status.color}
-                  `}
+                      size-2 rounded-full
+                      ${status.color}
+                    `}
                   />
                   <span>{status.label}</span>
                 </div>
@@ -231,9 +231,9 @@ export default async function HomePage() {
           <div className="mb-12 text-center">
             <h2
               className="
-              mb-4 text-3xl font-bold
-              md:text-4xl
-            "
+                mb-4 text-3xl font-bold
+                md:text-4xl
+              "
             >
               Built for Power Users
             </h2>
@@ -244,10 +244,10 @@ export default async function HomePage() {
 
           <div
             className="
-            grid gap-6
-            md:grid-cols-2
-            lg:grid-cols-3
-          "
+              grid gap-6
+              md:grid-cols-2
+              lg:grid-cols-3
+            "
           >
             {features.map((feature, i) => (
               <div
@@ -263,10 +263,10 @@ export default async function HomePage() {
               >
                 <div
                   className="
-                  mb-4 inline-flex rounded-lg bg-purple-500/10 p-3
-                  text-purple-400 transition-colors
-                  group-hover:bg-purple-500/20
-                "
+                    mb-4 inline-flex rounded-lg bg-purple-500/10 p-3
+                    text-purple-400 transition-colors
+                    group-hover:bg-purple-500/20
+                  "
                 >
                   <feature.icon className="size-6" />
                 </div>
@@ -286,9 +286,9 @@ export default async function HomePage() {
           <div className="mb-12 text-center">
             <h2
               className="
-              mb-4 text-3xl font-bold
-              md:text-4xl
-            "
+                mb-4 text-3xl font-bold
+                md:text-4xl
+              "
             >
               Seamless Integrations
             </h2>
@@ -299,10 +299,10 @@ export default async function HomePage() {
 
           <div
             className="
-            grid grid-cols-2 gap-3
-            sm:grid-cols-3
-            md:grid-cols-5
-          "
+              grid grid-cols-2 gap-3
+              sm:grid-cols-3
+              md:grid-cols-5
+            "
           >
             {plugins.map((plugin) => (
               <Link
@@ -345,23 +345,23 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl">
           <div
             className="
-            rounded-2xl border border-fd-border bg-linear-to-br
-            from-purple-500/5 via-violet-500/5 to-indigo-500/5 p-6
-            md:p-12
-          "
+              rounded-2xl border border-fd-border bg-linear-to-br
+              from-purple-500/5 via-violet-500/5 to-indigo-500/5 p-6
+              md:p-12
+            "
           >
             <div
               className="
-              grid gap-8
-              lg:grid-cols-2 lg:gap-12
-            "
+                grid gap-8
+                lg:grid-cols-2 lg:gap-12
+              "
             >
               <div className="min-w-0">
                 <h2
                   className="
-                  mb-4 text-3xl font-bold
-                  md:text-4xl
-                "
+                    mb-4 text-3xl font-bold
+                    md:text-4xl
+                  "
                 >
                   Ready to get started?
                 </h2>
@@ -371,9 +371,9 @@ export default async function HomePage() {
                 </p>
                 <div
                   className="
-                  flex flex-col gap-4
-                  sm:flex-row
-                "
+                    flex flex-col gap-4
+                    sm:flex-row
+                  "
                 >
                   <Link
                     href="/docs"
@@ -407,15 +407,15 @@ export default async function HomePage() {
               <div className="min-w-0 space-y-4">
                 <div
                   className="
-                  rounded-lg border border-fd-border bg-fd-background/50 p-6
-                "
+                    rounded-lg border border-fd-border bg-fd-background/50 p-6
+                  "
                 >
                   <h3 className="mb-4 font-semibold">Quick Start</h3>
                   <pre
                     className="
-                    max-w-full overflow-x-auto rounded-lg bg-fd-muted/50 p-4
-                    text-sm
-                  "
+                      max-w-full overflow-x-auto rounded-lg bg-fd-muted/50 p-4
+                      text-sm
+                    "
                   >
                     <code className="text-fd-muted-foreground">
                       docker compose up -d
@@ -435,8 +435,8 @@ export default async function HomePage() {
 
                 <div
                   className="
-                  rounded-lg border border-purple-500/30 bg-purple-500/5 p-4
-                "
+                    rounded-lg border border-purple-500/30 bg-purple-500/5 p-4
+                  "
                 >
                   <div className="mb-2 flex items-center gap-2">
                     <Puzzle className="size-5 text-purple-400" />
@@ -460,9 +460,9 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl">
           <div
             className="
-            grid gap-8 text-center
-            md:grid-cols-3
-          "
+              grid gap-8 text-center
+              md:grid-cols-3
+            "
           >
             {stats.map((stat) => (
               <div key={stat.label}>

@@ -16,8 +16,8 @@ export function BackdropBackground({
   return (
     <div
       className="
-      fixed top-0 left-0 z-0 h-screen w-full transition-opacity duration-1000
-    "
+        fixed top-0 left-0 z-0 h-screen w-full transition-opacity duration-1000
+      "
     >
       {image}
       <div className="absolute inset-0 bg-background/80 mix-blend-multiply" />
@@ -25,30 +25,30 @@ export function BackdropBackground({
         <>
           <div
             className="
-            absolute inset-0 bg-linear-to-t from-background via-background/50
-            to-transparent
-          "
+              absolute inset-0 bg-linear-to-t from-background via-background/50
+              to-transparent
+            "
           />
           <div
             className="
-            absolute inset-0 bg-linear-to-b from-background/20 via-transparent
-            to-transparent
-          "
+              absolute inset-0 bg-linear-to-b from-background/20 via-transparent
+              to-transparent
+            "
           />
         </>
       ) : (
         <>
           <div
             className="
-            absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/50
-            to-transparent
-          "
+              absolute inset-0 bg-linear-to-t from-zinc-950 via-zinc-950/50
+              to-transparent
+            "
           />
           <div
             className="
-            absolute inset-0 bg-linear-to-b from-zinc-950/20 via-transparent
-            to-transparent
-          "
+              absolute inset-0 bg-linear-to-b from-zinc-950/20 via-transparent
+              to-transparent
+            "
           />
         </>
       )}

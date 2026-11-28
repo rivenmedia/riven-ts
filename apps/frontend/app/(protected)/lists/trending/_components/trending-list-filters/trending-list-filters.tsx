@@ -169,8 +169,8 @@ export function TrendingListFilters({
         </SelectTrigger>
         <SelectContent
           className="
-          rounded-2xl border-none bg-popover shadow-2xl shadow-black/50
-        "
+            rounded-2xl border-none bg-popover shadow-2xl shadow-black/50
+          "
         >
           {sortOptions.map((option) => (
             <SelectItem value={option.value} key={option.value}>
@@ -288,9 +288,9 @@ export function TrendingListFilters({
                     </SelectTrigger>
                     <SelectContent
                       className="
-                      rounded-2xl border-none bg-popover shadow-2xl
-                      shadow-black/50
-                    "
+                        rounded-2xl border-none bg-popover shadow-2xl
+                        shadow-black/50
+                      "
                     >
                       {LANGUAGE_OPTIONS.map((lang) => (
                         <SelectItem

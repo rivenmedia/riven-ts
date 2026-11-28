@@ -19,9 +19,9 @@ async function RestartBannerLoader() {
   return (
     <output
       className="
-      flex items-center gap-3 rounded-lg border border-primary/30 bg-primary/10
-      p-4 text-sm
-    "
+        flex items-center gap-3 rounded-lg border border-primary/30
+        bg-primary/10 p-4 text-sm
+      "
     >
       <RotateCw aria-hidden className="size-4 shrink-0 text-primary" />
       <span>Settings changed. Restart Riven to apply them.</span>

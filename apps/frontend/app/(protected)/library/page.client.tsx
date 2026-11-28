@@ -141,14 +141,11 @@ export function LibraryPage({
   return (
     <PageShell
       className="
-      relative z-10 flex min-h-screen flex-col overflow-x-hidden bg-transparent
-    "
-    >
-      <div
-        className="
-        relative z-10 mx-auto flex w-full max-w-600 flex-col gap-8
+        relative z-10 flex min-h-screen flex-col overflow-x-hidden
+        bg-transparent
       "
-      >
+    >
+      <div className="relative z-10 mx-auto flex w-full max-w-600 flex-col gap-8">
         <FormProvider {...form}>
           <form
             className="flex flex-col gap-8"
@@ -159,16 +156,16 @@ export function LibraryPage({
           >
             <header
               className="
-              flex flex-col justify-between gap-6 pt-32
-              md:flex-row md:items-end md:pt-0
-            "
+                flex flex-col justify-between gap-6 pt-32
+                md:flex-row md:items-end md:pt-0
+              "
             >
               <div className="space-y-2">
                 <h1
                   className="
-                  font-serif text-5xl font-medium tracking-tight text-white/90
-                  md:text-7xl
-                "
+                    font-serif text-5xl font-medium tracking-tight text-white/90
+                    md:text-7xl
+                  "
                 >
                   Library
                 </h1>
@@ -289,9 +286,9 @@ export function LibraryPage({
             ) : (
               <div
                 className="
-                flex min-h-[50vh] flex-1 flex-col items-center justify-center
-                space-y-4 text-center
-              "
+                  flex min-h-[50vh] flex-1 flex-col items-center justify-center
+                  space-y-4 text-center
+                "
               >
                 {totalItems === 0 ? (
                   <LibraryMessage

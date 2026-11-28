@@ -126,10 +126,9 @@ export function AnimatedToggle<T extends string = string>({
             variant="ghost"
             size="sm"
             className="
-              h-7
-              w-full
-              rounded-lg px-4 text-xs font-bold text-muted-foreground transition-colors hover:bg-transparent
-              hover:text-foreground
+              h-7 w-full rounded-lg px-4 text-xs font-bold text-muted-foreground
+              transition-colors
+              hover:bg-transparent hover:text-foreground
             "
             onClick={() => {
               handleChange(option.value);
@@ -145,7 +144,7 @@ export function AnimatedToggle<T extends string = string>({
       {/* The pill acts as a window into the "Active" world */}
       <animated.div
         className="
-          pointer-events-none absolute top-1 bottom-1 left-0 z-10 overflow-hidden
+          pointer-events-none absolute inset-y-1 left-0 z-10 overflow-hidden
           rounded-lg bg-primary shadow-lg
         "
         style={{
@@ -177,10 +176,9 @@ export function AnimatedToggle<T extends string = string>({
                 size="sm"
                 tabIndex={-1}
                 className="
-                  h-7
-                  w-full
-                  rounded-lg px-4 text-xs font-bold text-primary-foreground hover:bg-transparent
-                  hover:text-primary-foreground
+                  h-7 w-full rounded-lg px-4 text-xs font-bold
+                  text-primary-foreground
+                  hover:bg-transparent hover:text-primary-foreground
                 "
                 type="button"
               >

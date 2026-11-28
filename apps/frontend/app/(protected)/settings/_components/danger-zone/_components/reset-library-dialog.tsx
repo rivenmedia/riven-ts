@@ -36,11 +36,7 @@ export function ResetLibraryDialog() {
           Reset library
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent
-        className="
-        border border-white/10 bg-zinc-950/95 backdrop-blur-2xl
-      "
-      >
+      <AlertDialogContent className="border border-white/10 bg-zinc-950/95 backdrop-blur-2xl">
         <AlertDialogHeader>
           <AlertDialogTitle>Reset the entire library?</AlertDialogTitle>
           <AlertDialogDescription>

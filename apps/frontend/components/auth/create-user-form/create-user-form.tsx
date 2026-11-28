@@ -65,9 +65,9 @@ export function CreateUserForm() {
         content={
           <div
             className="
-            grid max-w-2xl gap-4
-            md:grid-cols-2
-          "
+              grid max-w-2xl gap-4
+              md:grid-cols-2
+            "
           >
             <Field>
               <FieldLabel htmlFor={usernameInputId}>Username</FieldLabel>

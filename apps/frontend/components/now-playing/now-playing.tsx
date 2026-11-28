@@ -110,8 +110,8 @@ export function NowPlaying({
   return (
     <div
       className="
-      relative overflow-hidden rounded-2xl border border-border/50 shadow-2xl
-    "
+        relative overflow-hidden rounded-2xl border border-border/50 shadow-2xl
+      "
     >
       <Carousel
         setApi={setApi}
@@ -145,17 +145,14 @@ export function NowPlaying({
                     src={item.backdropUrl}
                     alt={item.title}
                     className="
-                      absolute size-full  object-cover object-top select-none
+                      absolute size-full object-cover object-top select-none
                     "
                     loading="lazy"
                     fill
                   />
                 )}
                 <div
-                  className="
-                    pointer-events-none absolute top-0 right-0 bottom-0
-                    left-0 bg-background
-                  "
+                  className="pointer-events-none absolute inset-0 bg-background"
                   style={{
                     WebkitMaskImage: backgroundGradient,
                     maskImage: backgroundGradient,
@@ -164,10 +161,10 @@ export function NowPlaying({
                 <div
                   className={cn(
                     `
-                      absolute inset-0    z-10 flex flex-col
-                      justify-end px-8 pt-2 pb-24
+                      absolute inset-0 z-10 flex flex-col justify-end px-8 pt-2
+                      pb-24
                       md:px-32 md:pt-8 md:pb-16
-                      lg:inset-x-0 
+                      lg:inset-x-0
                     `,
                     getAlignmentClasses(alignment, "container"),
                   )}
@@ -206,11 +203,11 @@ export function NowPlaying({
                       ) : (
                         <h1
                           className="
-                          line-clamp-2 text-[clamp(var(--text-3xl),5vw,var(--text-6xl))] font-black
-                          tracking-tighter
-                          drop-shadow-2xl
-                          md:leading-[1.1]
-                        "
+                            line-clamp-2
+                            text-[clamp(var(--text-3xl),5vw,var(--text-6xl))]
+                            font-black tracking-tighter drop-shadow-2xl
+                            md:leading-[1.1]
+                          "
                         >
                           {item.title}
                         </h1>
@@ -220,8 +217,8 @@ export function NowPlaying({
                       className={cn(
                         `
                           mt-2 flex flex-wrap items-center gap-4 text-xs
-                          font-medium text-white
-                          delay-200 animation-duration-1000
+                          font-medium text-white delay-200
+                          animation-duration-1000
                           md:mt-4 md:text-sm
                         `,
                         getAlignmentClasses(alignment, "flex"),
@@ -230,12 +227,12 @@ export function NowPlaying({
                     >
                       <span
                         className="
-                        flex items-center justify-center rounded-md border
-                        border-white/20 bg-white/10 px-2 py-1 text-[10px]
-                        leading-none font-bold tracking-wider uppercase
-                        backdrop-blur-md
-                        md:text-xs
-                      "
+                          flex items-center justify-center rounded-md border
+                          border-white/20 bg-white/10 px-2 py-1 text-[10px]
+                          leading-none font-bold tracking-wider uppercase
+                          backdrop-blur-md
+                          md:text-xs
+                        "
                       >
                         {isTV ? "Series" : "Movie"}
                       </span>
@@ -244,11 +241,11 @@ export function NowPlaying({
                           <span className="text-white/40">|</span>
                           <span
                             className="
-                            flex items-center justify-center rounded-sm border
-                            border-white/40 px-1.5 py-1 text-[10px] leading-none
-                            font-bold tracking-wider uppercase
-                            md:text-xs
-                          "
+                              flex items-center justify-center rounded-sm border
+                              border-white/40 px-1.5 py-1 text-[10px]
+                              leading-none font-bold tracking-wider uppercase
+                              md:text-xs
+                            "
                           >
                             {item.certification}
                           </span>
@@ -296,8 +293,8 @@ export function NowPlaying({
                               )}
                               <span
                                 className="
-                                text-xs font-bold text-white drop-shadow-md
-                              "
+                                  text-xs font-bold text-white drop-shadow-md
+                                "
                               >
                                 {rating.score}
                               </span>
@@ -311,14 +308,14 @@ export function NowPlaying({
                           <span className="text-white/40">|</span>
                           <span
                             className="
-                            flex items-center font-bold text-white
-                            drop-shadow-md
-                          "
+                              flex items-center font-bold text-white
+                              drop-shadow-md
+                            "
                           >
                             <Star
                               className="
-                              mr-1 size-3.5  fill-current text-yellow-500
-                            "
+                                mr-1 size-3.5 fill-current text-yellow-500
+                              "
                             />
                             {item.voteAverage.toFixed(1)}
                           </span>
@@ -329,9 +326,9 @@ export function NowPlaying({
                       <p
                         className={cn(
                           `
-                            mt-3 line-clamp-2 max-w-xl text-xs leading-relaxed
-                            text-white/90 drop-shadow-md
-                            delay-300 animation-duration-1000
+                            mt-3 line-clamp-2 max-w-xl text-xs/relaxed
+                            text-white/90 drop-shadow-md delay-300
+                            animation-duration-1000
                             md:mt-4 md:text-base
                           `,
                           animationClass,
@@ -344,9 +341,9 @@ export function NowPlaying({
                       <div
                         className={cn(
                           `
-                            mt-4 flex flex-wrap gap-2
-                            delay-400
-                            animation-duration-1000 md:mt-6
+                            mt-4 flex flex-wrap gap-2 delay-400
+                            animation-duration-1000
+                            md:mt-6
                           `,
                           getAlignmentClasses(alignment, "flex"),
                           animationClass,
@@ -370,9 +367,9 @@ export function NowPlaying({
                     <div
                       className={cn(
                         `
-                          mt-6 flex flex-wrap gap-4
-                          delay-500
-                          animation-duration-1000 md:mt-8
+                          mt-6 flex flex-wrap gap-4 delay-500
+                          animation-duration-1000
+                          md:mt-8
                         `,
                         getAlignmentClasses(alignment, "flex"),
                         animationClass,
@@ -405,13 +402,13 @@ export function NowPlaying({
       </Carousel>
       <div
         className="
-        pointer-events-none absolute inset-0 z-20 flex items-center
-        justify-between px-4
-      "
+          pointer-events-none absolute inset-0 z-20 flex items-center
+          justify-between px-4
+        "
       >
         <button
           className="
-            pointer-events-auto hidden size-12  items-center justify-center
+            pointer-events-auto hidden size-12 items-center justify-center
             rounded-full border border-white/10 bg-black/20 text-white/70
             backdrop-blur-md transition-all
             hover:scale-110 hover:bg-black/40 hover:text-white
@@ -436,7 +433,7 @@ export function NowPlaying({
         </button>
         <button
           className="
-            pointer-events-auto hidden size-12  items-center justify-center
+            pointer-events-auto hidden size-12 items-center justify-center
             rounded-full border border-white/10 bg-black/20 text-white/70
             backdrop-blur-md transition-all
             hover:scale-110 hover:bg-black/40 hover:text-white
@@ -462,16 +459,16 @@ export function NowPlaying({
       </div>
       <div
         className="
-        absolute bottom-4 left-1/2 z-20 flex max-w-[calc(100%-2rem)]
-        -translate-x-1/2 items-center gap-4 rounded-full border border-white/10
-        bg-black/30 px-4 py-2 backdrop-blur-xl
-        md:px-6 md:py-2.5
-      "
+          absolute bottom-4 left-1/2 z-20 flex max-w-[calc(100%-2rem)]
+          -translate-x-1/2 items-center gap-4 rounded-full border
+          border-white/10 bg-black/30 px-4 py-2 backdrop-blur-xl
+          md:px-6 md:py-2.5
+        "
       >
         <span
           className="
-          font-mono text-xs font-medium whitespace-nowrap text-white/90
-        "
+            font-mono text-xs font-medium whitespace-nowrap text-white/90
+          "
         >
           {currentIndex + 1} / {data.length}
         </span>
@@ -479,9 +476,9 @@ export function NowPlaying({
         {/* <!-- Desktop Segmented Progress (Hidden until Large screens) --> */}
         <div
           className="
-          hidden gap-1.5
-          lg:flex
-        "
+            hidden gap-1.5
+            lg:flex
+          "
         >
           {data.map(({ id }, i) => (
             <button
@@ -506,7 +503,7 @@ export function NowPlaying({
                 <div
                   className={cn(
                     !isCarouselHovered && "animate-progress",
-                    "absolute inset-y-0  left-0 bg-primary",
+                    "absolute inset-y-0 left-0 bg-primary",
                   )}
                 />
               )}
@@ -532,9 +529,9 @@ export function NowPlaying({
         {/* <!-- Mobile/Tablet Simple Progress Bar --> */}
         <div
           className="
-          h-1 w-32 overflow-hidden rounded-full bg-white/20
-          lg:hidden
-        "
+            h-1 w-32 overflow-hidden rounded-full bg-white/20
+            lg:hidden
+          "
         >
           <div
             className="h-full bg-primary transition-all duration-300 ease-out"

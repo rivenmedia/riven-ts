@@ -10,10 +10,10 @@ export default function NotFoundPage() {
   return (
     <div
       className="
-      relative isolate flex min-h-[calc(100vh-4rem)] items-center
-      overflow-hidden px-4 py-16
-      md:px-10
-    "
+        relative isolate flex min-h-[calc(100vh-4rem)] items-center
+        overflow-hidden px-4 py-16
+        md:px-10
+      "
     >
       <section className="mx-auto flex w-full max-w-4xl flex-col gap-8">
         <div className="flex flex-col gap-5">
@@ -30,9 +30,9 @@ export default function NotFoundPage() {
 
           <div
             className="
-            font-heading text-[8rem] leading-none font-bold text-foreground/90
-            sm:text-[10rem]
-          "
+              font-heading text-[8rem] leading-none font-bold text-foreground/90
+              sm:text-[10rem]
+            "
           >
             404
           </div>
@@ -40,10 +40,10 @@ export default function NotFoundPage() {
           <div>
             <h1
               className="
-              font-heading text-4xl font-black tracking-tight text-foreground
-              sm:text-5xl
-              lg:text-6xl
-            "
+                font-heading text-4xl font-black tracking-tight text-foreground
+                sm:text-5xl
+                lg:text-6xl
+              "
             >
               Page not found
             </h1>
@@ -53,9 +53,9 @@ export default function NotFoundPage() {
           <div className="max-w-2xl space-y-3">
             <p
               className="
-              text-base/7 text-muted-foreground
-              md:text-lg
-            "
+                text-base/7 text-muted-foreground
+                md:text-lg
+              "
             >
               The page or resource you are looking for could not be found.
             </p>

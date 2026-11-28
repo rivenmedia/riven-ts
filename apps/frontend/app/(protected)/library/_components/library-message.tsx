@@ -18,9 +18,9 @@ export function LibraryMessage({
     <>
       <div
         className="
-        flex size-24  items-center justify-center rounded-full border
-        border-white/5 bg-zinc-900/50
-      "
+          flex size-24 items-center justify-center rounded-full border
+          border-white/5 bg-zinc-900/50
+        "
       >
         <Icon className="size-10 text-zinc-600" />
       </div>

@@ -26,25 +26,25 @@ export function LogEntryRow({ log }: LogEntryRowProps) {
   return (
     <div
       className="
-      border-b border-border/50 transition-colors
-      last:border-b-0
-      hover:bg-muted/20
-    "
+        border-b border-border/50 transition-colors
+        last:border-b-0
+        hover:bg-muted/20
+      "
     >
       <div
         className="
-        grid grid-cols-[auto_auto_auto_1fr] gap-x-3 p-2 font-mono text-xs
-        text-foreground/90
-      "
+          grid grid-cols-[auto_auto_auto_1fr] gap-x-3 p-2 font-mono text-xs
+          text-foreground/90
+        "
       >
         <span className="shrink-0 text-muted-foreground">
           {log.timestamp ?? ""}
         </span>
         <span
           className={`
-          shrink-0 font-semibold uppercase
-          ${levelClassName}
-        `}
+            shrink-0 font-semibold uppercase
+            ${levelClassName}
+          `}
         >
           {log.level}
         </span>

@@ -15,14 +15,14 @@ export function NowPlayingSkeleton({ heightClass }: NowPlayingSkeletonProps) {
     >
       <div
         className="
-        absolute inset-0 animate-pulse bg-linear-to-t from-background to-muted
-      "
+          absolute inset-0 animate-pulse bg-linear-to-t from-background to-muted
+        "
       />
       <div
         className="
-        absolute inset-0 z-2 flex flex-col justify-end p-8
-        md:p-12
-      "
+          absolute inset-0 z-2 flex flex-col justify-end p-8
+          md:p-12
+        "
       >
         <div className="w-full max-w-xl">
           <Skeleton className="mb-3 h-12 w-3/4" />

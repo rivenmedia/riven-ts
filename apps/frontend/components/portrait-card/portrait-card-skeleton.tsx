@@ -14,9 +14,9 @@ export function PortraitCardSkeleton({
     >
       <div
         className="
-        pointer-events-none absolute inset-0 z-50 rounded-[inherit] border
-        border-white/10
-      "
+          pointer-events-none absolute inset-0 z-50 rounded-[inherit] border
+          border-white/10
+        "
       />
       <Skeleton className="absolute inset-0 size-full rounded-none" />
       <div className="absolute inset-0 flex flex-col justify-end">

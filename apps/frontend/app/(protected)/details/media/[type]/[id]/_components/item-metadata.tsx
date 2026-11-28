@@ -26,17 +26,17 @@ export function ItemMetadata({ data }: ItemMetadataProps) {
     <section
       className={cn(
         `
-        mt-8 delay-600 animation-duration-400
-        md:mt-12
-      `,
+          mt-8 delay-600 animation-duration-400
+          md:mt-12
+        `,
         fly,
       )}
     >
       <div
         className="
-        flex max-w-7xl flex-col gap-8
-        lg:flex-row lg:gap-12
-      "
+          flex max-w-7xl flex-col gap-8
+          lg:flex-row lg:gap-12
+        "
       >
         <MoreDetailsPanel
           budget={data.budget ?? null}

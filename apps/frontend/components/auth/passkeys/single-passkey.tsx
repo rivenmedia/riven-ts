@@ -60,8 +60,8 @@ export function SinglePasskey({ passkey }: SinglePasskeyProps) {
     <form onSubmit={(event) => void handleSubmitWithAction(event)}>
       <div
         className="
-        flex items-center justify-between border-b border-border/60 py-3
-      "
+          flex items-center justify-between border-b border-border/60 py-3
+        "
       >
         <div className="flex flex-1 items-center gap-3">
           <Fingerprint className="size-5 text-muted-foreground" />

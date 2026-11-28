@@ -76,9 +76,9 @@ export function CastSection({ className, fetchCast }: CastSectionProps) {
     <section
       className={cn(
         `
-        mt-8 animation-duration-400
-        md:mt-12
-      `,
+          mt-8 animation-duration-400
+          md:mt-12
+        `,
         fly,
         className,
       )}

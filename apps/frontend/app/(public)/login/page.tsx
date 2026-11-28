@@ -64,28 +64,28 @@ export default async function LoginPage() {
   return (
     <div
       className="
-      grid min-h-svh
-      lg:grid-cols-2
-    "
+        grid min-h-svh
+        lg:grid-cols-2
+      "
     >
       <div
         className="
-        flex flex-col gap-4 p-6
-        md:p-10
-      "
+          flex flex-col gap-4 p-6
+          md:p-10
+        "
       >
         <div
           className="
-          flex justify-center gap-2
-          md:justify-start
-        "
+            flex justify-center gap-2
+            md:justify-start
+          "
         >
           <Link href="/" className="flex items-center gap-2 font-medium">
             <div
               className="
-              flex size-6 items-center justify-center rounded-md bg-primary
-              text-primary-foreground
-            "
+                flex size-6 items-center justify-center rounded-md bg-primary
+                text-primary-foreground
+              "
             >
               <Mountain className="size-4" />
             </div>
@@ -116,9 +116,9 @@ export default async function LoginPage() {
       </div>
       <div
         className="
-        relative hidden bg-muted
-        lg:block
-      "
+          relative hidden bg-muted
+          lg:block
+        "
       >
         <Image
           loading="eager"

@@ -68,9 +68,8 @@ export function SeasonCard({
         <Link
           href={href}
           className="
-            block
-            rounded-xl outline-none focus-visible:ring-2
-            focus-visible:ring-primary
+            block rounded-xl outline-none
+            focus-visible:ring-2 focus-visible:ring-primary
           "
         >
           {card}

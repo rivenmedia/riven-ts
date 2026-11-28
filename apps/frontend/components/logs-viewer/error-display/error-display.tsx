@@ -14,19 +14,15 @@ export function ErrorDisplay({
   buttonText = "Try Again",
 }: ErrorDisplayProps) {
   return (
-    <div
-      className="
-      rounded-lg border border-destructive/20 bg-destructive/10 p-6
-    "
-    >
+    <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6">
       <h3 className="mb-3 text-lg font-semibold text-destructive">
         Error Loading Logs
       </h3>
       <pre
         className="
-        mb-4 overflow-x-auto rounded-sm border bg-destructive/5 p-3 font-mono
-        text-sm text-destructive/80
-      "
+          mb-4 overflow-x-auto rounded-sm border bg-destructive/5 p-3 font-mono
+          text-sm text-destructive/80
+        "
       >
         {errorMessage}
       </pre>

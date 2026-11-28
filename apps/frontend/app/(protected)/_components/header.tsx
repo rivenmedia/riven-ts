@@ -113,16 +113,16 @@ export function Header({ modifierKey }: HeaderProps) {
   return (
     <header
       className="
-      pointer-events-none absolute top-0 left-0 z-50 h-20 w-full items-center
-      bg-linear-to-b from-black/50 to-transparent px-4 transition-all
-      duration-500
-      md:flex md:px-16
-    "
+        pointer-events-none absolute top-0 left-0 z-50 h-20 w-full items-center
+        bg-linear-to-b from-black/50 to-transparent px-4 transition-all
+        duration-500
+        md:flex md:px-16
+      "
     >
       <div
         className="
-        pointer-events-auto flex w-full items-center justify-between gap-6
-      "
+          pointer-events-auto flex w-full items-center justify-between gap-6
+        "
       >
         <form
           className="
@@ -133,12 +133,12 @@ export function Header({ modifierKey }: HeaderProps) {
         >
           <InputGroup
             className="
-            h-11 w-full rounded-full border border-white/5 bg-white/5 shadow-lg
-            backdrop-blur-xl transition-all duration-300
-            focus-within:border-white/10 focus-within:bg-black/40
-            focus-within:ring-1 focus-within:ring-white/20
-            hover:bg-white/10
-          "
+              h-11 w-full rounded-full border border-white/5 bg-white/5
+              shadow-lg backdrop-blur-xl transition-all duration-300
+              focus-within:border-white/10 focus-within:bg-black/40
+              focus-within:ring-1 focus-within:ring-white/20
+              hover:bg-white/10
+            "
           >
             <InputGroupAddon align="inline-start" className="pl-4">
               <Search className="size-4 text-white/50" />
@@ -167,9 +167,9 @@ export function Header({ modifierKey }: HeaderProps) {
             <InputGroupAddon align="inline-end" className="pr-4">
               <Kbd
                 className="
-                h-5 min-h-0 border-white/10 bg-white/5 px-1.5 text-[10px]
-                text-white/50
-              "
+                  h-5 min-h-0 border-white/10 bg-white/5 px-1.5 text-[10px]
+                  text-white/50
+                "
               >
                 {modifierKey} K
               </Kbd>

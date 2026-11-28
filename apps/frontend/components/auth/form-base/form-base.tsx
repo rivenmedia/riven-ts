@@ -28,9 +28,9 @@ export function FormBase({
     <section
       className={cn(
         `
-        grid gap-4
-        md:grid-cols-[12rem_minmax(0,1fr)]
-      `,
+          grid gap-4
+          md:grid-cols-[12rem_minmax(0,1fr)]
+        `,
         className,
       )}
     >

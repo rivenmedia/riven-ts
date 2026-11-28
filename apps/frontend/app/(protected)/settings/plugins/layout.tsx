@@ -26,9 +26,9 @@ function PluginNavSkeleton() {
   return (
     <div
       className="
-      flex w-full flex-col gap-2
-      md:w-60 md:shrink-0
-    "
+        flex w-full flex-col gap-2
+        md:w-60 md:shrink-0
+      "
     >
       <Skeleton className="h-9 w-full" />
       <Skeleton className="h-9 w-full" />
@@ -43,9 +43,9 @@ export default function PluginsSettingsLayout({
   return (
     <div
       className="
-      flex flex-col gap-6
-      md:flex-row md:items-start
-    "
+        flex flex-col gap-6
+        md:flex-row md:items-start
+      "
     >
       <ErrorFallback
         message="Failed to load plugins"

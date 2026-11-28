@@ -60,20 +60,21 @@ export function MobileNav() {
       )}
       <div
         className="
-        slide-out-from-bottom-5 fixed inset-x-0 bottom-6  z-60 flex
-        justify-center px-4 duration-400 ease-[easeOutCubic] slide-in-from-top-5
-        md:hidden
-      "
+          slide-out-from-bottom-5 fixed inset-x-0 bottom-6 z-60 flex
+          justify-center px-4 duration-400 ease-[easeOutCubic]
+          slide-in-from-top-5
+          md:hidden
+        "
       >
         <div
           className="
-          flex h-11 w-full max-w-md items-center gap-2 rounded-full border
-          border-white/5 bg-white/5 p-1 pl-4 shadow-lg backdrop-blur-xl
-          transition-all duration-300
-          focus-within:border-white/10 focus-within:bg-black/40
-          focus-within:ring-1 focus-within:ring-white/20
-          hover:bg-white/10
-        "
+            flex h-11 w-full max-w-md items-center gap-2 rounded-full border
+            border-white/5 bg-white/5 p-1 pl-4 shadow-lg backdrop-blur-xl
+            transition-all duration-300
+            focus-within:border-white/10 focus-within:bg-black/40
+            focus-within:ring-1 focus-within:ring-white/20
+            hover:bg-white/10
+          "
         >
           <Search className="size-4 shrink-0 text-white/50" />
 

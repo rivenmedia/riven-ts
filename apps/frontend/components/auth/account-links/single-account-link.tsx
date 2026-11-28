@@ -30,8 +30,8 @@ export function SingleAccountLink({
   return (
     <div
       className="
-      flex items-center justify-between border-t border-border/60 py-3
-    "
+        flex items-center justify-between border-t border-border/60 py-3
+      "
     >
       <div className="flex items-center gap-2">
         {provider.icon && (

@@ -52,18 +52,18 @@ export function LibrarySearchInputs({
   return (
     <div
       className="
-      flex flex-wrap items-center gap-2 rounded-2xl border border-white/5
-      bg-zinc-900/40 p-2 shadow-2xl backdrop-blur-md
-      md:gap-3
-    "
+        flex flex-wrap items-center gap-2 rounded-2xl border border-white/5
+        bg-zinc-900/40 p-2 shadow-2xl backdrop-blur-md
+        md:gap-3
+      "
     >
       <div className="group relative flex grow">
         <Search
           className="
-          absolute top-1/2 left-3 size-4  -translate-y-1/2 text-zinc-500
-          transition-colors
-          group-focus-within:text-white
-        "
+            absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-500
+            transition-colors
+            group-focus-within:text-white
+          "
         />
         <Input
           {...register("search")}
@@ -79,9 +79,9 @@ export function LibrarySearchInputs({
       </div>
       <div
         className="
-        mx-1 hidden h-6 w-px bg-white/10
-        md:block
-      "
+          mx-1 hidden h-6 w-px bg-white/10
+          md:block
+        "
       />
       <div className="flex shrink gap-2">
         <Select

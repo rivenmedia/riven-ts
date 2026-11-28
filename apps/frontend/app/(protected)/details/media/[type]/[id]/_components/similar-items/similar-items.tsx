@@ -55,9 +55,9 @@ export function SimilarItems({ id, type }: SimilarItemsProps) {
     <section
       className={cn(
         `
-        mt-8 delay-650 animation-duration-400
-        md:mt-12
-      `,
+          mt-8 delay-650 animation-duration-400
+          md:mt-12
+        `,
         fly,
       )}
     >

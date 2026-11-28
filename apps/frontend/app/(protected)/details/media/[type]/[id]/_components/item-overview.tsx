@@ -33,15 +33,14 @@ export function ItemOverview({ data }: ItemOverviewProps) {
   return (
     <div
       className="
-      grid grid-cols-1 gap-4
-      lg:grid-cols-[auto_1fr] lg:gap-6
-    "
+        grid grid-cols-1 gap-4
+        lg:grid-cols-[auto_1fr] lg:gap-6
+      "
     >
       <div
         className={cn(
           `
-            hidden
-            delay-50 animation-duration-400
+            hidden delay-50 animation-duration-400
             lg:mx-0 lg:block
           `,
           fly,
@@ -66,10 +65,10 @@ export function ItemOverview({ data }: ItemOverviewProps) {
         >
           <h1
             className="
-            text-3xl font-black tracking-tight text-foreground drop-shadow-md
-            sm:text-4xl
-            lg:text-5xl
-          "
+              text-3xl font-black tracking-tight text-foreground drop-shadow-md
+              sm:text-4xl
+              lg:text-5xl
+            "
           >
             {data.title}
           </h1>
@@ -118,8 +117,8 @@ export function ItemOverview({ data }: ItemOverviewProps) {
               <span
                 key={genre.id}
                 className="
-                  rounded-xl border border-border bg-muted/50
-                  px-3 py-1 text-sm text-muted-foreground
+                  rounded-xl border border-border bg-muted/50 px-3 py-1 text-sm
+                  text-muted-foreground
                 "
               >
                 {genre.name}
@@ -153,8 +152,8 @@ export function ItemOverview({ data }: ItemOverviewProps) {
         <p
           className={cn(
             `
-              max-w-4xl text-base leading-relaxed text-muted-foreground
-              delay-350 animation-duration-400
+              max-w-4xl text-base/relaxed text-muted-foreground delay-350
+              animation-duration-400
             `,
             fly,
           )}

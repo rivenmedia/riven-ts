@@ -33,9 +33,10 @@ export function PageWrapper({
   return (
     <div
       className="
-      relative grid h-screen w-screen grid-cols-1 overflow-hidden bg-background
-      md:grid-cols-[auto_1fr]
-    "
+        relative grid h-screen w-screen grid-cols-1 overflow-hidden
+        bg-background
+        md:grid-cols-[auto_1fr]
+      "
     >
       <Sidebar items={sidebarItems} currentPath={pathname} user={user} />
       <Header modifierKey={userAgentHeader?.includes("Mac") ? "⌘" : "⌃"} />

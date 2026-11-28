@@ -46,9 +46,9 @@ export function MoreDetailsPanel({
               <div className="flex min-w-30 flex-col gap-1">
                 <span
                   className="
-                  text-xs font-semibold tracking-wider text-muted-foreground
-                  uppercase
-                "
+                    text-xs font-semibold tracking-wider text-muted-foreground
+                    uppercase
+                  "
                 >
                   Budget
                 </span>
@@ -61,9 +61,9 @@ export function MoreDetailsPanel({
               <div className="flex min-w-30 flex-col gap-1">
                 <span
                   className="
-                  text-xs font-semibold tracking-wider text-muted-foreground
-                  uppercase
-                "
+                    text-xs font-semibold tracking-wider text-muted-foreground
+                    uppercase
+                  "
                 >
                   Revenue
                 </span>
@@ -81,9 +81,9 @@ export function MoreDetailsPanel({
               <div className="flex min-w-30 flex-col gap-1">
                 <span
                   className="
-                  text-xs font-semibold tracking-wider text-muted-foreground
-                  uppercase
-                "
+                    text-xs font-semibold tracking-wider text-muted-foreground
+                    uppercase
+                  "
                 >
                   Origin
                 </span>
@@ -96,9 +96,9 @@ export function MoreDetailsPanel({
               <div className="flex min-w-30 flex-col gap-1">
                 <span
                   className="
-                  text-xs font-semibold tracking-wider text-muted-foreground
-                  uppercase
-                "
+                    text-xs font-semibold tracking-wider text-muted-foreground
+                    uppercase
+                  "
                 >
                   Languages
                 </span>
@@ -115,9 +115,9 @@ export function MoreDetailsPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Production
             </span>
@@ -131,8 +131,8 @@ export function MoreDetailsPanel({
                   <span
                     key={company.id}
                     className="
-                      rounded border border-white/10 bg-white/5
-                      px-2 py-1 text-xs text-muted-foreground
+                      rounded-sm border border-white/10 bg-white/5 px-2 py-1
+                      text-xs text-muted-foreground
                     "
                   >
                     {company.name}{" "}
@@ -147,9 +147,9 @@ export function MoreDetailsPanel({
           <div className="flex flex-col gap-2">
             <span
               className="
-              text-xs font-semibold tracking-wider text-muted-foreground
-              uppercase
-            "
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
             >
               Links
             </span>
@@ -160,8 +160,8 @@ export function MoreDetailsPanel({
                   target="_blank"
                   rel="external noopener noreferrer"
                   className="
-                    rounded-md border border-white/10 bg-white/5 px-3
-                    py-1.5 text-xs font-medium text-foreground transition-colors
+                    rounded-md border border-white/10 bg-white/5 px-3 py-1.5
+                    text-xs font-medium text-foreground transition-colors
                     hover:bg-white/10
                   "
                 >
@@ -174,8 +174,8 @@ export function MoreDetailsPanel({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="
-                    rounded-md border border-white/10 bg-white/5 px-3
-                    py-1.5 text-xs font-medium text-foreground transition-colors
+                    rounded-md border border-white/10 bg-white/5 px-3 py-1.5
+                    text-xs font-medium text-foreground transition-colors
                     hover:bg-white/10
                   "
                 >
@@ -189,8 +189,8 @@ export function MoreDetailsPanel({
                   target="_blank"
                   rel="external noopener noreferrer"
                   className="
-                    rounded-md border border-white/10 bg-white/5 px-3
-                    py-1.5 text-xs font-medium text-foreground transition-colors
+                    rounded-md border border-white/10 bg-white/5 px-3 py-1.5
+                    text-xs font-medium text-foreground transition-colors
                     hover:bg-white/10
                   "
                 >

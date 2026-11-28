@@ -30,9 +30,9 @@ export function HeroBanner({ backdropUrl, logo, trailer }: HeroBannerProps) {
   return (
     <div
       className="
-      px-2
-      md:px-4
-    "
+        px-2
+        md:px-4
+      "
     >
       <div
         className={cn(
@@ -44,9 +44,9 @@ export function HeroBanner({ backdropUrl, logo, trailer }: HeroBannerProps) {
           `,
           !showTrailer &&
             `
-            p-6
-            md:p-12
-          `,
+              p-6
+              md:p-12
+            `,
         )}
         style={{
           backgroundImage: backdropUrl ? `url('${backdropUrl}')` : undefined,
@@ -54,15 +54,15 @@ export function HeroBanner({ backdropUrl, logo, trailer }: HeroBannerProps) {
       >
         <div
           className="
-          absolute inset-0 bg-linear-to-t from-black/90 via-black/40
-          to-transparent
-        "
+            absolute inset-0 bg-linear-to-t from-black/90 via-black/40
+            to-transparent
+          "
         />
         <div
           className="
-          pointer-events-none absolute inset-0 rounded-2xl border
-          border-border/10
-        "
+            pointer-events-none absolute inset-0 rounded-2xl border
+            border-border/10
+          "
         />
         {showTrailer ? (
           <>
@@ -114,9 +114,9 @@ export function HeroBanner({ backdropUrl, logo, trailer }: HeroBannerProps) {
 
             <div
               className="
-              flex items-end gap-2
-              md:gap-4
-            "
+                flex items-end gap-2
+                md:gap-4
+              "
             >
               {trailer && (
                 <Button
