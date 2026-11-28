@@ -10,22 +10,62 @@ import { GraphQLWsLink } from "@apollo/client/link/subscriptions";
 import { OperationTypeNode } from "graphql";
 import { createClient } from "graphql-ws";
 
+import { maxReconnectAttempts } from "#components/providers/live-connection/connection-reducer.ts";
+import {
+  createConnectionStore,
+  registerConnectionStore,
+} from "#components/providers/live-connection/connection-store.ts";
+import { LiveConnectionProvider } from "#components/providers/live-connection/live-connection.tsx";
 import { privateEnvironment } from "#environment/private-environment.schema.ts";
 
+import type { Client } from "graphql-ws";
+
+const browserState: { wsClient?: Client } = {};
+
+/**
+ * The browser's graphql-ws client, created on first use. Apollo's link and `LiveConnectionProvider` share it.
+ *
+ * Its connection events feed the store from the moment it's created, before anything subscribes.
+ * Returns `null` on the server, where subscriptions aren't established.
+ */
+function getWsClient() {
+  if (!("window" in globalThis)) {
+    return null;
+  }
+
+  if (!browserState.wsClient) {
+    const wsUrl = new URL("/graphql", globalThis.location.href);
+
+    wsUrl.protocol = wsUrl.protocol.replace(/^http/u, "ws");
+
+    const store = createConnectionStore();
+
+    browserState.wsClient = registerConnectionStore(
+      createClient({
+        url: wsUrl.toString(),
+        retryAttempts: maxReconnectAttempts,
+        on: store.on,
+      }),
+      store,
+    );
+  }
+
+  return browserState.wsClient;
+}
+
 function makeLink() {
+  const wsClient = getWsClient();
+
   // Subscriptions are only established in the browser, so there's no need for a WebSocket during SSR.
   // This avoids `typeof window`, which Storybook's test runner compiles as if it were on the server
-  if (!("window" in globalThis)) {
+  if (!wsClient) {
     return new HttpLink({ uri: `${privateEnvironment.BACKEND_URL}/graphql` });
   }
 
-  const graphqlUrl = new URL("/graphql", globalThis.location.href);
-  const wsUrl = new URL(graphqlUrl);
-
-  wsUrl.protocol = wsUrl.protocol.replace(/^http/u, "ws");
-
-  const httpLink = new HttpLink({ uri: graphqlUrl.toString() });
-  const wsLink = new GraphQLWsLink(createClient({ url: wsUrl.toString() }));
+  const httpLink = new HttpLink({
+    uri: new URL("/graphql", globalThis.location.href).toString(),
+  });
+  const wsLink = new GraphQLWsLink(wsClient);
 
   return ApolloLink.split(
     ({ operationType }) => operationType === OperationTypeNode.SUBSCRIPTION,
@@ -54,7 +94,9 @@ function makeClient() {
 export function ApolloWrapper({ children }: React.PropsWithChildren) {
   return (
     <ApolloNextAppProvider makeClient={makeClient}>
-      {children}
+      <LiveConnectionProvider client={getWsClient()}>
+        {children}
+      </LiveConnectionProvider>
     </ApolloNextAppProvider>
   );
 }
