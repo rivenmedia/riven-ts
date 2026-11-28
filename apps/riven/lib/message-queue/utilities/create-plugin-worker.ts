@@ -11,6 +11,7 @@ import { settings } from "#utilities/settings.ts";
 import { telemetry } from "#utilities/telemetry.ts";
 
 import { createQueue } from "./create-queue.ts";
+import { queueMetadataRegistry } from "./queue-metadata-registry.ts";
 import { workerRegistry } from "./worker-registry.ts";
 
 import type { ParamsFor } from "@repo/util-plugin-sdk";
@@ -38,6 +39,11 @@ export function createPluginWorker<
   const queueName = `${name}.plugin[${pluginName}]`;
 
   const queue = createQueue(queueName);
+
+  queueMetadataRegistry.set(queueName, {
+    kind: "plugin",
+    pluginId: pluginName,
+  });
 
   const worker = new Worker(
     queueName,

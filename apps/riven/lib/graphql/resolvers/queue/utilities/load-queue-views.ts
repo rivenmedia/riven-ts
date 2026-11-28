@@ -1,0 +1,325 @@
+import { MediaItem } from "@repo/util-plugin-sdk/dto/entities";
+
+import { Job } from "bullmq";
+
+import { queueMetadataRegistry } from "#message-queue/utilities/queue-metadata-registry.ts";
+import { queueRegistry } from "#message-queue/utilities/queue-registry.ts";
+
+import { JobState } from "../types/enums/job-state.enum.ts";
+import { mapJob, parentOf, toJobJson } from "./map-job.ts";
+
+import type { QueueMetadata } from "#message-queue/utilities/queue-metadata-registry.ts";
+import type { JobFlowEntry } from "../types/job-flow-entry.type.ts";
+import type { QueueJobDetail } from "../types/queue-job-detail.type.ts";
+import type { QueueJobPage } from "../types/queue-job-page.type.ts";
+import type { QueueJob } from "../types/queue-job.type.ts";
+import type { QueueSummary } from "../types/queue-summary.type.ts";
+import type { EntityManager } from "@mikro-orm/core";
+import type { Queue } from "bullmq";
+
+const PAGE_SIZE = 25;
+const MAX_CHILDREN = 50;
+const LOG_LINES = 500;
+
+/** The states whose next job to run (or soonest to run) comes first. */
+const ASCENDING_STATES: ReadonlySet<JobState> = new Set<JobState>([
+  "waiting",
+  "prioritized",
+  "paused",
+  "delayed",
+]);
+
+const JOB_STATES: ReadonlySet<string> = new Set(Object.values(JobState));
+
+const isJobState = (state: string): state is JobState => JOB_STATES.has(state);
+
+type MappedJob = ReturnType<typeof mapJob>;
+
+/** A queue that has metadata, or `undefined` for an unknown queue. */
+const findQueue = (name: string) =>
+  queueMetadataRegistry.has(name) ? queueRegistry.get(name) : undefined;
+
+async function summariseQueue(
+  queue: Queue,
+  metadata: QueueMetadata,
+): Promise<QueueSummary> {
+  const [isPaused, counts] = await Promise.all([
+    queue.isPaused(),
+    queue.getJobCounts(...Object.values(JobState)),
+  ]);
+
+  return {
+    name: queue.name,
+    kind: metadata.kind,
+    isPaused,
+    counts: {
+      waiting: counts["waiting"] ?? 0,
+      prioritized: counts["prioritized"] ?? 0,
+      waitingChildren: counts["waiting-children"] ?? 0,
+      active: counts["active"] ?? 0,
+      delayed: counts["delayed"] ?? 0,
+      failed: counts["failed"] ?? 0,
+      completed: counts["completed"] ?? 0,
+      paused: counts["paused"] ?? 0,
+    },
+    plugin: metadata.kind === "plugin" ? { id: metadata.pluginId } : undefined,
+  };
+}
+
+/**
+ * Lists every queue that has metadata, with its job counts.
+ */
+export async function loadQueues() {
+  return Promise.all(
+    [...queueMetadataRegistry].flatMap(([name, metadata]) => {
+      const queue = queueRegistry.get(name);
+
+      return queue ? [summariseQueue(queue, metadata)] : [];
+    }),
+  );
+}
+
+/**
+ * Returns a queue that has metadata, with its job counts, or `null` for an unknown queue.
+ */
+export async function loadQueue(name: string) {
+  const queue = findQueue(name);
+  const metadata = queueMetadataRegistry.get(name);
+
+  return queue && metadata ? summariseQueue(queue, metadata) : null;
+}
+
+/** Loads the media items of the given jobs' contexts with one query. */
+async function loadMediaItems(em: EntityManager, jobs: readonly MappedJob[]) {
+  const ids = [
+    ...new Set(jobs.flatMap(({ mediaItemId }) => mediaItemId ?? [])),
+  ];
+
+  if (ids.length === 0) {
+    return new Map<string, MediaItem>();
+  }
+
+  const items = await em.find(MediaItem, { id: { $in: ids } });
+
+  return new Map<string, MediaItem>(items.map((item) => [item.id, item]));
+}
+
+async function loadChildren(job: Job) {
+  const {
+    processed = 0,
+    unprocessed = 0,
+    ignored = 0,
+    failed = 0,
+  } = await job.getDependenciesCount();
+
+  return {
+    completed: processed,
+    total: processed + unprocessed + ignored + failed,
+  };
+}
+
+async function loadChildrenOfWaitingJob(job: Job, state: JobState) {
+  return state === "waiting-children" ? loadChildren(job) : undefined;
+}
+
+function toQueueJob(
+  { mediaItemId, failureIgnoredByParent: _, ...job }: MappedJob,
+  mediaItems: ReadonlyMap<string, MediaItem>,
+  children: QueueJob["children"],
+) {
+  return {
+    ...job,
+    mediaItem: (mediaItemId && mediaItems.get(mediaItemId)) ?? null,
+    children,
+  };
+}
+
+/**
+ * Returns one page of a queue's jobs in the given state, or `null` for an unknown queue.
+ *
+ * A page outside the range is clamped to the first or last page.
+ */
+export async function loadQueueJobs(
+  em: EntityManager,
+  queueName: string,
+  state: JobState,
+  page: number,
+): Promise<QueueJobPage | null> {
+  const queue = findQueue(queueName);
+
+  if (!queue) {
+    return null;
+  }
+
+  const total = await queue.getJobCountByTypes(state);
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = Math.min(Math.max(page, 1), pageCount);
+  const start = (currentPage - 1) * PAGE_SIZE;
+
+  // BullMQ returns `undefined` for a job removed between reading the IDs and the jobs,
+  // e.g. by `removeOnComplete` trimming old jobs.
+  const listedJobs: readonly (Job | undefined)[] = await queue.getJobs(
+    [state],
+    start,
+    start + PAGE_SIZE - 1,
+    ASCENDING_STATES.has(state),
+  );
+  const jobs = listedJobs.filter((job) => job !== undefined);
+
+  const mappedJobs = jobs.map((job) => mapJob(job, state));
+
+  const [mediaItems, children] = await Promise.all([
+    loadMediaItems(em, mappedJobs),
+    Promise.all(jobs.map(async (job) => loadChildrenOfWaitingJob(job, state))),
+  ]);
+
+  return {
+    jobs: mappedJobs.map((job, index) =>
+      toQueueJob(job, mediaItems, children[index]),
+    ),
+    page: currentPage,
+    pageCount,
+    total,
+    pageSize: PAGE_SIZE,
+  };
+}
+
+/** Follows a job's parents up to the root of its flow, through the registered queues. */
+async function findFlowRoot(job: Job) {
+  let root = job;
+  let parent = parentOf(root);
+
+  while (parent) {
+    const parentQueue = queueRegistry.get(parent.queueName);
+    const parentJob = parentQueue && (await Job.fromId(parentQueue, parent.id));
+
+    if (!parentJob) {
+      break;
+    }
+
+    root = parentJob;
+    parent = parentOf(root);
+  }
+
+  return root;
+}
+
+/**
+ * A flow tree node. BullMQ leaves a node out (`undefined`) when its job was removed
+ * while the tree was being read.
+ */
+interface FlowNode {
+  job: Job;
+  children?: readonly (FlowNode | undefined)[];
+}
+
+/**
+ * Flattens a flow tree, keeping at most 50 children of each node.
+ */
+async function flattenFlow(
+  node: FlowNode | undefined,
+  parentId?: string,
+): Promise<JobFlowEntry[]> {
+  if (!node) {
+    return [];
+  }
+
+  const { job, children = [] } = node;
+  const shownChildren = children
+    .filter((child) => child !== undefined)
+    .slice(0, MAX_CHILDREN);
+
+  const [state, childCounts] = await Promise.all([
+    job.getState(),
+    children.length > 0 ? loadChildren(job) : { total: 0 },
+  ]);
+
+  if (!isJobState(state)) {
+    return [];
+  }
+
+  const id = String(job.id);
+
+  const descendants = await Promise.all(
+    shownChildren.map(async (child) => flattenFlow(child, id)),
+  );
+
+  return [
+    {
+      id,
+      queueName: job.queueName,
+      state,
+      parentId,
+      failureIgnoredByParent: mapJob(job, state).failureIgnoredByParent,
+      hiddenChildCount: Math.max(0, childCounts.total - shownChildren.length),
+    },
+    ...descendants.flat(),
+  ];
+}
+
+/**
+ * Loads the flow tree a job belongs to, from its root and at full depth.
+ */
+async function loadFlow(job: Job) {
+  // Imported lazily, as the flow producer reads the settings when it is imported,
+  // and the schema generation script runs without them.
+  const { flow } = await import("#message-queue/flows/producer.ts");
+  const root = await findFlowRoot(job);
+
+  const tree: FlowNode | undefined = await flow.getFlow({
+    id: String(root.id),
+    queueName: root.queueName,
+    depth: Number.POSITIVE_INFINITY,
+    maxChildren: MAX_CHILDREN,
+  });
+
+  return flattenFlow(tree);
+}
+
+/**
+ * Returns a job with its details and flow, or `null` for an unknown queue or job.
+ *
+ * @param options.flow A flow loaded earlier, used instead of loading it again.
+ */
+export async function loadJob(
+  em: EntityManager,
+  queueName: string,
+  jobId: string,
+  options: { flow?: JobFlowEntry[] } = {},
+): Promise<QueueJobDetail | null> {
+  const queue = findQueue(queueName);
+  const job = await queue?.getJob(jobId);
+
+  if (!queue || !job) {
+    return null;
+  }
+
+  const state = await job.getState();
+
+  if (!isJobState(state)) {
+    return null;
+  }
+
+  const mappedJob = mapJob(job, state);
+
+  const [mediaItems, children, logs, jobFlow] = await Promise.all([
+    loadMediaItems(em, [mappedJob]),
+    loadChildrenOfWaitingJob(job, state),
+    queue.getJobLogs(jobId, -LOG_LINES, -1),
+    options.flow ?? loadFlow(job),
+  ]);
+
+  const returnValue: unknown = job.returnvalue;
+
+  return {
+    ...toQueueJob(mappedJob, mediaItems, children),
+    stacktrace: job.stacktrace ?? [],
+    logs: { lines: logs.logs, total: logs.count },
+    data: toJobJson(job.data),
+    returnValue:
+      returnValue === null || returnValue === undefined
+        ? undefined
+        : toJobJson(returnValue),
+    flow: jobFlow,
+  };
+}
