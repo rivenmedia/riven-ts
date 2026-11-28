@@ -23,7 +23,8 @@
     "environment/**/*.mts",
     "lib/**/*.ts",
     "lib/**/*.tsx",
-    "lib/**/*.mts"
+    "lib/**/*.mts",
+    "mocks/**/*.ts"
   ],
   "exclude": ["**/*.stories.tsx"]
 }

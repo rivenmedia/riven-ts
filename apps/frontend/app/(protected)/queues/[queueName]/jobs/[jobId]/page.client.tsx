@@ -48,6 +48,7 @@ const handleRetry = () => {
 const copyLink = async () => {
   try {
     await navigator.clipboard.writeText(globalThis.location.href);
+
     toast.success("Link copied");
   } catch {
     toast.error("Couldn't copy the link");
@@ -153,7 +154,7 @@ export function JobPage({ job, queue, liveStatus, now, locale }: JobPageProps) {
                 stacktrace={job.stacktrace}
               />
             ) : null}
-            <JobLogs lines={job.logs} />
+            <JobLogs logs={job.logs} />
             <section
               aria-label="Job data"
               className="bg-card min-w-0 rounded-xl border p-5"

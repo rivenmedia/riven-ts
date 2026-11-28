@@ -1,0 +1,176 @@
+import { expect, it } from "vitest";
+
+import { getJob } from "../_fixtures/fixture-data.ts";
+import {
+  mediaItemDetailsPath,
+  toFlowTree,
+  toJobSummary,
+} from "./map-queue-data.ts";
+
+import type {
+  JobFlowEntryFragment,
+  JobMediaItemFragment,
+  QueueJobFragment,
+} from "./queue-fragments.typegen.ts";
+
+const severanceEpisode = () =>
+  ({
+    __typename: "Episode",
+    id: "5521",
+    number: 7,
+    seasonNumber: 2,
+    show: {
+      __typename: "Show",
+      id: "88",
+      title: "Severance",
+      primaryExternalId: "s1",
+    },
+  }) satisfies JobMediaItemFragment;
+
+const queueJob = (overrides: Partial<QueueJobFragment> = {}) =>
+  ({
+    __typename: "QueueJob",
+    id: "48190",
+    name: "Severance S02E07",
+    queueName: "process-media-item",
+    state: "WAITING_CHILDREN",
+    attemptsMade: 0,
+    maxAttempts: 3,
+    createdAt: "2026-11-26T13:49:50.000Z",
+    processedAt: null,
+    finishedAt: null,
+    runAt: null,
+    delayReason: null,
+    progress: null,
+    failedReason: null,
+    children: { __typename: "JobChildren", completed: 1, total: 2 },
+    parent: null,
+    mediaItem: severanceEpisode(),
+    ...overrides,
+  }) satisfies QueueJobFragment;
+
+const flowEntry = (
+  entry: Pick<JobFlowEntryFragment, "id" | "queueName" | "state" | "parentId">,
+  failureIgnoredByParent = false,
+) =>
+  ({
+    __typename: "JobFlowEntry",
+    failureIgnoredByParent,
+    hiddenChildCount: 0,
+    ...entry,
+  }) satisfies JobFlowEntryFragment;
+
+it("rebuilds job 48213's flow from a flat list, with children in list order", () => {
+  const entries = [
+    flowEntry({
+      id: "48177",
+      queueName: "process-item-request",
+      state: "COMPLETED",
+      parentId: null,
+    }),
+    flowEntry({
+      id: "48190",
+      queueName: "process-media-item",
+      state: "WAITING_CHILDREN",
+      parentId: "48177",
+    }),
+    flowEntry({
+      id: "48213",
+      queueName: "scrape-item",
+      state: "FAILED",
+      parentId: "48190",
+    }),
+    flowEntry(
+      {
+        id: "48214",
+        queueName: "riven.media-item.scrape.requested.plugin[torrentio]",
+        state: "FAILED",
+        parentId: "48213",
+      },
+      true,
+    ),
+    flowEntry({
+      id: "48215",
+      queueName: "riven.media-item.scrape.requested.plugin[comet]",
+      state: "COMPLETED",
+      parentId: "48213",
+    }),
+    flowEntry({
+      id: "48216",
+      queueName: "parse-scrape-results",
+      state: "COMPLETED",
+      parentId: "48213",
+    }),
+  ];
+
+  expect(toFlowTree(entries)).toStrictEqual(
+    getJob("scrape-item", "48213")?.flow,
+  );
+});
+
+it("links a child to its parent in the flow when ids repeat across queues", () => {
+  const tree = toFlowTree([
+    flowEntry({
+      id: "7",
+      queueName: "process-item-request",
+      state: "COMPLETED",
+      parentId: null,
+    }),
+    flowEntry({
+      id: "7",
+      queueName: "scrape-item",
+      state: "COMPLETED",
+      parentId: "7",
+    }),
+    flowEntry({
+      id: "9",
+      queueName: "parse-scrape-results",
+      state: "COMPLETED",
+      parentId: "7",
+    }),
+  ]);
+
+  expect(tree.children.map((child) => child.queueName)).toStrictEqual([
+    "scrape-item",
+  ]);
+  expect(
+    tree.children[0]?.children.map((child) => child.queueName),
+  ).toStrictEqual(["parse-scrape-results"]);
+});
+
+it("builds a movie's details path", () => {
+  expect(
+    mediaItemDetailsPath({
+      __typename: "Movie",
+      id: "12",
+      title: "Dune: Part Two",
+      year: 2024,
+      primaryExternalId: "693134",
+    }),
+  ).toBe("/details/media/movie/693134");
+});
+
+it("builds an episode's details path", () => {
+  expect(mediaItemDetailsPath(severanceEpisode())).toBe(
+    "/details/media/show/s1/seasons/2/episodes/7",
+  );
+});
+
+it("maps WAITING_CHILDREN to waiting-children", () => {
+  expect(toJobSummary(queueJob()).state).toBe("waiting-children");
+});
+
+it("leaves out progress when it's null", () => {
+  expect(toJobSummary(queueJob())).not.toHaveProperty("progress");
+  expect(
+    toJobSummary(queueJob({ state: "ACTIVE", progress: 40 })).progress,
+  ).toBe(40);
+});
+
+it("titles an episode by its show, with the season and episode", () => {
+  expect(toJobSummary(queueJob()).mediaItem).toStrictEqual({
+    title: "Severance",
+    subtitle: "Season 2, episode 7",
+    detailsPath: "/details/media/show/s1/seasons/2/episodes/7",
+  });
+});

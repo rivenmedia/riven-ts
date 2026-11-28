@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getQueues } from "../../_data/queue-data.ts";
+import { getQueues } from "../../_fixtures/fixture-data.ts";
 import { emptyJobCounts } from "../../_utilities/job-counts.ts";
 import { queueHref } from "../../_utilities/queue-routes.ts";
 import { QueuesTable } from "./queues-table.tsx";
@@ -19,8 +19,8 @@ export const Default = meta.story();
 
 Default.test("Lists the three sections with counts", async ({ canvas }) => {
   await expect(canvas.getByText("All queues")).toBeInTheDocument();
-  await expect(canvas.getByText("32 queues")).toBeInTheDocument();
-  await expect(canvas.getByText("Flows · 10 queues")).toBeInTheDocument();
+  await expect(canvas.getByText("31 queues")).toBeInTheDocument();
+  await expect(canvas.getByText("Flows · 9 queues")).toBeInTheDocument();
   await expect(
     canvas.getByText("Sandboxed jobs · 3 queues"),
   ).toBeInTheDocument();
@@ -99,7 +99,7 @@ WithIdleQueues.test(
     }).nextElementSibling;
 
     await expect(toggle).not.toBeChecked();
-    await expect(total).toHaveTextContent("24 queues");
+    await expect(total).toHaveTextContent("23 queues");
 
     await userEvent.click(toggle);
 

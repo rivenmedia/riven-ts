@@ -1,11 +1,13 @@
 import { CodeBlock } from "../code-block/code-block.tsx";
 
+import type { JobDetail } from "../../../../../_types/job-queue.ts";
+
 export interface JobLogsProps {
-  lines: readonly string[];
+  logs: JobDetail["logs"];
 }
 
 /** A job's log lines, with their count. */
-export function JobLogs({ lines }: JobLogsProps) {
+export function JobLogs({ logs: { lines } }: JobLogsProps) {
   return (
     <section
       aria-labelledby="job-logs-heading"

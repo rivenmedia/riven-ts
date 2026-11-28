@@ -3,12 +3,9 @@ import { notFound } from "next/navigation";
 
 import { resolveLocale } from "#lib/utils/resolve-locale.ts";
 
-import {
-  getJobs,
-  getLiveStatus,
-  getNow,
-  getQueue,
-} from "../_data/queue-data.ts";
+import { getJobs, getQueue } from "../_data/queue-data.ts";
+// The live status and the fixture clock stay until the live views replace them
+import { getLiveStatus, getNow } from "../_fixtures/fixture-data.ts";
 import { parseJobStateParam } from "../_utilities/job-states.ts";
 import {
   decodeRouteParam,
@@ -26,7 +23,7 @@ export default async function QueueRoute({
     headers(),
   ]);
 
-  const queue = getQueue(decodeRouteParam(rawQueueName));
+  const queue = await getQueue(decodeRouteParam(rawQueueName));
 
   if (!queue) {
     notFound();
@@ -34,7 +31,7 @@ export default async function QueueRoute({
 
   const { state: stateParam, page: pageParam } = search;
   const state = parseJobStateParam(stateParam);
-  const jobPage = getJobs(queue.name, state, parsePageParam(pageParam));
+  const jobPage = await getJobs(queue.name, state, parsePageParam(pageParam));
 
   return (
     <QueuePage

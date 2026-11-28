@@ -1,3 +1,5 @@
+import { queueHandlers } from "./handlers/queues.handler.ts";
+
 import type { AnyHandler } from "msw";
 
-export const handlers = [] as const satisfies AnyHandler[];
+export const handlers = [...queueHandlers] as const satisfies AnyHandler[];

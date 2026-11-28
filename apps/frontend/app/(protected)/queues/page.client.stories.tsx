@@ -3,7 +3,7 @@ import { INITIAL_VIEWPORTS } from "storybook/viewport";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getLiveStatus, getQueues } from "./_data/queue-data.ts";
+import { getLiveStatus, getQueues } from "./_fixtures/fixture-data.ts";
 import { QueuesOverviewPage } from "./page.client.tsx";
 
 const meta = preview.meta({

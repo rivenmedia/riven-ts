@@ -9,11 +9,12 @@ import {
 
 import { CodeBlock } from "../code-block/code-block.tsx";
 
+import type { JobJson } from "../../../../../_types/job-queue.ts";
 import type { JobState } from "../../../../../_utilities/job-states.ts";
 
 export interface JobDataTabsProps {
-  data: unknown;
-  returnValue?: unknown;
+  data: JobJson;
+  returnValue?: JobJson | undefined;
   state: JobState;
 }
 
@@ -26,9 +27,7 @@ export function JobDataTabs({ data, returnValue, state }: JobDataTabsProps) {
         <TabsTrigger value="return">Return value</TabsTrigger>
       </TabsList>
       <TabsContent value="input">
-        <CodeBlock label="Input data">
-          {JSON.stringify(data, null, 2)}
-        </CodeBlock>
+        <CodeBlock label="Input data">{data.text}</CodeBlock>
       </TabsContent>
       <TabsContent value="return">
         {returnValue === undefined ? (
@@ -38,9 +37,7 @@ export function JobDataTabs({ data, returnValue, state }: JobDataTabsProps) {
               : "No return value."}
           </p>
         ) : (
-          <CodeBlock label="Return value">
-            {JSON.stringify(returnValue, null, 2)}
-          </CodeBlock>
+          <CodeBlock label="Return value">{returnValue.text}</CodeBlock>
         )}
       </TabsContent>
     </Tabs>

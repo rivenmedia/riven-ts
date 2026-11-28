@@ -2,7 +2,7 @@ import { expect, fn } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getJobs } from "../../../_data/queue-data.ts";
+import { getJobs } from "../../../_fixtures/fixture-data.ts";
 import { FIXTURE_NOW } from "../../../_fixtures/jobs.fixture.ts";
 import { jobHref } from "../../../_utilities/queue-routes.ts";
 import { JobsTable } from "./jobs-table.tsx";

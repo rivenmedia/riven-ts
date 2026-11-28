@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getJob } from "../../../../../_data/queue-data.ts";
+import { getJob } from "../../../../../_fixtures/fixture-data.ts";
 import { jobHref } from "../../../../../_utilities/queue-routes.ts";
 import { FlowTree } from "./flow-tree.tsx";
 
@@ -74,7 +74,13 @@ Default.test("Collapses and expands a node", async ({ canvas, userEvent }) => {
 
 export const SingleJob = meta.story({
   args: {
-    root: { id: "1", queueName: "scrape-item", state: "waiting", children: [] },
+    root: {
+      id: "1",
+      queueName: "scrape-item",
+      state: "waiting",
+      hiddenChildCount: 0,
+      children: [],
+    },
     currentJobId: "1",
     currentQueueName: "scrape-item",
   },
@@ -91,16 +97,19 @@ export const SharedIds = meta.story({
       id: "7",
       queueName: "process-item-request",
       state: "completed",
+      hiddenChildCount: 0,
       children: [
         {
           id: "7",
           queueName: "scrape-item",
           state: "completed",
+          hiddenChildCount: 0,
           children: [
             {
               id: "9",
               queueName: "parse-scrape-results",
               state: "completed",
+              hiddenChildCount: 0,
               children: [],
             },
           ],

@@ -8,7 +8,10 @@ const meta = preview.meta({
   title: "Pages / Queues / Components / JobDataTabs",
   component: JobDataTabs,
   args: {
-    data: { step: "scrape", isRootItem: false },
+    data: {
+      text: JSON.stringify({ step: "scrape", isRootItem: false }, null, 2),
+      truncated: false,
+    },
     state: "failed",
   },
 });
@@ -46,7 +49,13 @@ Active.test(
 );
 
 export const CompletedJob = meta.story({
-  args: { state: "completed", returnValue: { streams: 41 } },
+  args: {
+    state: "completed",
+    returnValue: {
+      text: JSON.stringify({ streams: 41 }, null, 2),
+      truncated: false,
+    },
+  },
 });
 
 CompletedJob.test(

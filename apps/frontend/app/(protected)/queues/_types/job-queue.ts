@@ -68,14 +68,23 @@ export interface FlowNode {
   queueName: string;
   state: JobState;
   failureIgnoredByParent?: boolean;
+  /** The number of children left out of the flow. */
+  hiddenChildCount: number;
   children: readonly FlowNode[];
+}
+
+/** A JSON value, formatted and capped at 100 KB. */
+export interface JobJson {
+  text: string;
+  truncated: boolean;
 }
 
 export interface JobDetail extends JobSummary {
   stacktrace: readonly string[];
-  logs: readonly string[];
-  data: unknown;
-  returnValue?: unknown;
+  /** The last 500 lines, and how many the job logged in total. */
+  logs: { lines: readonly string[]; total: number };
+  data: JobJson;
+  returnValue?: JobJson;
   flow: FlowNode;
 }
 
