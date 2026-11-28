@@ -38,6 +38,41 @@ const isJobState = (state: string): state is JobState => JOB_STATES.has(state);
 
 type MappedJob = ReturnType<typeof mapJob>;
 
+/**
+ * The BullMQ list type of a state. BullMQ reads the paused list as well whenever the
+ * types include `waiting`, but `wait` is the wait list alone.
+ */
+const jobTypeOf = (state: JobState) => (state === "waiting" ? "wait" : state);
+
+/**
+ * The state of a job as the tabs list it, or `undefined` for a state they don't show.
+ *
+ * `getState()` reports a job in the paused list as `waiting`, but the Paused tab lists it.
+ */
+async function stateOf(job: Job): Promise<JobState | undefined> {
+  const state = await job.getState();
+  // Every Riven queue is registered; a job of any other queue keeps BullMQ's state.
+  const queue = queueRegistry.get(job.queueName);
+
+  if (state === "waiting" && queue) {
+    const client = await queue.client;
+    const position = await client.lpos(queue.toKey("paused"), String(job.id));
+
+    return position === null ? "waiting" : "paused";
+  }
+
+  return isJobState(state) ? state : undefined;
+}
+
+/** The order of children in a flow, so that a capped list never hides a failure. */
+const CHILD_STATE_ORDER: Partial<Record<JobState, number>> = {
+  failed: 0,
+  active: 1,
+  completed: 3,
+};
+
+const childOrderOf = (state: JobState) => CHILD_STATE_ORDER[state] ?? 2;
+
 /** A queue that has metadata, or `undefined` for an unknown queue. */
 const findQueue = (name: string) =>
   queueMetadataRegistry.has(name) ? queueRegistry.get(name) : undefined;
@@ -196,7 +231,8 @@ export async function loadQueueJobs(
     return null;
   }
 
-  const total = await queue.getJobCountByTypes(state);
+  const jobType = jobTypeOf(state);
+  const total = await queue.getJobCountByTypes(jobType);
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const currentPage = Math.min(Math.max(page, 1), pageCount);
   const start = (currentPage - 1) * PAGE_SIZE;
@@ -204,7 +240,7 @@ export async function loadQueueJobs(
   // BullMQ returns `undefined` for a job removed between reading the IDs and the jobs,
   // e.g. by `removeOnComplete` trimming old jobs.
   const listedJobs: readonly (Job | undefined)[] = await queue.getJobs(
-    [state],
+    [jobType],
     start,
     start + PAGE_SIZE - 1,
     ASCENDING_STATES.has(state),
@@ -261,30 +297,41 @@ interface FlowNode {
   children?: readonly (FlowNode | undefined)[];
 }
 
+interface FlowNodeWithState {
+  node: FlowNode;
+  state: JobState;
+}
+
+/** Reads the state of each node, leaving out removed nodes and states the tabs don't show. */
+async function withStates(nodes: readonly (FlowNode | undefined)[]) {
+  const results = await Promise.all(
+    nodes.map(async (node) => {
+      const state = node && (await stateOf(node.job));
+
+      return node && state ? [{ node, state }] : [];
+    }),
+  );
+
+  return results.flat();
+}
+
 /**
  * Flattens a flow tree, keeping at most 50 children of each node.
+ *
+ * Failed and active children come first, and completed children last.
  */
 async function flattenFlow(
-  node: FlowNode | undefined,
+  { node: { job, children = [] }, state }: FlowNodeWithState,
   parentId?: string,
 ): Promise<JobFlowEntry[]> {
-  if (!node) {
-    return [];
-  }
-
-  const { job, children = [] } = node;
-  const shownChildren = children
-    .filter((child) => child !== undefined)
-    .slice(0, MAX_CHILDREN);
-
-  const [state, childCounts] = await Promise.all([
-    job.getState(),
+  const [childrenWithStates, childCounts] = await Promise.all([
+    withStates(children),
     children.length > 0 ? loadChildren(job) : { total: 0 },
   ]);
 
-  if (!isJobState(state)) {
-    return [];
-  }
+  const shownChildren = childrenWithStates
+    .toSorted((a, b) => childOrderOf(a.state) - childOrderOf(b.state))
+    .slice(0, MAX_CHILDREN);
 
   const id = String(job.id);
 
@@ -321,7 +368,9 @@ async function loadFlow(job: Job) {
     maxChildren: MAX_CHILDREN,
   });
 
-  return flattenFlow(tree);
+  const [rootWithState] = await withStates([tree]);
+
+  return rootWithState ? flattenFlow(rootWithState) : [];
 }
 
 /**
@@ -342,9 +391,9 @@ export async function loadJob(
     return null;
   }
 
-  const state = await job.getState();
+  const state = await stateOf(job);
 
-  if (!isJobState(state)) {
+  if (!state) {
     return null;
   }
 

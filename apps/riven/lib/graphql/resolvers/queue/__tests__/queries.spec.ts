@@ -5,6 +5,7 @@ import { expect, vi } from "vitest";
 import { it as baseIt } from "#__tests__/test-context.ts";
 import { ProcessMediaItemFlow } from "#message-queue/flows/process-media-item/process-media-item.schema.ts";
 import { flow } from "#message-queue/flows/producer.ts";
+import { RequestStreamLinkFlow } from "#message-queue/flows/request-stream-link/request-stream-link.schema.ts";
 
 import type {
   QueueQueriesSpecQueueJobQuery,
@@ -30,6 +31,7 @@ const QUEUES: TypedDocumentNode<
       counts {
         waiting
         failed
+        paused
       }
       plugin {
         id
@@ -91,9 +93,11 @@ const QUEUE_JOB: TypedDocumentNode<
   query QueueQueriesSpecQueueJob($queueName: ID!, $jobId: ID!) {
     queueJob(queueName: $queueName, jobId: $jobId) {
       id
+      state
       runAt
       flow {
         id
+        state
         parentId
         hiddenChildCount
       }
@@ -155,21 +159,21 @@ it("lists the queues that have metadata", async ({
         name: "process-media-item",
         kind: "FLOW",
         isPaused: false,
-        counts: { waiting: 0, failed: 0 },
+        counts: { waiting: 0, failed: 0, paused: 0 },
         plugin: null,
       },
       {
         name: `${PLUGIN_EVENT}.plugin[test]`,
         kind: "PLUGIN",
         isPaused: false,
-        counts: { waiting: 0, failed: 0 },
+        counts: { waiting: 0, failed: 0, paused: 0 },
         plugin: { id: "test", displayName: "test" },
       },
       {
         name: `${PLUGIN_EVENT}.plugin[@repo/plugin-tmdb]`,
         kind: "PLUGIN",
         isPaused: false,
-        counts: { waiting: 0, failed: 0 },
+        counts: { waiting: 0, failed: 0, paused: 0 },
         plugin: {
           id: "@repo/plugin-tmdb",
           displayName: "TMDB",
@@ -190,6 +194,7 @@ it("counts the jobs of a queue", async ({ execute, idleFlowQueue }) => {
   expect(queues[0]?.counts).toStrictEqual({
     waiting: 2,
     failed: 0,
+    paused: 0,
   });
 });
 
@@ -315,6 +320,41 @@ it("runs a retrying job one backoff after its attempt failed", async ({
     job.timestamp + attemptDuration + backoff,
   );
   expect(runAt).toBeLessThanOrEqual(delayedAt + backoff);
+});
+
+it("separates the jobs of a paused queue from waiting jobs", async ({
+  execute,
+  idleFlowQueue,
+}) => {
+  await idleFlowQueue.add("before-pause", {});
+  await idleFlowQueue.pause();
+  await idleFlowQueue.add("after-pause", {});
+
+  const [{ queues }, { queueJobs: waiting }, { queueJobs: paused }] =
+    await Promise.all([
+      execute(QUEUES, {}),
+      execute(QUEUE_JOBS, { queueName: idleFlowQueue.name, state: "WAITING" }),
+      execute(QUEUE_JOBS, { queueName: idleFlowQueue.name, state: "PAUSED" }),
+    ]);
+
+  expect(queues[0]).toMatchObject({
+    isPaused: true,
+    counts: { waiting: 0, paused: 2 },
+  });
+  expect(waiting).toMatchObject({ total: 0, jobs: [] });
+  expect(paused?.total).toBe(2);
+  expect(paused?.jobs.map(({ state }) => state)).toStrictEqual([
+    "PAUSED",
+    "PAUSED",
+  ]);
+
+  const { queueJob } = await execute(QUEUE_JOB, {
+    queueName: idleFlowQueue.name,
+    jobId: "1",
+  });
+
+  expect(queueJob?.state).toBe("PAUSED");
+  expect(queueJob?.flow).toMatchObject([{ id: "1", state: "PAUSED" }]);
 });
 
 it("returns the last page for a page past the end", async ({
@@ -453,6 +493,60 @@ it("counts the children left out of a flow", async ({
   expect(queueJob?.flow[0]).toMatchObject({
     id: root.id,
     hiddenChildCount: 10,
+  });
+});
+
+it("shows failed children before completed ones in a large flow", async ({
+  createFlowWorker,
+  execute,
+  idleFlowQueue,
+}) => {
+  const { queue: childQueue } = createFlowWorker(
+    RequestStreamLinkFlow,
+    ({ job }: { job: { name: string } }) => {
+      if (job.name === "failing") {
+        throw new Error("Failed");
+      }
+
+      return null;
+    },
+  );
+
+  const { job: root, children = [] } = await flow.add({
+    name: "root",
+    queueName: idleFlowQueue.name,
+    children: [
+      ...Array.from({ length: 59 }, () => ({
+        name: "succeeding",
+        queueName: childQueue.name,
+      })),
+      { name: "failing", queueName: childQueue.name },
+    ],
+  });
+
+  const failingChild = children.find(({ job }) => job.name === "failing");
+
+  expect.assert(root.id);
+  expect.assert(failingChild?.job.id);
+
+  await vi.waitFor(async () => {
+    await expect(
+      childQueue.getJobCounts("completed", "failed"),
+    ).resolves.toStrictEqual({ completed: 59, failed: 1 });
+  });
+
+  const { queueJob } = await execute(QUEUE_JOB, {
+    queueName: idleFlowQueue.name,
+    jobId: root.id,
+  });
+
+  expect(queueJob?.flow[0]).toMatchObject({
+    id: root.id,
+    hiddenChildCount: 10,
+  });
+  expect(queueJob?.flow[1]).toMatchObject({
+    id: failingChild.job.id,
+    state: "FAILED",
   });
 });
 
