@@ -30,17 +30,28 @@ export function SeasonOverview({ show, season }: SeasonOverviewProps) {
   ].filter(Boolean);
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[auto_1fr] lg:gap-6">
+    <div
+      className="
+        grid grid-cols-1 gap-4
+        lg:grid-cols-[auto_1fr] lg:gap-6
+      "
+    >
       <div
         className={cn(
-          "hidden lg:mx-0 lg:block delay-50 animation-duration-400",
+          `
+            hidden delay-50 animation-duration-400
+            lg:mx-0 lg:block
+          `,
           fly,
         )}
       >
         <PortraitCard
           title={title}
           image={season.posterUrl}
-          className="group w-48 rounded-xl shadow-2xl lg:w-64"
+          className="
+            group w-48 rounded-xl shadow-2xl
+            lg:w-64
+          "
           showContent={false}
         />
       </div>
@@ -48,7 +59,12 @@ export function SeasonOverview({ show, season }: SeasonOverviewProps) {
         <Link
           href={`/details/media/show/${show.id}`}
           className={cn(
-            "text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-sm font-medium transition-colors delay-75 animation-duration-400",
+            `
+              flex w-fit items-center gap-1 text-sm font-medium
+              text-muted-foreground transition-colors delay-75
+              animation-duration-400
+              hover:text-foreground
+            `,
             fly,
           )}
         >
@@ -61,13 +77,19 @@ export function SeasonOverview({ show, season }: SeasonOverviewProps) {
             fly,
           )}
         >
-          <h1 className="text-foreground text-3xl font-black tracking-tight drop-shadow-md sm:text-4xl lg:text-5xl">
+          <h1
+            className="
+              text-3xl font-black tracking-tight text-foreground drop-shadow-md
+              sm:text-4xl
+              lg:text-5xl
+            "
+          >
             {title}
           </h1>
           <ErrorFallback message="Failed to load season state.">
             <Suspense fallback={null}>
               <SeasonStateBadge
-                className="px-3 py-1.5 text-sm font-medium inline-block h-8"
+                className="inline-block h-8 px-3 py-1.5 text-sm font-medium"
                 showId={show.id}
                 seasonNumber={season.number}
                 large
@@ -85,7 +107,10 @@ export function SeasonOverview({ show, season }: SeasonOverviewProps) {
         </ErrorFallback>
         <div
           className={cn(
-            "text-muted-foreground flex items-center gap-x-2.5 text-sm animation-duration-400 delay-200",
+            `
+              flex items-center gap-x-2.5 text-sm text-muted-foreground
+              delay-200 animation-duration-400
+            `,
             fly,
           )}
         >
@@ -99,7 +124,10 @@ export function SeasonOverview({ show, season }: SeasonOverviewProps) {
         {season.overview && (
           <p
             className={cn(
-              "text-muted-foreground max-w-4xl text-base leading-relaxed animation-duration-400 delay-250",
+              `
+                max-w-4xl text-base/relaxed text-muted-foreground delay-250
+                animation-duration-400
+              `,
               fly,
             )}
           >

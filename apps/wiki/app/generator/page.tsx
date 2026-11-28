@@ -25,7 +25,12 @@ export default function GeneratorPage() {
     >
       <div className="mx-auto max-w-7xl px-4 py-12">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold md:text-4xl">
+          <h1
+            className="
+              text-3xl font-bold
+              md:text-4xl
+            "
+          >
             Docker Compose Generator
           </h1>
           <p className="mt-2 text-fd-muted-foreground">

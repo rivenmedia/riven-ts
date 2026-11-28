@@ -36,7 +36,11 @@ export function MediaCarousel({ items }: MediaCarouselProps) {
         title={item.title}
         subtitle={formatSubtitle(item)}
         image={item.posterUrl}
-        className="w-36 md:w-44 lg:w-48"
+        className="
+          w-36
+          md:w-44
+          lg:w-48
+        "
       />
     );
   }
@@ -50,7 +54,10 @@ export function MediaCarousel({ items }: MediaCarouselProps) {
               {item.isRequestable ? (
                 <Link
                   href={`/details/media/${item.type}/${item.id}`}
-                  className="group relative block opacity-80 transition-all duration-300 hover:opacity-100"
+                  className="
+                    group relative block opacity-80 transition-all duration-300
+                    hover:opacity-100
+                  "
                 >
                   {renderCardContents(item)}
                 </Link>

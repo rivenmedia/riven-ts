@@ -30,7 +30,12 @@ export function TypeFilterChips({
             key={id}
             htmlFor={id}
             className={cn(
-              "border-border bg-card/50 hover:bg-accent/50 flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm font-medium transition-colors",
+              `
+                flex cursor-pointer items-center gap-2 rounded-md border
+                border-border bg-card/50 px-3 py-2 text-sm font-medium
+                transition-colors
+                hover:bg-accent/50
+              `,
               isSelected && "border-primary/40 bg-primary/10 text-foreground",
               !isSelected && "text-muted-foreground",
             )}
@@ -46,7 +51,7 @@ export function TypeFilterChips({
                 });
               }}
             />
-            <Icon className={cn("h-4 w-4", style.icon)} />
+            <Icon className={cn("size-4", style.icon)} />
             {label}
           </Label>
         );

@@ -60,13 +60,17 @@ export function SetupQualityStep({ profiles }: SetupQualityStepProps) {
           <div className="space-y-6">
             <div>
               <h3 className="text-lg font-semibold">Pre-configured presets</h3>
-              <p className="text-muted-foreground mt-1 text-sm">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Start with the built-in defaults.
               </p>
             </div>
             <RadioGroup
               {...form.register("selectedProfile", { required: true })}
-              className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+              className="
+                grid gap-4
+                sm:grid-cols-2
+                xl:grid-cols-3
+              "
               defaultValue={defaultSelectedProfile}
             >
               {profiles.map((profile) => (

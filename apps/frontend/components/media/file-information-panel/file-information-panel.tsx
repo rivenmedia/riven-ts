@@ -59,7 +59,10 @@ export function FileInformationPanel({
             onChange={(event) => {
               setSelectedIndex(Number(event.currentTarget.value));
             }}
-            className="bg-background border-border text-foreground rounded-md border px-2 py-1 font-mono text-xs"
+            className="
+              rounded-md border border-border bg-background px-2 py-1 font-mono
+              text-xs text-foreground
+            "
             defaultValue={selectedIndex}
           >
             {entries.map((entry, i) => (
@@ -76,10 +79,15 @@ export function FileInformationPanel({
       <div className="flex flex-col gap-6 text-sm">
         {(meta?.fileName ?? mediaEntry?.originalFilename) && (
           <div className="flex flex-col gap-1">
-            <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <p
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Filename
             </p>
-            <p className="text-foreground font-mono text-xs break-all">
+            <p className="font-mono text-xs break-all text-foreground">
               {meta?.fileName ?? mediaEntry?.originalFilename}
             </p>
           </div>
@@ -87,14 +95,22 @@ export function FileInformationPanel({
 
         {video && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Video
             </span>
             <div className="flex flex-wrap gap-2">
               {video.resolution?.width && video.resolution.height && (
                 <Badge
                   variant="secondary"
-                  className="text-muted-foreground border border-white/10 bg-white/5 font-mono text-xs backdrop-blur-sm"
+                  className="
+                    border border-white/10 bg-white/5 font-mono text-xs
+                    text-muted-foreground backdrop-blur-sm
+                  "
                 >
                   {video.resolution.width}x{video.resolution.height}
                 </Badge>
@@ -102,7 +118,10 @@ export function FileInformationPanel({
               {video.codec && (
                 <Badge
                   variant="secondary"
-                  className="text-muted-foreground border border-white/10 bg-white/5 font-mono text-xs backdrop-blur-sm"
+                  className="
+                    border border-white/10 bg-white/5 font-mono text-xs
+                    text-muted-foreground backdrop-blur-sm
+                  "
                 >
                   {video.codec}
                 </Badge>
@@ -110,7 +129,10 @@ export function FileInformationPanel({
               {video.bitDepth && (
                 <Badge
                   variant="secondary"
-                  className="text-muted-foreground border border-white/10 bg-white/5 font-mono text-xs backdrop-blur-sm"
+                  className="
+                    border border-white/10 bg-white/5 font-mono text-xs
+                    text-muted-foreground backdrop-blur-sm
+                  "
                 >
                   {video.bitDepth}-bit
                 </Badge>
@@ -118,7 +140,10 @@ export function FileInformationPanel({
               {video.hdrType && (
                 <Badge
                   variant="secondary"
-                  className="border border-purple-500/20 bg-purple-500/10 font-mono text-xs text-purple-200 backdrop-blur-sm"
+                  className="
+                    border border-purple-500/20 bg-purple-500/10 font-mono
+                    text-xs text-purple-200 backdrop-blur-sm
+                  "
                 >
                   {video.hdrType}
                 </Badge>
@@ -126,7 +151,10 @@ export function FileInformationPanel({
               {video.frameRate && (
                 <Badge
                   variant="secondary"
-                  className="text-muted-foreground border border-white/10 bg-white/5 font-mono text-xs backdrop-blur-sm"
+                  className="
+                    border border-white/10 bg-white/5 font-mono text-xs
+                    text-muted-foreground backdrop-blur-sm
+                  "
                 >
                   {video.frameRate} FPS
                 </Badge>
@@ -137,7 +165,12 @@ export function FileInformationPanel({
 
         {meta?.audioTracks?.length && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Audio
             </span>
             <div className="flex flex-wrap gap-2">
@@ -145,7 +178,10 @@ export function FileInformationPanel({
                 <Badge
                   key={track.codec}
                   variant="secondary"
-                  className="text-muted-foreground border border-white/10 bg-white/5 font-mono text-xs backdrop-blur-sm"
+                  className="
+                    border border-white/10 bg-white/5 font-mono text-xs
+                    text-muted-foreground backdrop-blur-sm
+                  "
                 >
                   {track.codec}
                   {formatAudioChannels(track.channels)}
@@ -158,7 +194,12 @@ export function FileInformationPanel({
 
         {meta?.subtitleTracks?.length && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Subtitles
             </span>
             <div className="flex flex-wrap gap-2">
@@ -166,7 +207,10 @@ export function FileInformationPanel({
                 <Badge
                   key={track.language}
                   variant="secondary"
-                  className="text-muted-foreground border border-white/10 bg-white/5 text-[10px] backdrop-blur-sm"
+                  className="
+                    border border-white/10 bg-white/5 text-[10px]
+                    text-muted-foreground backdrop-blur-sm
+                  "
                 >
                   {track.language ? track.language.toUpperCase() : "Unknown"}
                 </Badge>
@@ -180,14 +224,22 @@ export function FileInformationPanel({
           meta?.isProper ??
           meta?.isRepack) && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Source
             </span>
             <div className="flex flex-wrap gap-2">
               {meta.qualitySource && (
                 <Badge
                   variant="secondary"
-                  className="border border-blue-500/20 bg-blue-500/10 text-xs font-bold text-blue-200 backdrop-blur-sm"
+                  className="
+                    border border-blue-500/20 bg-blue-500/10 text-xs font-bold
+                    text-blue-200 backdrop-blur-sm
+                  "
                 >
                   {meta.qualitySource}
                 </Badge>
@@ -195,7 +247,10 @@ export function FileInformationPanel({
               {meta.isRemux && (
                 <Badge
                   variant="secondary"
-                  className="border border-amber-500/20 bg-amber-500/10 text-xs font-bold text-amber-200 backdrop-blur-sm uppercase"
+                  className="
+                    border border-amber-500/20 bg-amber-500/10 text-xs font-bold
+                    text-amber-200 uppercase backdrop-blur-sm
+                  "
                 >
                   Remux
                 </Badge>
@@ -203,7 +258,10 @@ export function FileInformationPanel({
               {meta.isProper && (
                 <Badge
                   variant="secondary"
-                  className="border border-green-500/20 bg-green-500/10 text-xs font-bold text-green-200 backdrop-blur-sm uppercase"
+                  className="
+                    border border-green-500/20 bg-green-500/10 text-xs font-bold
+                    text-green-200 uppercase backdrop-blur-sm
+                  "
                 >
                   Proper
                 </Badge>
@@ -211,7 +269,10 @@ export function FileInformationPanel({
               {meta.isRepack && (
                 <Badge
                   variant="secondary"
-                  className="border border-green-500/20 bg-green-500/10 text-xs font-bold text-green-200 backdrop-blur-sm uppercase"
+                  className="
+                    border border-green-500/20 bg-green-500/10 text-xs font-bold
+                    text-green-200 uppercase backdrop-blur-sm
+                  "
                 >
                   Repack
                 </Badge>
@@ -222,32 +283,37 @@ export function FileInformationPanel({
 
         {(mediaEntry?.fileSize ?? meta?.bitRate ?? meta?.duration) && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Metrics
             </span>
             <div className="flex flex-wrap gap-4">
               {mediaEntry?.fileSize && (
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground text-xs">Size</span>
-                  <span className="text-foreground font-mono">
+                  <span className="text-xs text-muted-foreground">Size</span>
+                  <span className="font-mono text-foreground">
                     {mediaEntry.fileSize.size} {mediaEntry.fileSize.units}
                   </span>
                 </div>
               )}
               {meta?.bitRate && (
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground text-xs">Bitrate</span>
-                  <span className="text-foreground font-mono">
+                  <span className="text-xs text-muted-foreground">Bitrate</span>
+                  <span className="font-mono text-foreground">
                     {Math.round(meta.bitRate / 1_000_000)} Mbps
                   </span>
                 </div>
               )}
               {meta?.duration && (
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground text-xs">
+                  <span className="text-xs text-muted-foreground">
                     Duration
                   </span>
-                  <span className="text-foreground font-mono">
+                  <span className="font-mono text-foreground">
                     {Math.floor(meta.duration / 60)}m {meta.duration % 60}s
                   </span>
                 </div>
@@ -258,7 +324,12 @@ export function FileInformationPanel({
 
         {meta?.containerFormat?.length && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Container
             </span>
             <div className="flex flex-wrap gap-2">
@@ -266,7 +337,10 @@ export function FileInformationPanel({
                 <Badge
                   key={fmt}
                   variant="secondary"
-                  className="text-muted-foreground border border-white/10 bg-white/5 font-mono text-xs backdrop-blur-sm"
+                  className="
+                    border border-white/10 bg-white/5 font-mono text-xs
+                    text-muted-foreground backdrop-blur-sm
+                  "
                 >
                   {fmt}
                 </Badge>
@@ -277,14 +351,22 @@ export function FileInformationPanel({
 
         {(mediaEntry?.provider ?? mediaEntry?.plugin) && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Provider
             </span>
             <div className="flex flex-wrap gap-2">
               {mediaEntry.provider && (
                 <Badge
                   variant="secondary"
-                  className="text-muted-foreground border border-white/10 bg-white/5 font-mono text-xs backdrop-blur-sm"
+                  className="
+                    border border-white/10 bg-white/5 font-mono text-xs
+                    text-muted-foreground backdrop-blur-sm
+                  "
                 >
                   {mediaEntry.provider}
                 </Badge>
@@ -292,7 +374,10 @@ export function FileInformationPanel({
               {mediaEntry.plugin && (
                 <Badge
                   variant="secondary"
-                  className="text-muted-foreground border border-white/10 bg-white/5 font-mono text-xs backdrop-blur-sm"
+                  className="
+                    border border-white/10 bg-white/5 font-mono text-xs
+                    text-muted-foreground backdrop-blur-sm
+                  "
                 >
                   {mediaEntry.plugin}
                 </Badge>
@@ -303,7 +388,12 @@ export function FileInformationPanel({
 
         {mediaEntry?.id && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Download
             </span>
             <div className="flex flex-wrap gap-2">
@@ -311,7 +401,11 @@ export function FileInformationPanel({
                 href={`/media/${mediaEntry.id}`}
                 download={mediaEntry.originalFilename}
                 rel="external"
-                className="text-foreground rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-white/10"
+                className="
+                  rounded-md border border-white/10 bg-white/5 px-3 py-1.5
+                  text-xs font-medium text-foreground transition-colors
+                  hover:bg-white/10
+                "
               >
                 Download
               </a>
@@ -322,7 +416,11 @@ export function FileInformationPanel({
         {entries.length > 1 && mediaEntry?.id && (
           <button
             type="button"
-            className="text-destructive/70 hover:text-destructive border-destructive/30 hover:border-destructive/70 mt-2 rounded-md border px-3 py-1.5 text-xs transition-colors"
+            className="
+              mt-2 rounded-md border border-destructive/30 px-3 py-1.5 text-xs
+              text-destructive/70 transition-colors
+              hover:border-destructive/70 hover:text-destructive
+            "
             onClick={() => {
               // void onDeleteEntry(
               //   mediaEntry.id,

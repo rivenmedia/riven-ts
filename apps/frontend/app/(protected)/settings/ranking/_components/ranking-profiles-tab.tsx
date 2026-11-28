@@ -55,7 +55,7 @@ async function RankingProfilesLoader() {
       {customProfiles.length > 0 ? (
         <RankingProfileGrid profiles={customProfiles} />
       ) : (
-        <p className="text-muted-foreground text-sm">No custom profiles yet.</p>
+        <p className="text-sm text-muted-foreground">No custom profiles yet.</p>
       )}
     </>
   );
@@ -77,7 +77,7 @@ export function RankingProfilesTab() {
     <div className="space-y-4">
       <div>
         <h2 className="text-lg font-semibold">Ranking Profiles</h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Choose a ranking profile that best suits your needs, or create your
           own from one.
         </p>

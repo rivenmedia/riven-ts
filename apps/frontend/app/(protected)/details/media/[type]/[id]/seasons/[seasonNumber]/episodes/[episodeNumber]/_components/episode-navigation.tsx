@@ -37,7 +37,11 @@ export function EpisodeNavigation({
     <nav
       aria-label="Episodes"
       className={cn(
-        "mt-8 flex flex-wrap justify-between gap-3 md:mt-12 animation-duration-400 delay-400",
+        `
+          mt-8 flex flex-wrap justify-between gap-3 delay-400
+          animation-duration-400
+          md:mt-12
+        `,
         fly,
       )}
     >

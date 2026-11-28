@@ -6,6 +6,7 @@
     "Redis.redis-for-vscode",
     "webpro.vscode-knip",
     "unifiedjs.vscode-mdx",
-    "bradlc.vscode-tailwindcss"
+    "bradlc.vscode-tailwindcss",
+    "TypeScriptTeam.native-preview"
   ]
 }

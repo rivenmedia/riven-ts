@@ -30,7 +30,7 @@ export function UserManagement({ currentUserId, users }: UserManagementProps) {
       title="User Management"
       description="Manage existing users in the system."
       content={
-        <div className="border-border/60 overflow-x-auto border-y">
+        <div className="overflow-x-auto border-y border-border/60">
           <Table>
             <TableHeader>
               <TableRow>
@@ -50,7 +50,7 @@ export function UserManagement({ currentUserId, users }: UserManagementProps) {
                     <TableCell>
                       <div className="font-medium">{user.name}</div>
                       <div
-                        className="text-muted-foreground text-xs"
+                        className="text-xs text-muted-foreground"
                         id={`user-${user.email}`}
                       >
                         {user.email}
@@ -65,7 +65,7 @@ export function UserManagement({ currentUserId, users }: UserManagementProps) {
                         {user.role ?? "user"}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">
+                    <TableCell className="text-sm text-muted-foreground">
                       {DateTime.fromJSDate(user.createdAt).toLocaleString()}
                     </TableCell>
                     <TableCell className="text-right">
@@ -79,7 +79,7 @@ export function UserManagement({ currentUserId, users }: UserManagementProps) {
                 <TableRow>
                   <TableCell
                     colSpan={4}
-                    className="text-muted-foreground text-center"
+                    className="text-center text-muted-foreground"
                   >
                     No users found.
                   </TableCell>

@@ -525,7 +525,12 @@ function InputField({
           onChange(event.target.value);
         }}
         placeholder={placeholder}
-        className={`w-full rounded-lg border border-fd-border bg-fd-background px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 ${mono ? "font-mono text-xs" : ""}`}
+        className={`
+          w-full rounded-lg border border-fd-border bg-fd-background px-4 py-2
+          text-sm
+          focus:ring-2 focus:ring-purple-500/50 focus:outline-none
+          ${mono ? `font-mono text-xs` : ""}
+        `}
       />
       {hint && <p className="mt-1 text-xs text-fd-muted-foreground">{hint}</p>}
     </div>
@@ -546,7 +551,7 @@ function CheckboxField({
 }) {
   return (
     <div>
-      <label className="mb-2 text-sm font-medium inline-block">
+      <label className="mb-2 inline-block text-sm font-medium">
         <input
           className="accent-purple-500"
           type="checkbox"
@@ -581,7 +586,11 @@ function SelectField({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="w-full rounded-lg border border-fd-border bg-fd-background px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+        className="
+          w-full rounded-lg border border-fd-border bg-fd-background px-4 py-2
+          text-sm
+          focus:ring-2 focus:ring-purple-500/50 focus:outline-none
+        "
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
@@ -645,30 +654,42 @@ function CodePreview({
         <div className="flex gap-2">
           <button
             onClick={() => void handleCopy()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-fd-border bg-fd-background px-3 py-1.5 text-xs font-medium transition-colors hover:bg-fd-muted/50"
+            className="
+              inline-flex items-center gap-1.5 rounded-md border
+              border-fd-border bg-fd-background px-3 py-1.5 text-xs font-medium
+              transition-colors
+              hover:bg-fd-muted/50
+            "
             type="button"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5" /> Copied
+                <Check className="size-3.5" /> Copied
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" /> Copy
+                <Copy className="size-3.5" /> Copy
               </>
             )}
           </button>
           <button
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 rounded-md bg-purple-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-purple-500"
+            className="
+              inline-flex items-center gap-1.5 rounded-md bg-purple-600 px-3
+              py-1.5 text-xs font-medium text-white transition-colors
+              hover:bg-purple-500
+            "
             type="button"
           >
-            <Download className="h-3.5 w-3.5" /> Download
+            <Download className="size-3.5" /> Download
           </button>
         </div>
       </div>
       <div
-        className="max-h-[75vh] overflow-auto rounded-lg border border-fd-border text-xs [&_pre]:m-0! [&_pre]:bg-transparent! [&_pre]:py-3"
+        className="
+          max-h-[75vh] overflow-auto rounded-lg border border-fd-border text-xs
+          [&_pre]:m-0! [&_pre]:bg-transparent! [&_pre]:py-3
+        "
         // oxlint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{
           __html: highlighted || "<pre><code>Loading...</code></pre>",
@@ -749,7 +770,11 @@ function TSConfigForm({
         onClick={() => {
           update("dbPassword", generateSecret(24));
         }}
-        className="rounded-md bg-fd-muted px-3 py-1.5 text-xs font-medium transition-colors hover:bg-fd-muted/80"
+        className="
+          rounded-md bg-fd-muted px-3 py-1.5 text-xs font-medium
+          transition-colors
+          hover:bg-fd-muted/80
+        "
         type="button"
       >
         Generate DB Password
@@ -769,7 +794,11 @@ function TSConfigForm({
         onClick={() => {
           update("apiKey", generateSecret(64));
         }}
-        className="rounded-md bg-fd-muted px-3 py-1.5 text-xs font-medium transition-colors hover:bg-fd-muted/80"
+        className="
+          rounded-md bg-fd-muted px-3 py-1.5 text-xs font-medium
+          transition-colors
+          hover:bg-fd-muted/80
+        "
         type="button"
       >
         Generate API Key
@@ -981,7 +1010,11 @@ function V1ConfigForm({
         ]}
       />
 
-      <div className="rounded-lg border border-fd-border bg-fd-muted/30 p-4 space-y-3">
+      <div
+        className="
+          space-y-3 rounded-lg border border-fd-border bg-fd-muted/30 p-4
+        "
+      >
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">Secrets</span>
           <button
@@ -990,7 +1023,11 @@ function V1ConfigForm({
               update("authSecret", generateSecret(32, "base64"));
               update("dbPassword", generateSecret(24));
             }}
-            className="rounded-md bg-purple-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-purple-500"
+            className="
+              rounded-md bg-purple-600 px-3 py-1.5 text-xs font-medium
+              text-white transition-colors
+              hover:bg-purple-500
+            "
             type="button"
           >
             Generate All
@@ -1054,11 +1091,17 @@ function TSPreview({
             onClick={() => {
               setTab(id);
             }}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${
-              tab === id
-                ? "border-b-2 border-purple-500 text-purple-400"
-                : "text-fd-muted-foreground hover:text-fd-foreground"
-            }`}
+            className={`
+              px-4 py-2 text-sm font-medium transition-colors
+              ${
+                tab === id
+                  ? "border-b-2 border-purple-500 text-purple-400"
+                  : `
+                    text-fd-muted-foreground
+                    hover:text-fd-foreground
+                  `
+              }
+            `}
             type="button"
           >
             {label}
@@ -1068,25 +1111,35 @@ function TSPreview({
 
       {tab === "systemd" && (
         <>
-          <div className="rounded-lg border border-fd-border bg-fd-muted/30 p-4 text-sm space-y-2">
+          <div
+            className="
+              space-y-2 rounded-lg border border-fd-border bg-fd-muted/30 p-4
+              text-sm
+            "
+          >
             <p className="font-medium">Installation:</p>
-            <ol className="list-decimal list-inside space-y-1 text-fd-muted-foreground text-xs">
+            <ol
+              className="
+                list-inside list-decimal space-y-1 text-xs
+                text-fd-muted-foreground
+              "
+            >
               <li>
                 Create mount dir:{" "}
-                <code className="rounded bg-fd-muted px-1.5 py-0.5">
+                <code className="rounded-sm bg-fd-muted px-1.5 py-0.5">
                   sudo mkdir -p{" "}
                   {/--bind (\S+)/u.exec(output.systemd)?.[1] ?? "/mnt/riven"}
                 </code>
               </li>
               <li>
                 Save to{" "}
-                <code className="rounded bg-fd-muted px-1.5 py-0.5">
+                <code className="rounded-sm bg-fd-muted px-1.5 py-0.5">
                   /etc/systemd/system/riven-mount.service
                 </code>
               </li>
               <li>
                 Run:{" "}
-                <code className="rounded bg-fd-muted px-1.5 py-0.5">
+                <code className="rounded-sm bg-fd-muted px-1.5 py-0.5">
                   sudo systemctl daemon-reload && sudo systemctl enable --now
                   riven-mount.service
                 </code>
@@ -1103,13 +1156,18 @@ function TSPreview({
       )}
       {tab === "compose" && (
         <>
-          <div className="rounded-lg border border-fd-border bg-fd-muted/30 p-4 text-sm space-y-2">
+          <div
+            className="
+              space-y-2 rounded-lg border border-fd-border bg-fd-muted/30 p-4
+              text-sm
+            "
+          >
             <p className="font-medium">Before starting:</p>
-            <p className="text-fd-muted-foreground text-xs">
+            <p className="text-xs text-fd-muted-foreground">
               The container runs as UID/GID 1000, so the bind-mounted
               directories must be owned by it:
             </p>
-            <code className="block rounded bg-fd-muted px-1.5 py-0.5 text-xs">
+            <code className="block rounded-sm bg-fd-muted px-1.5 py-0.5 text-xs">
               mkdir -p {logsPath} {dataPath} &amp;&amp; sudo chown -R 1000:1000{" "}
               {logsPath} {dataPath}
             </code>
@@ -1148,11 +1206,17 @@ function V1Preview({
           onClick={() => {
             setTab("systemd");
           }}
-          className={`px-4 py-2 text-sm font-medium transition-colors ${
-            tab === "systemd"
-              ? "border-b-2 border-fd-primary text-fd-primary"
-              : "text-fd-muted-foreground hover:text-fd-foreground"
-          }`}
+          className={`
+            px-4 py-2 text-sm font-medium transition-colors
+            ${
+              tab === "systemd"
+                ? "border-b-2 border-fd-primary text-fd-primary"
+                : `
+                  text-fd-muted-foreground
+                  hover:text-fd-foreground
+                `
+            }
+          `}
           type="button"
         >
           1. riven-mount.service
@@ -1161,11 +1225,17 @@ function V1Preview({
           onClick={() => {
             setTab("compose");
           }}
-          className={`px-4 py-2 text-sm font-medium transition-colors ${
-            tab === "compose"
-              ? "border-b-2 border-fd-primary text-fd-primary"
-              : "text-fd-muted-foreground hover:text-fd-foreground"
-          }`}
+          className={`
+            px-4 py-2 text-sm font-medium transition-colors
+            ${
+              tab === "compose"
+                ? "border-b-2 border-fd-primary text-fd-primary"
+                : `
+                  text-fd-muted-foreground
+                  hover:text-fd-foreground
+                `
+            }
+          `}
           type="button"
         >
           2. docker-compose.yml
@@ -1246,16 +1316,26 @@ export default function DockerComposeGenerator() {
   return (
     <div className="space-y-6">
       {/* Version Tabs */}
-      <div className="flex gap-1 rounded-lg border border-fd-border bg-fd-muted/30 p-1">
+      <div
+        className="
+          flex gap-1 rounded-lg border border-fd-border bg-fd-muted/30 p-1
+        "
+      >
         <button
           onClick={() => {
             setVersion("ts");
           }}
-          className={`flex-1 rounded-md px-4 py-2.5 text-sm font-medium transition-all ${
-            version === "ts"
-              ? "bg-purple-600 text-white shadow-sm"
-              : "text-fd-muted-foreground hover:text-fd-foreground"
-          }`}
+          className={`
+            flex-1 rounded-md px-4 py-2.5 text-sm font-medium transition-all
+            ${
+              version === "ts"
+                ? "bg-purple-600 text-white shadow-sm"
+                : `
+                  text-fd-muted-foreground
+                  hover:text-fd-foreground
+                `
+            }
+          `}
           type="button"
         >
           Riven TS (Recommended)
@@ -1264,11 +1344,17 @@ export default function DockerComposeGenerator() {
           onClick={() => {
             setVersion("v1");
           }}
-          className={`flex-1 rounded-md px-4 py-2.5 text-sm font-medium transition-all ${
-            version === "v1"
-              ? "bg-fd-muted text-fd-foreground shadow-sm"
-              : "text-fd-muted-foreground hover:text-fd-foreground"
-          }`}
+          className={`
+            flex-1 rounded-md px-4 py-2.5 text-sm font-medium transition-all
+            ${
+              version === "v1"
+                ? "bg-fd-muted text-fd-foreground shadow-sm"
+                : `
+                  text-fd-muted-foreground
+                  hover:text-fd-foreground
+                `
+            }
+          `}
           type="button"
         >
           Legacy v1
@@ -1277,14 +1363,24 @@ export default function DockerComposeGenerator() {
 
       {version === "v1" && (
         <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-4">
-          <p className="text-sm font-medium text-yellow-600 dark:text-yellow-400">
+          <p
+            className="
+              text-sm font-medium text-yellow-600
+              dark:text-yellow-400
+            "
+          >
             Riven v1 is in maintenance mode and will not receive new features.
             Consider using Riven TS instead.
           </p>
         </div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div
+        className="
+          grid gap-8
+          lg:grid-cols-2
+        "
+      >
         {/* Config Form */}
         <div className="space-y-6">
           <h3 className="text-xl font-semibold">Configuration</h3>

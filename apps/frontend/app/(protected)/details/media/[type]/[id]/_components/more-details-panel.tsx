@@ -44,20 +44,30 @@ export function MoreDetailsPanel({
           <div className="flex flex-wrap gap-12">
             {budget && (
               <div className="flex min-w-30 flex-col gap-1">
-                <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                <span
+                  className="
+                    text-xs font-semibold tracking-wider text-muted-foreground
+                    uppercase
+                  "
+                >
                   Budget
                 </span>
-                <span className="text-foreground font-mono">
+                <span className="font-mono text-foreground">
                   {formatCurrency(budget, "USD")}
                 </span>
               </div>
             )}
             {revenue && (
               <div className="flex min-w-30 flex-col gap-1">
-                <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                <span
+                  className="
+                    text-xs font-semibold tracking-wider text-muted-foreground
+                    uppercase
+                  "
+                >
                   Revenue
                 </span>
-                <span className="text-foreground font-mono">
+                <span className="font-mono text-foreground">
                   {formatCurrency(revenue, "USD")}
                 </span>
               </div>
@@ -69,7 +79,12 @@ export function MoreDetailsPanel({
           <div className="flex flex-wrap gap-12">
             {originCountry.length > 0 && (
               <div className="flex min-w-30 flex-col gap-1">
-                <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                <span
+                  className="
+                    text-xs font-semibold tracking-wider text-muted-foreground
+                    uppercase
+                  "
+                >
                   Origin
                 </span>
                 <span className="text-foreground">
@@ -79,7 +94,12 @@ export function MoreDetailsPanel({
             )}
             {spokenLanguages && spokenLanguages.length > 0 && (
               <div className="flex min-w-30 flex-col gap-1">
-                <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                <span
+                  className="
+                    text-xs font-semibold tracking-wider text-muted-foreground
+                    uppercase
+                  "
+                >
                   Languages
                 </span>
                 <span className="text-foreground">
@@ -93,7 +113,12 @@ export function MoreDetailsPanel({
         )}
         {productionCompanies && productionCompanies.length > 0 && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Production
             </span>
             <div className="flex flex-wrap gap-2">
@@ -105,7 +130,10 @@ export function MoreDetailsPanel({
                 return (
                   <span
                     key={company.id}
-                    className="text-muted-foreground rounded border border-white/10 bg-white/5 px-2 py-1 text-xs"
+                    className="
+                      rounded-xs border border-white/10 bg-white/5 px-2 py-1
+                      text-xs text-muted-foreground
+                    "
                   >
                     {company.name}{" "}
                     {isDuplicated && `[${company.originCountry}]`}
@@ -117,7 +145,12 @@ export function MoreDetailsPanel({
         )}
         {(homepage ?? imdbId ?? externalLinks.length > 0) && (
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <span
+              className="
+                text-xs font-semibold tracking-wider text-muted-foreground
+                uppercase
+              "
+            >
               Links
             </span>
             <div className="flex flex-wrap gap-2">
@@ -126,7 +159,11 @@ export function MoreDetailsPanel({
                   href={homepage}
                   target="_blank"
                   rel="external noopener noreferrer"
-                  className="text-foreground rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-white/10"
+                  className="
+                    rounded-md border border-white/10 bg-white/5 px-3 py-1.5
+                    text-xs font-medium text-foreground transition-colors
+                    hover:bg-white/10
+                  "
                 >
                   Website
                 </a>
@@ -136,7 +173,11 @@ export function MoreDetailsPanel({
                   href={`https://www.imdb.com/title/${imdbId}/parentalguide/`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-foreground rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-white/10"
+                  className="
+                    rounded-md border border-white/10 bg-white/5 px-3 py-1.5
+                    text-xs font-medium text-foreground transition-colors
+                    hover:bg-white/10
+                  "
                 >
                   Parental Guide
                 </a>
@@ -147,7 +188,11 @@ export function MoreDetailsPanel({
                   href={link.url}
                   target="_blank"
                   rel="external noopener noreferrer"
-                  className="text-foreground rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-white/10"
+                  className="
+                    rounded-md border border-white/10 bg-white/5 px-3 py-1.5
+                    text-xs font-medium text-foreground transition-colors
+                    hover:bg-white/10
+                  "
                 >
                   {link.label}
                 </a>

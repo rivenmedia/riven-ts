@@ -6,6 +6,7 @@ import { noUnusedVariables } from "./best-practices/no-unused-variables.ts";
 import { preferMikroOrmCore } from "./best-practices/prefer-mikro-orm-core.ts";
 import { eslintPluginEslintJsonConfig } from "./eslint-plugins/@eslint/json.ts";
 import { eslintPluginStylisticEslintPluginConfig } from "./eslint-plugins/@stylistic/eslint-plugin.ts";
+import { eslintPluginEslintPluginBetterTailwindcssConfig } from "./eslint-plugins/eslint-plugin-better-tailwindcss.ts";
 import { eslintPluginEslintPluginPlaywrightConfig } from "./eslint-plugins/eslint-plugin-playwright.ts";
 import { eslintPluginEslintPluginSonarjsConfig } from "./eslint-plugins/eslint-plugin-sonarjs.ts";
 import { eslintPluginEslintPluginStorybookConfig } from "./eslint-plugins/eslint-plugin-storybook.ts";
@@ -33,6 +34,7 @@ export const baseOxlintConfig = defineConfig({
   extends: [
     eslintPluginEslintJsonConfig,
     eslintPluginEslintPluginTurboConfig,
+    eslintPluginEslintPluginBetterTailwindcssConfig,
     eslintPluginEslintPluginPlaywrightConfig,
     eslintPluginEslintPluginStorybookConfig,
     eslintPluginEslintPluginSonarjsConfig,

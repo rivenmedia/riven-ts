@@ -41,7 +41,11 @@ export function DayItemsList({
         <Dialog>
           <DialogTrigger asChild>
             <button
-              className="text-muted-foreground hover:text-foreground w-full rounded-md px-2 py-1 text-left text-xs font-medium transition-colors hover:bg-white/5"
+              className="
+                w-full rounded-md px-2 py-1 text-left text-xs font-medium
+                text-muted-foreground transition-colors
+                hover:bg-white/5 hover:text-foreground
+              "
               type="button"
             >
               +{day.items.length - limit} more

@@ -90,7 +90,10 @@ export function ListItem({
   }, [mediaItem.type, mediaItem.year, normalisedType]);
 
   const containerClasses = cn(
-    "group relative block w-full outline-none ring-offset-2 focus-visible:ring-2 focus-visible:ring-primary rounded-xl",
+    `
+      group relative block w-full rounded-xl ring-offset-2 outline-none
+      focus-visible:ring-2 focus-visible:ring-primary
+    `,
     className,
   );
 
@@ -118,7 +121,10 @@ export function ListItem({
           resolvedBadge && (
             <Badge
               className={cn(
-                "border-white/10 px-2 py-0.5 text-[10px] shadow-sm backdrop-blur-md",
+                `
+                  border-white/10 px-2 py-0.5 text-[10px] shadow-sm
+                  backdrop-blur-md
+                `,
                 badgeVariantClasses[resolvedBadge.variant] ??
                   badgeVariantClasses["default"],
               )}

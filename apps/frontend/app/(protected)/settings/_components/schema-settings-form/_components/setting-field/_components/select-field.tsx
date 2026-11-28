@@ -37,7 +37,7 @@ export function SettingsSelectField({
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       {description && (
-        <p className="text-muted-foreground text-sm">{description}</p>
+        <p className="text-sm text-muted-foreground">{description}</p>
       )}
       <div className="flex max-w-xl items-center gap-2">
         <Select

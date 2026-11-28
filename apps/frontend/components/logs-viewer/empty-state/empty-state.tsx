@@ -10,10 +10,14 @@ export interface EmptyStateProps {
 export function EmptyState({ message, actionText, actionFn }: EmptyStateProps) {
   return (
     <div className="flex h-full flex-col items-center justify-center p-8">
-      <p className="text-muted-foreground text-sm">{message}</p>
+      <p className="text-sm text-muted-foreground">{message}</p>
       {actionText && actionFn && (
         <button
-          className="bg-primary/10 hover:bg-primary/20 text-primary mt-4 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+          className="
+            mt-4 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium
+            text-primary transition-colors
+            hover:bg-primary/20
+          "
           onClick={actionFn}
           type="button"
         >

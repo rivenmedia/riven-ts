@@ -24,15 +24,31 @@ export function LogEntryRow({ log }: LogEntryRowProps) {
   const levelClassName = levelColors[log.level] ?? "text-foreground";
 
   return (
-    <div className="border-border/50 hover:bg-muted/20 border-b transition-colors last:border-b-0">
-      <div className="text-foreground/90 grid grid-cols-[auto_auto_auto_1fr] gap-x-3 p-2 font-mono text-xs">
-        <span className="text-muted-foreground shrink-0">
+    <div
+      className="
+        border-b border-border/50 transition-colors
+        last:border-b-0
+        hover:bg-muted/20
+      "
+    >
+      <div
+        className="
+          grid grid-cols-[auto_auto_auto_1fr] gap-x-3 p-2 font-mono text-xs
+          text-foreground/90
+        "
+      >
+        <span className="shrink-0 text-muted-foreground">
           {log.timestamp ?? ""}
         </span>
-        <span className={`shrink-0 font-semibold uppercase ${levelClassName}`}>
+        <span
+          className={`
+            shrink-0 font-semibold uppercase
+            ${levelClassName}
+          `}
+        >
           {log.level}
         </span>
-        <span className="text-muted-foreground/70 shrink-0">
+        <span className="shrink-0 text-muted-foreground/70">
           {log.source ?? ""}
         </span>
         <span className="wrap-break-word whitespace-pre-wrap">

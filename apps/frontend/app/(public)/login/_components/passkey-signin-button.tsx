@@ -32,7 +32,7 @@ export function PasskeySigninButton({
       onClick={() => void handlePasskeySignIn()}
       type="button"
     >
-      <Fingerprint className="mr-2 h-4 w-4" />
+      <Fingerprint className="mr-2 size-4" />
       {isPasskeyLoading ? "Authenticating..." : "Sign in with Passkey"}
       {lastLoginMethod === "passkey" && <StarIcon />}
     </Button>

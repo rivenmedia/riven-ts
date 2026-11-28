@@ -28,13 +28,13 @@ export function ConnectionStatusIndicator({
       <div
         className={cn(
           connectionStatus === "connected" && "bg-green-500",
-          connectionStatus === "connecting" && "bg-yellow-500 animate-pulse",
+          connectionStatus === "connecting" && "animate-pulse bg-yellow-500",
           connectionStatus === "disconnected" && "bg-gray-500",
           connectionStatus === "error" && "bg-red-500",
-          "h-2 w-2 rounded-full",
+          "size-2 rounded-full",
         )}
       />
-      <span className="text-muted-foreground text-sm">
+      <span className="text-sm text-muted-foreground">
         {getConnectionStatusText(
           connectionStatus,
           reconnectAttempts,

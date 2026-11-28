@@ -8,10 +8,22 @@ interface NowPlayingSkeletonProps {
 export function NowPlayingSkeleton({ heightClass }: NowPlayingSkeletonProps) {
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-2xl ${heightClass}`}
+      className={`
+        relative w-full overflow-hidden rounded-2xl
+        ${heightClass}
+      `}
     >
-      <div className="from-background to-muted absolute inset-0 animate-pulse bg-linear-to-t" />
-      <div className="absolute inset-0 z-2 flex flex-col justify-end p-8 md:p-12">
+      <div
+        className="
+          absolute inset-0 animate-pulse bg-linear-to-t from-background to-muted
+        "
+      />
+      <div
+        className="
+          absolute inset-0 z-2 flex flex-col justify-end p-8
+          md:p-12
+        "
+      >
         <div className="w-full max-w-xl">
           <Skeleton className="mb-3 h-12 w-3/4" />
           <div className="flex items-center gap-3">

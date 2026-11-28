@@ -44,7 +44,11 @@ export function SeasonSelector({
       <div className="flex items-center justify-end">
         <button
           type="button"
-          className="text-xs text-zinc-400 transition hover:text-zinc-200 disabled:cursor-not-allowed disabled:opacity-50"
+          className="
+            text-xs text-zinc-400 transition
+            hover:text-zinc-200
+            disabled:cursor-not-allowed disabled:opacity-50
+          "
           onClick={() => {
             const { length: selectedCount } = Object.values(
               selectedSeasonNumbers,
@@ -85,7 +89,7 @@ export function SeasonSelector({
           // }
 
           return (
-            <span className="text-muted-foreground text-xs font-normal opacity-70">
+            <span className="text-xs font-normal text-muted-foreground opacity-70">
               {episodes.length} eps
             </span>
           );

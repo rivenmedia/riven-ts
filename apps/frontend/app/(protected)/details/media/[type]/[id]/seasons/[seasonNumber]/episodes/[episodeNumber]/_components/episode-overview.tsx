@@ -29,10 +29,21 @@ export function EpisodeOverview({ show, episode }: EpisodeOverviewProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[auto_1fr] lg:gap-6">
+    <div
+      className="
+        grid grid-cols-1 gap-4
+        lg:grid-cols-[auto_1fr] lg:gap-6
+      "
+    >
       <div
         className={cn(
-          "bg-muted text-muted-foreground relative hidden aspect-video w-80 items-center justify-center overflow-hidden rounded-xl shadow-2xl lg:flex xl:w-96 delay-50 animation-duration-400",
+          `
+            relative hidden aspect-video w-80 items-center justify-center
+            overflow-hidden rounded-xl bg-muted text-muted-foreground shadow-2xl
+            delay-50 animation-duration-400
+            lg:flex
+            xl:w-96
+          `,
           fly,
         )}
       >
@@ -53,11 +64,19 @@ export function EpisodeOverview({ show, episode }: EpisodeOverviewProps) {
           aria-label="Breadcrumb"
           className={cn("delay-75 animation-duration-400", fly)}
         >
-          <ol className="text-muted-foreground flex flex-wrap items-center gap-1 text-sm font-medium">
+          <ol
+            className="
+              flex flex-wrap items-center gap-1 text-sm font-medium
+              text-muted-foreground
+            "
+          >
             <li>
               <Link
                 href={`/details/media/show/${show.id}`}
-                className="hover:text-foreground transition-colors"
+                className="
+                  transition-colors
+                  hover:text-foreground
+                "
               >
                 {show.title}
               </Link>
@@ -68,7 +87,10 @@ export function EpisodeOverview({ show, episode }: EpisodeOverviewProps) {
             <li>
               <Link
                 href={`/details/media/show/${show.id}/seasons/${seasonNumber}`}
-                className="hover:text-foreground transition-colors"
+                className="
+                  transition-colors
+                  hover:text-foreground
+                "
               >
                 {formatSeasonTitle(episode.seasonNumber)}
               </Link>
@@ -81,14 +103,20 @@ export function EpisodeOverview({ show, episode }: EpisodeOverviewProps) {
             fly,
           )}
         >
-          <h1 className="text-foreground text-3xl font-black tracking-tight drop-shadow-md sm:text-4xl lg:text-5xl">
+          <h1
+            className="
+              text-3xl font-black tracking-tight text-foreground drop-shadow-md
+              sm:text-4xl
+              lg:text-5xl
+            "
+          >
             {episode.title}
           </h1>
           <div className="flex flex-col">
             <ErrorFallback message="Failed to load episode state.">
               <Suspense fallback={null}>
                 <EpisodeStateBadge
-                  className="px-3 py-1.5 text-sm font-medium inline-block h-8"
+                  className="inline-block h-8 px-3 py-1.5 text-sm font-medium"
                   showId={show.id}
                   seasonNumber={episode.seasonNumber}
                   episodeNumber={episode.number}
@@ -109,7 +137,10 @@ export function EpisodeOverview({ show, episode }: EpisodeOverviewProps) {
         </ErrorFallback>
         <div
           className={cn(
-            "text-muted-foreground flex items-center gap-x-2.5 text-sm animation-duration-400 delay-200",
+            `
+              flex items-center gap-x-2.5 text-sm text-muted-foreground
+              delay-200 animation-duration-400
+            `,
             fly,
           )}
         >
@@ -123,7 +154,10 @@ export function EpisodeOverview({ show, episode }: EpisodeOverviewProps) {
         {episode.overview && (
           <p
             className={cn(
-              "text-muted-foreground max-w-4xl text-base leading-relaxed animation-duration-400 delay-250",
+              `
+                max-w-4xl text-base/relaxed text-muted-foreground delay-250
+                animation-duration-400
+              `,
               fly,
             )}
           >

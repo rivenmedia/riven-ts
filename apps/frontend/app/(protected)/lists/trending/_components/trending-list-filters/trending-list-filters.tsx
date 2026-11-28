@@ -164,10 +164,14 @@ export function TrendingListFilters({
         onValueChange={onSortChange}
       >
         <SelectTrigger className="h-9 w-45 gap-2">
-          <ArrowUpDownIcon className="text-muted-foreground size-4" />
+          <ArrowUpDownIcon className="size-4 text-muted-foreground" />
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="bg-popover rounded-2xl border-none shadow-2xl shadow-black/50">
+        <SelectContent
+          className="
+            rounded-2xl border-none bg-popover shadow-2xl shadow-black/50
+          "
+        >
           {sortOptions.map((option) => (
             <SelectItem value={option.value} key={option.value}>
               {option.label}
@@ -175,7 +179,7 @@ export function TrendingListFilters({
           ))}
         </SelectContent>
       </Select>
-      <div className="bg-border mx-2 h-6 w-px" />
+      <div className="mx-2 h-6 w-px bg-border" />
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button variant="outline" size="sm" className="gap-2" type="button">
@@ -189,7 +193,10 @@ export function TrendingListFilters({
           </Button>
         </PopoverTrigger>
         <PopoverContent
-          className="bg-popover max-h-[80vh] w-96 overflow-y-auto rounded-2xl border-none shadow-2xl shadow-black/50"
+          className="
+            max-h-[80vh] w-96 overflow-y-auto rounded-2xl border-none bg-popover
+            shadow-2xl shadow-black/50
+          "
           align="end"
           aria-label="Filters"
         >
@@ -223,7 +230,7 @@ export function TrendingListFilters({
                   <div className="space-y-1">
                     <Label>
                       <div>
-                        <p className="text-muted-foreground text-xs">From</p>
+                        <p className="text-xs text-muted-foreground">From</p>
                         <DatePicker
                           aria-label="Release Date From"
                           name="releaseDateFrom"
@@ -235,7 +242,7 @@ export function TrendingListFilters({
                   <div className="space-y-1">
                     <Label>
                       <div>
-                        <p className="text-muted-foreground text-xs">To</p>
+                        <p className="text-xs text-muted-foreground">To</p>
                         <DatePicker
                           aria-label="Release Date To"
                           name="releaseDateTo"
@@ -279,7 +286,12 @@ export function TrendingListFilters({
                     <SelectTrigger className="h-8 text-xs">
                       <SelectValue placeholder="All Languages" />
                     </SelectTrigger>
-                    <SelectContent className="bg-popover rounded-2xl border-none shadow-2xl shadow-black/50">
+                    <SelectContent
+                      className="
+                        rounded-2xl border-none bg-popover shadow-2xl
+                        shadow-black/50
+                      "
+                    >
                       {LANGUAGE_OPTIONS.map((lang) => (
                         <SelectItem
                           key={lang.value}
@@ -316,7 +328,7 @@ export function TrendingListFilters({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium">Runtime</span>
-                  <span className="text-muted-foreground text-xs">
+                  <span className="text-xs text-muted-foreground">
                     {runtime.join("-")} min
                   </span>
                 </div>
@@ -337,7 +349,7 @@ export function TrendingListFilters({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium">User Score</span>
-                  <span className="text-muted-foreground text-xs">
+                  <span className="text-xs text-muted-foreground">
                     {voteAverage.join("-")}
                   </span>
                 </div>
@@ -358,7 +370,7 @@ export function TrendingListFilters({
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium">Vote Count</span>
-                  <span className="text-muted-foreground text-xs">
+                  <span className="text-xs text-muted-foreground">
                     {voteCount.join("-")}
                   </span>
                 </div>

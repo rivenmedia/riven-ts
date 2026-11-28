@@ -48,13 +48,18 @@ export function ProfilePage({
 }: ProfilePageProps) {
   return (
     <>
-      <section className="border-border/60 flex flex-col gap-5 border-b pb-6 lg:flex-row lg:items-start lg:justify-between">
+      <section
+        className="
+          flex flex-col gap-5 border-b border-border/60 pb-6
+          lg:flex-row lg:items-start lg:justify-between
+        "
+      >
         <div className="flex items-start gap-4">
-          <Avatar className="h-16 w-16 text-xl">
+          <Avatar className="size-16 text-xl">
             {user.image ? (
               <AvatarImage src={user.image} alt={user.name} />
             ) : (
-              <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
+              <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
                 {getInitials(user.name)}
               </AvatarFallback>
             )}
@@ -69,11 +74,16 @@ export function ProfilePage({
                 Role: {user.role}
               </Badge>
             </div>
-            <p className="text-muted-foreground mt-1 text-sm break-all">
+            <p className="mt-1 text-sm break-all text-muted-foreground">
               {user.email}
             </p>
 
-            <dl className="text-muted-foreground mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+            <dl
+              className="
+                mt-3 grid gap-x-6 gap-y-1 text-sm text-muted-foreground
+                sm:grid-cols-2
+              "
+            >
               <div className="flex gap-2">
                 <dt>Member since</dt>
                 <dd className="text-foreground">
@@ -93,7 +103,12 @@ export function ProfilePage({
             </dl>
           </div>
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div
+          className="
+            flex flex-col gap-2
+            sm:flex-row
+          "
+        >
           <LogoutButton />
           <DeleteAccountConfirmationDialog />
         </div>

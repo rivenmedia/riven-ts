@@ -75,7 +75,7 @@ export function EntertainmentItem({ item, compact }: EntertainmentItemProps) {
             item.seasonNumber &&
             item.number &&
             !compact && (
-              <div className="text-muted-foreground text-xs">
+              <div className="text-xs text-muted-foreground">
                 Season {item.seasonNumber}
                 {item.number && `, Episode ${item.number.toString()}`}
               </div>

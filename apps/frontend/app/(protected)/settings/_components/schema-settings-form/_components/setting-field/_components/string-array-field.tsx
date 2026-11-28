@@ -64,7 +64,7 @@ export function SettingsStringArrayField({
     <div className="space-y-2">
       <Label htmlFor={id}>{label}</Label>
       {description && (
-        <p className="text-muted-foreground text-sm">{description}</p>
+        <p className="text-sm text-muted-foreground">{description}</p>
       )}
       <Combobox
         multiple

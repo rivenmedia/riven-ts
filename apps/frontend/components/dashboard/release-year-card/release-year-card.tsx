@@ -13,7 +13,7 @@ export interface ReleaseYearCardProps {
 /** Bar chart of library items grouped by release year. */
 export function ReleaseYearCard({ data }: ReleaseYearCardProps) {
   return (
-    <section className="border-border/60 border-b py-8">
+    <section className="border-b border-border/60 py-8">
       <div className="mb-6">
         <h2 className="text-base font-semibold">Release Year</h2>
       </div>
