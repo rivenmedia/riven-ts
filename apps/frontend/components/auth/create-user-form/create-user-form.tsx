@@ -63,7 +63,12 @@ export function CreateUserForm() {
         title="Create User"
         description="Create a new user with the given role"
         content={
-          <div className="grid max-w-2xl gap-4 md:grid-cols-2">
+          <div
+            className="
+              grid max-w-2xl gap-4
+              md:grid-cols-2
+            "
+          >
             <Field>
               <FieldLabel htmlFor={usernameInputId}>Username</FieldLabel>
               <Input
@@ -143,7 +148,7 @@ export function CreateUserForm() {
             type="submit"
           >
             {isSubmitting && (
-              <LoaderCircle className="mr-2 h-5 w-5 animate-spin" />
+              <LoaderCircle className="mr-2 size-5 animate-spin" />
             )}
             Create user
           </Button>

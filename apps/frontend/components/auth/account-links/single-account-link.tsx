@@ -28,13 +28,17 @@ export function SingleAccountLink({
     : LinkAccountButton;
 
   return (
-    <div className="border-border/60 flex items-center justify-between border-t py-3">
+    <div
+      className="
+        flex items-center justify-between border-t border-border/60 py-3
+      "
+    >
       <div className="flex items-center gap-2">
         {provider.icon && (
           <Image
             src={provider.icon}
             alt="{providerName} icon"
-            className="h-4 w-4"
+            className="size-4"
           />
         )}
         <span>{providerName}</span>

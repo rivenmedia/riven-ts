@@ -92,7 +92,12 @@ export default function SetupStepPage() {
   return (
     <>
       <div className="mx-auto mb-5 w-full max-w-5xl overflow-x-auto pb-2">
-        <div className="flex min-w-max items-center justify-start gap-0 px-1 md:justify-center">
+        <div
+          className="
+            flex min-w-max items-center justify-start gap-0 px-1
+            md:justify-center
+          "
+        >
           {steps.map(({ id, label }, index) => (
             <Button
               asChild
@@ -100,7 +105,13 @@ export default function SetupStepPage() {
               type="button"
               variant="ghost"
               className={cn(
-                "group relative h-auto min-w-28 justify-start gap-2 rounded-none border px-3 py-3 text-left first:rounded-l-xl first:border-r-0 last:rounded-r-xl sm:min-w-33",
+                `
+                  group relative h-auto min-w-28 justify-start gap-2
+                  rounded-none border p-3 text-left
+                  first:rounded-l-xl first:border-r-0
+                  last:rounded-r-xl
+                  sm:min-w-33
+                `,
                 stepButtonClassNames[
                   getStepProgress(id === step, index < activeStepIndex)
                 ],
@@ -109,7 +120,10 @@ export default function SetupStepPage() {
               <Link href={`/setup/${id}`}>
                 <span
                   className={cn(
-                    "flex size-7 items-center justify-center rounded-full border text-[11px] font-semibold",
+                    `
+                      flex size-7 items-center justify-center rounded-full
+                      border text-[11px] font-semibold
+                    `,
                     stepNumberClassNames[
                       getStepProgress(
                         index === activeStepIndex,
@@ -130,24 +144,62 @@ export default function SetupStepPage() {
       </div>
 
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col">
-        <Card className="bg-card/90 border-border/40 flex min-h-0 flex-1 rounded-3xl border py-0 shadow-lg">
-          <CardHeader className="px-5 py-5 sm:px-6 md:px-10 md:py-6">
+        <Card
+          className="
+            flex min-h-0 flex-1 rounded-3xl border border-border/40 bg-card/90
+            py-0 shadow-lg
+          "
+        >
+          <CardHeader
+            className="
+              p-5
+              sm:px-6
+              md:px-10 md:py-6
+            "
+          >
             <div className="max-w-3xl">
-              <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
+              <h2
+                className="
+                  text-3xl font-semibold tracking-tight
+                  md:text-4xl
+                "
+              >
                 {activeStep.label}
               </h2>
-              <p className="text-muted-foreground mt-2 text-sm md:text-base">
+              <p
+                className="
+                  mt-2 text-sm text-muted-foreground
+                  md:text-base
+                "
+              >
                 {activeStep.description}
               </p>
             </div>
           </CardHeader>
           <Separator className="opacity-60" />
-          <CardContent className="min-h-0 flex-1 px-5 py-6 sm:px-6 md:px-10 md:py-10">
+          <CardContent
+            className="
+              min-h-0 flex-1 px-5 py-6
+              sm:px-6
+              md:p-10
+            "
+          >
             {renderActiveStep()}
           </CardContent>
           <Separator className="opacity-60" />
-          <CardFooter className="px-5 py-4 sm:px-6 md:px-10 md:py-5">
-            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <CardFooter
+            className="
+              px-5 py-4
+              sm:px-6
+              md:px-10 md:py-5
+            "
+          >
+            <div
+              className="
+                flex w-full flex-col gap-3
+                sm:flex-row sm:items-center sm:justify-between
+              "
+            >
               {renderPreviousButton()}
               {renderNextButton()}
             </div>

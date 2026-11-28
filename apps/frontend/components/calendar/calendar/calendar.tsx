@@ -88,7 +88,12 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
 
     if (visibleMonthDays.length === 0) {
       return (
-        <div className="border-border bg-background/40 text-muted-foreground rounded-md border border-dashed p-8 text-center">
+        <div
+          className="
+            rounded-md border border-dashed border-border bg-background/40 p-8
+            text-center text-muted-foreground
+          "
+        >
           No releases match the current filters for this month.
         </div>
       );
@@ -109,13 +114,21 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
 
   function renderDesktopCalendar() {
     return (
-      <div className="border-border/70 bg-border/70 grid grid-cols-7 gap-px overflow-hidden rounded-md border">
+      <div
+        className="
+          grid grid-cols-7 gap-px overflow-hidden rounded-md border
+          border-border/70 bg-border/70
+        "
+      >
         {dayNames.map((day) => (
           <div
             key={day}
             // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
             role="columnheader"
-            className="bg-muted/40 text-muted-foreground px-3 py-2 text-center text-xs font-bold uppercase"
+            className="
+              bg-muted/40 px-3 py-2 text-center text-xs font-bold
+              text-muted-foreground uppercase
+            "
           >
             {day}
           </div>
@@ -133,7 +146,12 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
 
   return (
     <>
-      <header className="border-border/60 flex flex-col gap-4 border-b pb-5 md:flex-row md:items-end md:justify-between">
+      <header
+        className="
+          flex flex-col gap-4 border-b border-border/60 pb-5
+          md:flex-row md:items-end md:justify-between
+        "
+      >
         <h1 className="truncate text-3xl font-bold tracking-tight">
           {selectedMonth.toFormat("LLLL yyyy")}
         </h1>
@@ -150,7 +168,7 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
             }}
             type="button"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="size-4" />
           </Button>
           <Button
             variant="outline"
@@ -161,7 +179,7 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
             }}
             type="button"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="size-4" />
           </Button>
         </div>
       </header>
@@ -172,9 +190,16 @@ export function Calendar({ items, initialMonth }: CalendarProps) {
       />
       <section
         role="grid"
-        className="border-border/60 bg-card/30 overflow-hidden rounded-md border"
+        className="
+          overflow-hidden rounded-md border border-border/60 bg-card/30
+        "
       >
-        <div className="p-2 md:p-3">
+        <div
+          className="
+            p-2
+            md:p-3
+          "
+        >
           {shouldRenderMobileCalendar
             ? renderMobileCalendar()
             : renderDesktopCalendar()}

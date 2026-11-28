@@ -31,7 +31,7 @@ export function SettingsBooleanField({
           {label}
         </Label>
         {description && (
-          <p className="text-muted-foreground text-sm">{description}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         )}
       </div>
       <Switch

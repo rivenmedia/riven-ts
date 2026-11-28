@@ -139,19 +139,34 @@ export function LibraryPage({
   const initialResultsMap = new Map(results.map((item) => [item.id, item]));
 
   return (
-    <PageShell className="relative z-10 flex min-h-screen flex-col overflow-x-hidden bg-transparent">
+    <PageShell
+      className="
+        relative z-10 flex min-h-screen flex-col overflow-x-hidden
+        bg-transparent
+      "
+    >
       <div className="relative z-10 mx-auto flex w-full max-w-600 flex-col gap-8">
         <FormProvider {...form}>
           <form
-            className="flex gap-8 flex-col"
+            className="flex flex-col gap-8"
             ref={formRef}
             onSubmit={(event) => {
               void handleSubmitWithAction(event);
             }}
           >
-            <header className="flex flex-col justify-between gap-6 pt-32 md:flex-row md:items-end md:pt-0">
+            <header
+              className="
+                flex flex-col justify-between gap-6 pt-32
+                md:flex-row md:items-end md:pt-0
+              "
+            >
               <div className="space-y-2">
-                <h1 className="font-serif text-5xl font-medium tracking-tight text-white/90 md:text-7xl">
+                <h1
+                  className="
+                    font-serif text-5xl font-medium tracking-tight text-white/90
+                    md:text-7xl
+                  "
+                >
                   Library
                 </h1>
                 <div className="flex items-center gap-2 text-zinc-400">
@@ -159,7 +174,7 @@ export function LibraryPage({
                     Index
                   </span>
                   <span className="h-px w-8 bg-zinc-800" />
-                  <span className="text-primary font-mono text-sm">
+                  <span className="font-mono text-sm text-primary">
                     {totalItems.toLocaleString()} items
                   </span>
                 </div>
@@ -269,7 +284,12 @@ export function LibraryPage({
                 </ItemGrid>
               </CardSelectionProvider>
             ) : (
-              <div className="flex min-h-[50vh] flex-1 flex-col items-center justify-center space-y-4 text-center">
+              <div
+                className="
+                  flex min-h-[50vh] flex-1 flex-col items-center justify-center
+                  space-y-4 text-center
+                "
+              >
                 {totalItems === 0 ? (
                   <LibraryMessage
                     icon={Book}
@@ -280,7 +300,10 @@ export function LibraryPage({
                     button={
                       <Button
                         variant="outline"
-                        className="border-white/10 hover:bg-white/5"
+                        className="
+                          border-white/10
+                          hover:bg-white/5
+                        "
                         type="button"
                       >
                         <Link href="/explore">Add items to library</Link>
@@ -297,7 +320,10 @@ export function LibraryPage({
                     button={
                       <Button
                         variant="outline"
-                        className="border-white/10 hover:bg-white/5"
+                        className="
+                          border-white/10
+                          hover:bg-white/5
+                        "
                         type="button"
                         onClick={() => {
                           // Reset the form values and re-submit

@@ -23,7 +23,7 @@ export const Zinc = meta.story({
     image: (
       <Image
         alt="backdrop"
-        className="h-full w-full object-cover opacity-30 blur-3xl"
+        className="size-full object-cover opacity-30 blur-3xl"
         src="https://image.tmdb.org/t/p/original/1CIaRYKf3zg2Xyce1CSfCMg2Vfw.jpg"
         fill
       />
@@ -37,7 +37,7 @@ export const Background = meta.story({
     image: (
       <Image
         alt="backdrop"
-        className="h-full w-full object-cover opacity-30 blur-3xl"
+        className="size-full object-cover opacity-30 blur-3xl"
         src="https://image.tmdb.org/t/p/original/1CIaRYKf3zg2Xyce1CSfCMg2Vfw.jpg"
         fill
       />

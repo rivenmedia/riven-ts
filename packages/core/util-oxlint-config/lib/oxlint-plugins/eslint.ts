@@ -2,7 +2,7 @@ import { defineConfig } from "oxlint";
 
 import {
   jsFiles,
-  jsxFiles,
+  reactFiles,
   testFiles,
   tsFiles,
 } from "../internal/file-types.ts";
@@ -61,7 +61,7 @@ export const oxlintPluginEslintConfig = defineConfig({
       },
     },
     {
-      files: [...testFiles, jsxFiles],
+      files: [...testFiles, reactFiles],
       plugins: ["eslint"],
       rules: {
         "prefer-named-capture-group": "allow", // Allow looser regex in test assertions and JSX files

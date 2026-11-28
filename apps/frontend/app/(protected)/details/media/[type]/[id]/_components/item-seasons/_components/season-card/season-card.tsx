@@ -47,7 +47,11 @@ export function SeasonCard({
     <PortraitCard
       title={title}
       image={posterUrl}
-      className="w-28 md:w-32 lg:w-36"
+      className="
+        w-28
+        md:w-32
+        lg:w-36
+      "
       topRight={
         season ? (
           <StatusBadge isRequested={season.isRequested} state={season.state} />
@@ -63,7 +67,10 @@ export function SeasonCard({
       {href ? (
         <Link
           href={href}
-          className="focus-visible:ring-primary block rounded-xl outline-none focus-visible:ring-2"
+          className="
+            block rounded-xl outline-none
+            focus-visible:ring-2 focus-visible:ring-primary
+          "
         >
           {card}
         </Link>
@@ -75,13 +82,13 @@ export function SeasonCard({
           <FieldLabel className="sr-only" id={progressId}>
             {title} progress
           </FieldLabel>
-          <div className="mt-1.5 px-0.5 flex items-center gap-1.5">
+          <div className="mt-1.5 flex items-center gap-1.5 px-0.5">
             <Progress
               aria-labelledby={progressId}
               value={season.completedEpisodeCount}
               max={episodeCount}
             />
-            <span className="text-muted-foreground font-mono text-[10px]">
+            <span className="font-mono text-[10px] text-muted-foreground">
               {season.completedEpisodeCount}/{episodeCount}
             </span>
           </div>

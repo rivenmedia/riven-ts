@@ -35,7 +35,7 @@ export function UnlinkAccountButton({
       }}
       type="button"
     >
-      <Link2Off className="mr-2 h-4 w-4" />
+      <Link2Off className="mr-2 size-4" />
       Unlink
     </Button>
   );

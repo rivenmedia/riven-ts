@@ -7,7 +7,10 @@ export function LogoutButton() {
   return (
     <Button
       variant="secondary"
-      className="w-full sm:w-auto"
+      className="
+        w-full
+        sm:w-auto
+      "
       onClick={() => void logout()}
       type="button"
     >

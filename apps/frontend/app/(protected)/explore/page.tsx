@@ -46,7 +46,7 @@ export default async function ExplorePage({
 
   if (!searchQuery) {
     return (
-      <p className="text-muted-foreground col-span-full">
+      <p className="col-span-full text-muted-foreground">
         Enter a search term to find movies and shows.
       </p>
     );
@@ -61,7 +61,7 @@ export default async function ExplorePage({
   return (
     <>
       {errors.length > 0 && (
-        <p className="text-muted-foreground col-span-full text-sm">
+        <p className="col-span-full text-sm text-muted-foreground">
           Some sources could not be searched:{" "}
           {errors
             .map(({ plugin, message }) => `${plugin} (${message})`)

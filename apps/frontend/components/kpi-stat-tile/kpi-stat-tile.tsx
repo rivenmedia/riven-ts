@@ -18,7 +18,7 @@ export function KpiStatTile({
   return (
     <div
       className={cn(
-        "border-border/60 border-b py-5",
+        "border-b border-border/60 py-5",
         tone === "warning" && "border-amber-600/30",
       )}
     >

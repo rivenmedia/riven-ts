@@ -45,11 +45,16 @@ export function SettingsCustomRankField({
 
   return (
     <div className="space-y-2">
-      <div className="bg-muted/30 flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm">
+      <div
+        className="
+          flex items-center justify-between gap-3 rounded-lg bg-muted/30 px-3
+          py-2 text-sm
+        "
+      >
         <div>
           <span className="min-w-0 truncate">{label}</span>
           {description && (
-            <p className="text-muted-foreground text-sm">{description}</p>
+            <p className="text-sm text-muted-foreground">{description}</p>
           )}
         </div>
         <div className="flex items-center gap-3">
@@ -66,7 +71,7 @@ export function SettingsCustomRankField({
           <Label htmlFor={id} className="sr-only">
             {label} rank
           </Label>
-          <Input {...rankField} id={id} type="number" className="h-8 w-24 " />
+          <Input {...rankField} id={id} type="number" className="h-8 w-24" />
         </div>
       </div>
       <SettingFieldError name={`${name}.fetch`} />

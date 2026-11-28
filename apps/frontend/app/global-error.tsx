@@ -63,12 +63,39 @@ export default function GlobalErrorPage({ retry, error }: ErrorInfo) {
   const { title, detail } = getMetadata();
 
   return (
-    <div className="relative isolate flex min-h-[calc(100vh-4rem)] items-center overflow-hidden px-4 py-16 md:px-10">
-      <div className="absolute inset-0 -z-10 animate-in fade-in duration-500 ease-[easeOutCubic] starting:opacity-50">
-        <div className="bg-background absolute inset-0" />
-        <div className="via-primary/50 absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent to-transparent" />
-        <div className="bg-primary/10 absolute top-1/4 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full blur-[110px]" />
-        <div className="bg-accent/10 absolute right-0 bottom-0 h-72 w-72 rounded-full blur-[120px]" />
+    <div
+      className="
+        relative isolate flex min-h-[calc(100vh-4rem)] items-center
+        overflow-hidden px-4 py-16
+        md:px-10
+      "
+    >
+      <div
+        className="
+          absolute inset-0 -z-10 animate-in duration-500 ease-[easeOutCubic]
+          fade-in
+          starting:opacity-50
+        "
+      >
+        <div className="absolute inset-0 bg-background" />
+        <div
+          className="
+            absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent
+            via-primary/50 to-transparent
+          "
+        />
+        <div
+          className="
+            absolute top-1/4 left-1/2 size-80 -translate-x-1/2 rounded-full
+            bg-primary/10 blur-[110px]
+          "
+        />
+        <div
+          className="
+            absolute right-0 bottom-0 size-72 rounded-full bg-accent/10
+            blur-[120px]
+          "
+        />
       </div>
 
       <section
@@ -80,29 +107,53 @@ export default function GlobalErrorPage({ retry, error }: ErrorInfo) {
         <div className="flex flex-col gap-5">
           <Badge
             variant="outline"
-            className="border-primary/30 bg-primary/10 text-primary w-fit px-3 py-1 font-mono text-xs"
+            className="
+              w-fit border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs
+              text-primary
+            "
           >
             <TriangleAlert className="size-3" />
             Error
           </Badge>
 
-          <div className="text-foreground/90 font-mono text-[8rem] leading-none font-bold sm:text-[10rem]">
+          <div
+            className="
+              font-mono text-[8rem] leading-none font-bold text-foreground/90
+              sm:text-[10rem]
+            "
+          >
             {statusCode}
           </div>
 
           <div>
-            <h1 className="font-heading text-foreground text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
+            <h1
+              className="
+                font-heading text-4xl font-black tracking-tight text-foreground
+                sm:text-5xl
+                lg:text-6xl
+              "
+            >
               {title}
             </h1>
-            <div className="bg-primary mt-3 h-1 w-16 rounded-full" />
+            <div className="mt-3 h-1 w-16 rounded-full bg-primary" />
           </div>
 
           <div className="max-w-2xl space-y-3">
-            <p className="text-muted-foreground text-base leading-7 md:text-lg">
+            <p
+              className="
+                text-base/7 text-muted-foreground
+                md:text-lg
+              "
+            >
               {detail}
             </p>
             {message && message !== detail && (
-              <p className="border-border/50 bg-muted/20 text-muted-foreground rounded-lg border px-4 py-3 font-mono text-xs leading-5">
+              <p
+                className="
+                  rounded-lg border border-border/50 bg-muted/20 px-4 py-3
+                  font-mono text-xs/5 text-muted-foreground
+                "
+              >
                 {message}
               </p>
             )}

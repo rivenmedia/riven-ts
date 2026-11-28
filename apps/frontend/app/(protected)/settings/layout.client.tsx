@@ -15,7 +15,7 @@ export function SettingsLayout({ children }: PropsWithChildren) {
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Configure Riven, plugins, and ranking preferences.
           </p>
         </div>

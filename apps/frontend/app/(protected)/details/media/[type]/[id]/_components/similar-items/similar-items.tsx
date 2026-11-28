@@ -53,7 +53,13 @@ interface SimilarItemsProps {
 export function SimilarItems({ id, type }: SimilarItemsProps) {
   return (
     <section
-      className={cn("mt-8 md:mt-12 animation-duration-400 delay-650", fly)}
+      className={cn(
+        `
+          mt-8 delay-650 animation-duration-400
+          md:mt-12
+        `,
+        fly,
+      )}
     >
       <SectionHeading title="Similar Items" />
       <ErrorFallback message="Unable to load similar items">

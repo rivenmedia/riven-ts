@@ -37,15 +37,30 @@ export function EpisodeCard({ episode, href, state }: EpisodeCardProps) {
   return (
     <Link
       href={href}
-      className="group hover:bg-muted/40 focus-visible:ring-primary flex gap-4 rounded-xl p-2 outline-none transition-colors focus-visible:ring-2 md:gap-6"
+      className="
+        group flex gap-4 rounded-xl p-2 transition-colors outline-none
+        hover:bg-muted/40
+        focus-visible:ring-2 focus-visible:ring-primary
+        md:gap-6
+      "
     >
-      <div className="bg-muted text-muted-foreground relative flex aspect-video w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg sm:w-44 md:w-56">
+      <div
+        className="
+          relative flex aspect-video w-32 shrink-0 items-center justify-center
+          overflow-hidden rounded-lg bg-muted text-muted-foreground
+          sm:w-44
+          md:w-56
+        "
+      >
         {episode.posterUrl ? (
           <Image
             alt=""
             src={episode.posterUrl}
             loading="lazy"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className="
+              object-cover transition-transform duration-700 ease-out
+              group-hover:scale-105
+            "
             fill
             sizes="(max-width: 640px) 128px, (max-width: 768px) 176px, 224px"
           />
@@ -55,8 +70,8 @@ export function EpisodeCard({ episode, href, state }: EpisodeCardProps) {
       </div>
       <div className="flex min-w-0 flex-col gap-1.5 py-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className="text-foreground font-semibold leading-tight">
-            <span className="text-muted-foreground mr-2 font-mono text-sm">
+          <h3 className="leading-tight font-semibold text-foreground">
+            <span className="mr-2 font-mono text-sm text-muted-foreground">
               {episode.number}.
             </span>
             {episode.title}
@@ -68,10 +83,10 @@ export function EpisodeCard({ episode, href, state }: EpisodeCardProps) {
           )}
         </div>
         {details.length > 0 && (
-          <p className="text-muted-foreground text-xs">{details.join(" • ")}</p>
+          <p className="text-xs text-muted-foreground">{details.join(" • ")}</p>
         )}
         {episode.overview && (
-          <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
+          <p className="line-clamp-2 text-sm/relaxed text-muted-foreground">
             {episode.overview}
           </p>
         )}

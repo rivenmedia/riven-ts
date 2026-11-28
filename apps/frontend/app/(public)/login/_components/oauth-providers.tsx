@@ -30,7 +30,7 @@ function renderAuthProviderIcon(
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 512 512"
-        className="mr-2 h-4 w-4"
+        className="mr-2 size-4"
       >
         <path
           d="M256 70H148l108 186-108 186h108l108-186z"
@@ -45,7 +45,7 @@ function renderAuthProviderIcon(
       <Image
         src={authProvider.icon}
         alt={`${authProvider.name ?? key} icon`}
-        className="mr-2 h-4 w-4"
+        className="mr-2 size-4"
       />
     );
   }
@@ -61,7 +61,7 @@ function renderAuthProviderIcon(
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="mr-2 h-4 w-4"
+      className="mr-2 size-4"
     >
       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />

@@ -94,7 +94,7 @@ export function UpdateProfileForm({ data }: UpdateProfileFormProps) {
             type="submit"
           >
             {isSubmitting && (
-              <LoaderCircle className="mr-2 h-5 w-5 animate-spin" />
+              <LoaderCircle className="mr-2 size-5 animate-spin" />
             )}
             Update profile
           </Button>

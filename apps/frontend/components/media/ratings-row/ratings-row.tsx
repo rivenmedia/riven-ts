@@ -19,7 +19,7 @@ export function RatingsRow({ loading, scores }: RatingsRowProps) {
     return (
       <div className="flex gap-4">
         {[1, 2, 3].map((i) => (
-          <div className="bg-muted h-6 w-14 animate-pulse rounded" key={i} />
+          <div className="h-6 w-14 animate-pulse rounded-sm bg-muted" key={i} />
         ))}
       </div>
     );
@@ -32,7 +32,7 @@ export function RatingsRow({ loading, scores }: RatingsRowProps) {
   return (
     <div
       className={cn(
-        "flex items-center gap-5 animation-duration-400 delay-300",
+        "flex items-center gap-5 delay-300 animation-duration-400",
         fly,
       )}
     >
@@ -42,13 +42,17 @@ export function RatingsRow({ loading, scores }: RatingsRowProps) {
           href={score.url}
           target="_blank"
           rel="external noopener noreferrer"
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 transition-colors"
+          className="
+            inline-flex items-center gap-2 text-muted-foreground
+            transition-colors
+            hover:text-foreground
+          "
         >
           {score.logo && (
             <Image
               src={`/rating-logos/${score.logo}`}
               alt={`${key} logo`}
-              className="h-6 w-6 object-contain"
+              className="size-6 object-contain"
               width={24}
               height={24}
             />

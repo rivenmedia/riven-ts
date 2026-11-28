@@ -12,7 +12,10 @@ export function TriggerButton({ label, ...props }: TriggerButtonProps) {
       type="button"
       size="default"
       variant="default"
-      className="border-primary/50 text-primary hover:bg-primary/10 hover:text-primary hover:border-primary border bg-transparent px-4"
+      className="
+        border border-primary/50 bg-transparent px-4 text-primary
+        hover:border-primary hover:bg-primary/10 hover:text-primary
+      "
       {...props}
     >
       {label}

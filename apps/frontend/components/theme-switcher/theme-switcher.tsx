@@ -37,7 +37,10 @@ export function ThemeSwitcher() {
       <DropdownMenuContent
         side="right"
         align="end"
-        className="rounded-2xl border border-white/10 bg-zinc-950/95 shadow-2xl shadow-black/50 backdrop-blur-2xl"
+        className="
+          rounded-2xl border border-white/10 bg-zinc-950/95 shadow-2xl
+          shadow-black/50 backdrop-blur-2xl
+        "
       >
         <DropdownMenuGroup className="space-y-1 p-2">
           <DropdownMenuLabel>Themes</DropdownMenuLabel>
@@ -48,7 +51,10 @@ export function ThemeSwitcher() {
               className={cn(
                 "flex items-center justify-between",
                 theme === key
-                  ? "bg-accent/80 hover:bg-accent/90"
+                  ? `
+                    bg-accent/80
+                    hover:bg-accent/90
+                  `
                   : "hover:bg-accent/80",
               )}
               onClick={() => {

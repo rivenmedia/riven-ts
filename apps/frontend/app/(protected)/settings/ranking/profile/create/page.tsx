@@ -39,7 +39,7 @@ export default function CreateRankingProfilePage() {
     <div className="space-y-4">
       <div>
         <h2 className="text-xl font-bold">Create Ranking Profile</h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Define the settings for your new ranking profile below. It starts from
           the default profile.
         </p>

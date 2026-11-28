@@ -105,7 +105,10 @@ export function AnimatedToggle<T extends string = string>({
 
   return (
     <div
-      className="relative flex w-fit items-center gap-1 rounded-xl border border-white/10 bg-black/20 p-1 shadow-inner backdrop-blur-md"
+      className="
+        relative flex w-fit items-center gap-1 rounded-xl border border-white/10
+        bg-black/20 p-1 shadow-inner backdrop-blur-md
+      "
       ref={containerRef}
     >
       {/* Layer 1: Inactive State (Base Layer) & Layout Driver */}
@@ -122,7 +125,11 @@ export function AnimatedToggle<T extends string = string>({
           <Button
             variant="ghost"
             size="sm"
-            className="text-muted-foreground hover:text-foreground h-7 w-full rounded-lg px-4 text-xs font-bold transition-colors hover:bg-transparent"
+            className="
+              h-7 w-full rounded-lg px-4 text-xs font-bold text-muted-foreground
+              transition-colors
+              hover:bg-transparent hover:text-foreground
+            "
             onClick={() => {
               handleChange(option.value);
             }}
@@ -136,7 +143,10 @@ export function AnimatedToggle<T extends string = string>({
       {/* Layer 2: Active State (Masked Overlay) */}
       {/* The pill acts as a window into the "Active" world */}
       <animated.div
-        className="bg-primary pointer-events-none absolute top-1 bottom-1 left-0 z-10 overflow-hidden rounded-lg shadow-lg"
+        className="
+          pointer-events-none absolute inset-y-1 left-0 z-10 overflow-hidden
+          rounded-lg bg-primary shadow-lg
+        "
         style={{
           transform: styles.offsetX.to(
             (offsetX) => `translateX(${offsetX.toString()}px)`,
@@ -165,7 +175,11 @@ export function AnimatedToggle<T extends string = string>({
                 variant="ghost"
                 size="sm"
                 tabIndex={-1}
-                className="text-primary-foreground hover:text-primary-foreground h-7 w-full rounded-lg px-4 text-xs font-bold hover:bg-transparent"
+                className="
+                  h-7 w-full rounded-lg px-4 text-xs font-bold
+                  text-primary-foreground
+                  hover:bg-transparent hover:text-primary-foreground
+                "
                 type="button"
               >
                 {option.label}

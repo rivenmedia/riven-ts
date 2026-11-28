@@ -26,7 +26,13 @@ export function FormBase({
 }: FormBaseProps) {
   return (
     <section
-      className={cn("grid gap-4 md:grid-cols-[12rem_minmax(0,1fr)]", className)}
+      className={cn(
+        `
+          grid gap-4
+          md:grid-cols-[12rem_minmax(0,1fr)]
+        `,
+        className,
+      )}
     >
       <div>
         <h2
@@ -36,7 +42,7 @@ export function FormBase({
           {title}
         </h2>
         {description && (
-          <p className="text-muted-foreground mt-1 text-sm">{description}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         )}
       </div>
       <div className="min-w-0">

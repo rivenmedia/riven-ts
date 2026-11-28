@@ -59,7 +59,7 @@ export function LibraryChartsCard({
           <div className="flex items-center gap-2" key={item.label}>
             {item.fill && (
               <span
-                className="inline-block h-3 w-3 shrink-0 rounded-sm"
+                className="inline-block size-3 shrink-0 rounded-sm"
                 style={{ backgroundColor: item.fill }}
               />
             )}
@@ -74,7 +74,12 @@ export function LibraryChartsCard({
   }
 
   return (
-    <section className="border-border/60 grid gap-12 border-b py-8 lg:grid-cols-2">
+    <section
+      className="
+        grid gap-12 border-b border-border/60 py-8
+        lg:grid-cols-2
+      "
+    >
       <div className="min-w-0">
         <h2 className="text-base font-semibold">Library States</h2>
         <div className="mt-6 space-y-5">
@@ -87,9 +92,9 @@ export function LibraryChartsCard({
                   {item.value.toLocaleString()}
                 </span>
               </div>
-              <div className="bg-muted h-2 overflow-hidden rounded-full">
+              <div className="h-2 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="bg-primary h-full rounded-full"
+                  className="h-full rounded-full bg-primary"
                   style={{
                     width: `${((item.value / maxStateValue) * 100).toString()}%`,
                   }}
@@ -101,14 +106,19 @@ export function LibraryChartsCard({
       </div>
       <div className="min-w-0">
         <h2 className="text-base font-semibold">Content Breakdown</h2>
-        <div className="mt-6 grid items-center gap-6 sm:grid-cols-[14rem_minmax(0,1fr)]">
+        <div
+          className="
+            mt-6 grid items-center gap-6
+            sm:grid-cols-[14rem_minmax(0,1fr)]
+          "
+        >
           {isLoading && <Spinner />}
           {contentRows.length === 0 && !isLoading && (
             <p className="text-muted-foreground">No data available</p>
           )}
           {contentRows.length > 0 && !isLoading && (
             <>
-              <ChartContainer config={{}} className="mx-auto h-56 w-56">
+              <ChartContainer config={{}} className="mx-auto size-56">
                 <PieChart responsive>
                   <ChartTooltip
                     animationDuration={0}

@@ -31,7 +31,13 @@ export function PageWrapper({
   const pathname = usePathname();
 
   return (
-    <div className="bg-background relative grid h-screen w-screen grid-cols-1 overflow-hidden md:grid-cols-[auto_1fr]">
+    <div
+      className="
+        relative grid h-screen w-screen grid-cols-1 overflow-hidden
+        bg-background
+        md:grid-cols-[auto_1fr]
+      "
+    >
       <Sidebar items={sidebarItems} currentPath={pathname} user={user} />
       <Header modifierKey={userAgentHeader?.includes("Mac") ? "⌘" : "⌃"} />
       <PageShell className="z-1">

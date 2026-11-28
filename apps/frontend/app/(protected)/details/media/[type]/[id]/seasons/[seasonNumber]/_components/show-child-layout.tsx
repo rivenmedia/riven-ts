@@ -25,7 +25,11 @@ export function ShowChildLayout({
           image={
             <Image
               alt=""
-              className="h-full w-full object-cover starting:opacity-0 opacity-30 blur-3xl transition-opacity duration-1000 ease-[easeOutCubic]"
+              className="
+                size-full object-cover opacity-30 blur-3xl transition-opacity
+                duration-1000 ease-[easeOutCubic]
+                starting:opacity-0
+              "
               src={show.backdropUrl}
               loading="lazy"
               fill
@@ -34,13 +38,21 @@ export function ShowChildLayout({
         />
       )}
 
-      <div className="z-10 mx-auto flex h-full w-full max-w-600 flex-col">
+      <div className="z-10 mx-auto flex size-full max-w-600 flex-col">
         <HeroBanner
           backdropUrl={show.backdropUrl}
           logo={show.logo ?? null}
           trailer={null}
         />
-        <div className="px-8 pb-24 md:px-20 lg:px-24">{children}</div>
+        <div
+          className="
+            px-8 pb-24
+            md:px-20
+            lg:px-24
+          "
+        >
+          {children}
+        </div>
       </div>
     </div>
   );

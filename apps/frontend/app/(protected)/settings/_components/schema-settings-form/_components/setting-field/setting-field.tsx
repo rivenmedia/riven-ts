@@ -62,7 +62,7 @@ export function SettingField({
       {locked ? (
         <fieldset disabled className="space-y-3">
           <Component {...config} />
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             Set by environment variable
           </p>
         </fieldset>

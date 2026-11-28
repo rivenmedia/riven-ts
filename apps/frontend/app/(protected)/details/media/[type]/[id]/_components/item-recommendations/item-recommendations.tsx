@@ -59,7 +59,13 @@ interface ItemRecommendationsProps {
 export function ItemRecommendations({ id, type }: ItemRecommendationsProps) {
   return (
     <section
-      className={cn("mt-8 md:mt-12 animation-duration-400 delay-600", fly)}
+      className={cn(
+        `
+          mt-8 delay-600 animation-duration-400
+          md:mt-12
+        `,
+        fly,
+      )}
     >
       <SectionHeading title="Recommendations" />
       <ErrorFallback message="Unable to load recommendations">

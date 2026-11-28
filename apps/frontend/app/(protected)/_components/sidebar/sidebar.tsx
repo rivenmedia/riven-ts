@@ -40,9 +40,15 @@ interface SidebarProps {
  */
 export function Sidebar({ currentPath, items, user }: SidebarProps) {
   return (
-    <aside className="bg-background/40 top-0 left-0 z-50 hidden h-screen w-14 flex-col items-center border-r border-white/5 backdrop-blur-md md:flex">
+    <aside
+      className="
+        top-0 left-0 z-50 hidden h-screen w-14 flex-col items-center border-r
+        border-white/5 bg-background/40 backdrop-blur-md
+        md:flex
+      "
+    >
       <div className="flex h-18 w-full items-center justify-center">
-        <div className="text-primary flex items-center justify-center">
+        <div className="flex items-center justify-center text-primary">
           <Mountain className="size-5" />
         </div>
       </div>
@@ -63,7 +69,12 @@ export function Sidebar({ currentPath, items, user }: SidebarProps) {
                 <Link
                   href={item.href}
                   className={cn(
-                    "hover:bg-accent/80 group relative flex h-10 w-10 items-center justify-center rounded-md transition-colors [&_svg]:size-5",
+                    `
+                      group relative flex size-10 items-center justify-center
+                      rounded-md transition-colors
+                      hover:bg-accent/80
+                      [&_svg]:size-5
+                    `,
                     isCurrentPath ? "bg-accent" : "",
                   )}
                   aria-label={item.label}

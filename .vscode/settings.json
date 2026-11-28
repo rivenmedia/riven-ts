@@ -105,5 +105,6 @@
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
     "source.fixAll.oxc": "always"
-  }
+  },
+  "js/ts.experimental.useTsgo": true
 }

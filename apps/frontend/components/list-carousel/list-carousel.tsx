@@ -32,14 +32,18 @@ export function ListCarousel({ items, ignoreAnimation }: ListCarouselProps) {
           <CarouselItem
             key={item.id}
             className={cn(
-              "max-w-max pl-3 animation-duration-700 basis-1/3",
+              "max-w-max basis-1/3 pl-3 animation-duration-700",
               !ignoreAnimation && fly,
             )}
             style={{ animationDelay: `${(i * 50).toString()}ms` }}
           >
             <ListItem
               mediaItem={item}
-              className="w-36 md:w-44 lg:w-48"
+              className="
+                w-36
+                md:w-44
+                lg:w-48
+              "
               href={`/details/media/${item.type}/${item.id}`}
             />
           </CarouselItem>

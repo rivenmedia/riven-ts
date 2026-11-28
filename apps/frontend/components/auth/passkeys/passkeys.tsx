@@ -24,12 +24,12 @@ export function Passkeys() {
       content={
         <ErrorBoundary
           fallback={
-            <p className="text-red-400 text-sm">Failed to load passkeys</p>
+            <p className="text-sm text-red-400">Failed to load passkeys</p>
           }
         >
           <Suspense
             fallback={
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 Loading passkeys...
               </p>
             }
@@ -47,7 +47,7 @@ export function Passkeys() {
           }}
           type="button"
         >
-          <Fingerprint className="mr-2 h-4 w-4" />
+          <Fingerprint className="mr-2 size-4" />
           {isRegisteringPasskey ? "Registering..." : "Add Passkey"}
         </Button>
       }

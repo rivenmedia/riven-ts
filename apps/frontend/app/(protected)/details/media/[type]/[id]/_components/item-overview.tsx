@@ -31,17 +31,28 @@ export function ItemOverview({ data }: ItemOverviewProps) {
   ].filter(Boolean);
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[auto_1fr] lg:gap-6">
+    <div
+      className="
+        grid grid-cols-1 gap-4
+        lg:grid-cols-[auto_1fr] lg:gap-6
+      "
+    >
       <div
         className={cn(
-          "hidden lg:mx-0 lg:block delay-50 animation-duration-400",
+          `
+            hidden delay-50 animation-duration-400
+            lg:mx-0 lg:block
+          `,
           fly,
         )}
       >
         <PortraitCard
           title={data.title}
           image={data.posterUrl}
-          className="group w-48 rounded-xl shadow-2xl lg:w-64"
+          className="
+            group w-48 rounded-xl shadow-2xl
+            lg:w-64
+          "
           showContent={false}
         />
       </div>
@@ -52,12 +63,18 @@ export function ItemOverview({ data }: ItemOverviewProps) {
             fly,
           )}
         >
-          <h1 className="text-foreground text-3xl font-black tracking-tight drop-shadow-md sm:text-4xl lg:text-5xl">
+          <h1
+            className="
+              text-3xl font-black tracking-tight text-foreground drop-shadow-md
+              sm:text-4xl
+              lg:text-5xl
+            "
+          >
             {data.title}
           </h1>
           {data.mediaItem && (
             <ItemStateBadge
-              className="px-3 py-1.5 text-sm font-medium inline-block h-8"
+              className="inline-block h-8 px-3 py-1.5 text-sm font-medium"
               id={data.mediaItem.id}
               large
             />
@@ -72,7 +89,10 @@ export function ItemOverview({ data }: ItemOverviewProps) {
         </ErrorFallback>
         <div
           className={cn(
-            "text-muted-foreground flex items-center gap-x-2.5 text-sm animation-duration-400 delay-200",
+            `
+              flex items-center gap-x-2.5 text-sm text-muted-foreground
+              delay-200 animation-duration-400
+            `,
             fly,
           )}
         >
@@ -86,14 +106,20 @@ export function ItemOverview({ data }: ItemOverviewProps) {
         {data.genres.length > 0 && (
           <div
             className={cn(
-              "flex flex-wrap items-center gap-2 animation-duration-400 delay-250",
+              `
+                flex flex-wrap items-center gap-2 delay-250
+                animation-duration-400
+              `,
               fly,
             )}
           >
             {data.genres.map((genre) => (
               <span
                 key={genre.id}
-                className="border-border bg-muted/50 text-muted-foreground rounded-xl border px-3 py-1 text-sm"
+                className="
+                  rounded-xl border border-border bg-muted/50 px-3 py-1 text-sm
+                  text-muted-foreground
+                "
               >
                 {genre.name}
               </span>
@@ -125,7 +151,10 @@ export function ItemOverview({ data }: ItemOverviewProps) {
         />
         <p
           className={cn(
-            "text-muted-foreground max-w-4xl text-base leading-relaxed animation-duration-400 delay-350",
+            `
+              max-w-4xl text-base/relaxed text-muted-foreground delay-350
+              animation-duration-400
+            `,
             fly,
           )}
         >

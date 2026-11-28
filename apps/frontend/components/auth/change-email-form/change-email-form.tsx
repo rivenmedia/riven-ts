@@ -73,7 +73,7 @@ export function ChangeEmailForm() {
             type="submit"
           >
             {isSubmitting && (
-              <LoaderCircle className="mr-2 h-5 w-5 animate-spin" />
+              <LoaderCircle className="mr-2 size-5 animate-spin" />
             )}
             Change Email
           </Button>
