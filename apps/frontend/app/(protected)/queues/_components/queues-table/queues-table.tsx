@@ -60,7 +60,16 @@ export function QueuesTable({ queues, locale }: QueuesTableProps) {
         </span>
       </div>
       <div className="rounded-lg border">
-        <Table className="min-w-[56rem]">
+        <Table className="min-w-[66rem] table-fixed">
+          <colgroup>
+            <col />
+            {COUNT_COLUMNS.map(({ state }) => (
+              <col
+                key={state}
+                className={state === "waiting-children" ? "w-40" : "w-26"}
+              />
+            ))}
+          </colgroup>
           <TableHeader>
             <TableRow>
               <TableHead className={STICKY_CELL_CLASSES}>Queue</TableHead>
