@@ -22,7 +22,10 @@ export const ErrorFallback = catchError<ErrorFallbackProps>(
   ({ className, message }, { retry }) => (
     <div
       className={cn(
-        "bg-muted flex w-full flex-col items-center justify-center gap-4 rounded-2xl p-8",
+        `
+          flex w-full flex-col items-center justify-center gap-4 rounded-2xl
+          bg-muted p-8
+        `,
         className,
       )}
     >

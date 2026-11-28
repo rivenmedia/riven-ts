@@ -12,7 +12,7 @@ async function FirstPluginRedirect() {
 
   if (!firstPlugin) {
     return (
-      <p className="text-muted-foreground text-sm">No plugins registered.</p>
+      <p className="text-sm text-muted-foreground">No plugins registered.</p>
     );
   }
 

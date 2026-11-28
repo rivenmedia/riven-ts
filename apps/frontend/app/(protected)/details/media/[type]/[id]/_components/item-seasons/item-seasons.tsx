@@ -114,7 +114,13 @@ interface ItemSeasonsProps {
 export function ItemSeasons({ id }: ItemSeasonsProps) {
   return (
     <section
-      className={cn("mt-8 md:mt-12 animation-duration-400 delay-550", fly)}
+      className={cn(
+        `
+        mt-8 delay-550 animation-duration-400
+        md:mt-12
+      `,
+        fly,
+      )}
     >
       <SectionHeading title="Seasons" />
       <ErrorFallback message="Unable to load seasons information">

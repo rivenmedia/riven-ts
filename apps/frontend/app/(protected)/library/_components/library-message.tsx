@@ -16,12 +16,17 @@ export function LibraryMessage({
 }: LibraryMessageProps) {
   return (
     <>
-      <div className="flex h-24 w-24 items-center justify-center rounded-full border border-white/5 bg-zinc-900/50">
-        <Icon className="h-10 w-10 text-zinc-600" />
+      <div
+        className="
+        flex size-24  items-center justify-center rounded-full border
+        border-white/5 bg-zinc-900/50
+      "
+      >
+        <Icon className="size-10 text-zinc-600" />
       </div>
       <div>
         <h3 className="text-xl font-medium text-white">{title}</h3>
-        <p className="mx-auto mt-2 max-w-sm text-zinc-500 whitespace-pre-line">
+        <p className="mx-auto mt-2 max-w-sm whitespace-pre-line text-zinc-500">
           {description}
         </p>
       </div>

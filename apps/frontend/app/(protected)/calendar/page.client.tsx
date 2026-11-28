@@ -14,7 +14,7 @@ interface CalendarPageProps {
 /** Calendar route showing releases in the `Calendar` component. */
 export function CalendarPage({ calendar }: CalendarPageProps) {
   return (
-    <PageShell className="mx-auto h-full w-full max-w-450 gap-5">
+    <PageShell className="mx-auto size-full  max-w-450 gap-5">
       <Calendar items={calendar.data} initialMonth={calendar.month} />
     </PageShell>
   );

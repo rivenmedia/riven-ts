@@ -33,7 +33,11 @@ function CastMemberCarousel({ cast }: CastMemberCarouselProps) {
               title={member.name}
               subtitle={member.character}
               image={member.profileUrl}
-              className="w-32 md:w-36 lg:w-40"
+              className="
+                w-32
+                md:w-36
+                lg:w-40
+              "
             />
           </CarouselItem>
         ))}
@@ -70,7 +74,14 @@ async function CastLoader({ fetchCast }: Pick<CastSectionProps, "fetchCast">) {
 export function CastSection({ className, fetchCast }: CastSectionProps) {
   return (
     <section
-      className={cn("mt-8 md:mt-12 animation-duration-400", fly, className)}
+      className={cn(
+        `
+        mt-8 animation-duration-400
+        md:mt-12
+      `,
+        fly,
+        className,
+      )}
     >
       <SectionHeading title="Cast" />
       <ErrorFallback message="Unable to load cast information">

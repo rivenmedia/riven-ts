@@ -21,7 +21,7 @@ export function SettingsTupleField({
       <div className="space-y-1">
         <Label className="text-base">{label}</Label>
         {description && (
-          <p className="text-muted-foreground text-sm">{description}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         )}
       </div>
       <ol className="space-y-3">

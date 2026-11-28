@@ -87,7 +87,12 @@ export function DatePicker({
       <div className="relative flex-1">
         {/* <!-- Ghost text for "YYYY-MM-DD" mask. Only show when user is typing (value exists) to avoid overlap with placeholder --> */}
         {rawInputValue && (
-          <div className="pointer-events-none absolute inset-0 flex items-center px-3 font-mono text-sm tracking-normal">
+          <div
+            className="
+            pointer-events-none absolute inset-0 flex items-center px-3
+            font-mono text-sm tracking-normal
+          "
+          >
             <span className="opacity-0">{rawInputValue}</span>
             <span className="text-muted-foreground/50">
               {maskFormat.slice(rawInputValue.trim().length)}
@@ -119,7 +124,10 @@ export function DatePicker({
           </PopoverTrigger>
         </Button>
         <PopoverContent
-          className="w-auto rounded-2xl border border-white/10 bg-zinc-950/95 p-0 shadow-2xl shadow-black/50 backdrop-blur-2xl"
+          className="
+            w-auto rounded-2xl border border-white/10 bg-zinc-950/95 p-0
+            shadow-2xl shadow-black/50 backdrop-blur-2xl
+          "
           align="end"
         >
           <Calendar

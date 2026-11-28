@@ -74,12 +74,12 @@ export function NotificationCenter({
       <PopoverTrigger asChild>
         <Button
           aria-label="Open notification center"
-          className={cn("h-10 w-10 cursor-pointer", buttonClassName)}
+          className={cn("size-10 cursor-pointer", buttonClassName)}
           size="icon"
           variant={variant}
         >
           {unreadCount > 0 ? (
-            <BellRing className="text-primary fill-primary/10 size-5" />
+            <BellRing className="size-5 fill-primary/10 text-primary" />
           ) : (
             <Bell className="size-5" />
           )}
@@ -87,7 +87,10 @@ export function NotificationCenter({
       </PopoverTrigger>
       <PopoverContent
         aria-labelledby="notificationsDialogTitle"
-        className="w-96 rounded-2xl border border-white/10 bg-zinc-950/95 p-0 shadow-2xl shadow-black/50 backdrop-blur-2xl"
+        className="
+          w-96 rounded-2xl border border-white/10 bg-zinc-950/95 p-0 shadow-2xl
+          shadow-black/50 backdrop-blur-2xl
+        "
         side={popoverProps?.side ?? "bottom"}
         align={popoverProps?.align ?? "end"}
         sideOffset={popoverProps?.sideOffset ?? 4}
@@ -105,7 +108,10 @@ export function NotificationCenter({
                       aria-label="Mark all as read"
                       variant="ghost"
                       size="icon"
-                      className="text-muted-foreground hover:text-foreground h-7 w-7"
+                      className="
+                        h-7 w-7 text-muted-foreground
+                        hover:text-foreground
+                      "
                       onClick={handleMarkAllAsRead}
                     >
                       <CheckCheck className="size-3.5" />
@@ -123,7 +129,10 @@ export function NotificationCenter({
                       aria-label="Clear all notifications"
                       variant="ghost"
                       size="icon"
-                      className="text-muted-foreground hover:text-destructive h-7 w-7"
+                      className="
+                        h-7 w-7 text-muted-foreground
+                        hover:text-destructive
+                      "
                       onClick={handleClearAll}
                     >
                       <Trash2 className="size-3.5" />
@@ -141,14 +150,23 @@ export function NotificationCenter({
 
           <div className="max-h-100 overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-8 text-center">
-                <div className="bg-muted/20 mb-4 flex items-center justify-center rounded-full p-4">
-                  <Bell className="text-muted-foreground/50 size-8" />
+              <div
+                className="
+                flex flex-col items-center justify-center p-8 text-center
+              "
+              >
+                <div
+                  className="
+                  mb-4 flex items-center justify-center rounded-full bg-muted/20
+                  p-4
+                "
+                >
+                  <Bell className="size-8 text-muted-foreground/50" />
                 </div>
-                <p className="text-foreground text-sm font-medium">
+                <p className="text-sm font-medium text-foreground">
                   No notifications yet
                 </p>
-                <p className="text-muted-foreground/70 mt-1 text-xs">
+                <p className="mt-1 text-xs text-muted-foreground/70">
                   You&apos;ll be notified when items complete
                 </p>
               </div>
@@ -157,7 +175,10 @@ export function NotificationCenter({
                 <div
                   key={notification.id}
                   className={cn(
-                    "border-border/50 hover:bg-muted/30 border-b p-3 transition-colors",
+                    `
+                      border-b border-border/50 p-3 transition-colors
+                      hover:bg-muted/30
+                    `,
                     !notification.read && "bg-muted/10",
                   )}
                 >
@@ -166,12 +187,20 @@ export function NotificationCenter({
                       <div className="flex items-center gap-2">
                         <Badge
                           variant="secondary"
-                          className={`${getTypeColor(notification.type)} text-[10px]`}
+                          className={`
+                            ${getTypeColor(notification.type)}
+                            text-[10px]
+                          `}
                         >
                           {notification.type}
                         </Badge>
                         {notification.count > 1 && (
-                          <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-[10px] font-medium tabular-nums">
+                          <span
+                            className="
+                            rounded-full bg-muted px-1.5 py-0.5 text-[10px]
+                            font-medium text-muted-foreground tabular-nums
+                          "
+                          >
                             ×{notification.count}
                           </span>
                         )}
@@ -182,12 +211,12 @@ export function NotificationCenter({
                       <p className="text-sm leading-none font-medium">
                         {notification.title}
                       </p>
-                      <p className="text-muted-foreground text-xs">
+                      <p className="text-xs text-muted-foreground">
                         {notification.message}
                       </p>
                       <time
                         dateTime={notification.timestamp}
-                        className="text-muted-foreground/70 text-xs"
+                        className="text-xs text-muted-foreground/70"
                       >
                         {formatTimestamp(notification.timestamp)}
                       </time>
@@ -200,7 +229,10 @@ export function NotificationCenter({
                               aria-label="Mark as read"
                               variant="ghost"
                               size="icon"
-                              className="text-muted-foreground hover:text-primary size-6"
+                              className="
+                                size-6 text-muted-foreground
+                                hover:text-primary
+                              "
                               onClick={() => {
                                 handleMarkAsRead(notification.id);
                               }}
@@ -219,7 +251,10 @@ export function NotificationCenter({
                             aria-label="Remove notification"
                             variant="ghost"
                             size="icon"
-                            className="text-muted-foreground hover:text-destructive size-6"
+                            className="
+                              size-6 text-muted-foreground
+                              hover:text-destructive
+                            "
                             onClick={() => {
                               handleRemove(notification.id);
                             }}
@@ -239,8 +274,12 @@ export function NotificationCenter({
           </div>
 
           {connectionStatus === "error" && (
-            <div className="border-destructive/20 bg-destructive/10 border-t p-3">
-              <p className="text-destructive text-xs">
+            <div
+              className="
+              border-t border-destructive/20 bg-destructive/10 p-3
+            "
+            >
+              <p className="text-xs text-destructive">
                 Connection error. Notifications may be delayed.
               </p>
               <Button

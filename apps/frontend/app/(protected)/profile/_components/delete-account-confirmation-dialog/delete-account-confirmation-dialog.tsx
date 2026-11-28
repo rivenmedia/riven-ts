@@ -18,7 +18,10 @@ export function DeleteAccountConfirmationDialog() {
       <AlertDialogTrigger asChild>
         <Button
           variant="destructive"
-          className="w-full sm:w-auto"
+          className="
+            w-full
+            sm:w-auto
+          "
           type="button"
         >
           Delete Account

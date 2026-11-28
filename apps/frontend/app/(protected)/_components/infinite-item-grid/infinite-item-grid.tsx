@@ -90,7 +90,7 @@ export function InfiniteItemGrid<T extends ListItemProps["mediaItem"]>({
             <PortraitCardSkeleton />
           </div>
         ))}
-      <div className="flex justify-center mt-4 col-span-full">
+      <div className="col-span-full mt-4 flex justify-center">
         {hasMore && (
           <LoadMoreButton
             loading={isFetchingMore}

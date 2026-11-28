@@ -62,11 +62,31 @@ export default async function LoginPage() {
   ] as const satisfies readonly TabData[];
 
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
-      <div className="flex flex-col gap-4 p-6 md:p-10">
-        <div className="flex justify-center gap-2 md:justify-start">
+    <div
+      className="
+      grid min-h-svh
+      lg:grid-cols-2
+    "
+    >
+      <div
+        className="
+        flex flex-col gap-4 p-6
+        md:p-10
+      "
+      >
+        <div
+          className="
+          flex justify-center gap-2
+          md:justify-start
+        "
+        >
           <Link href="/" className="flex items-center gap-2 font-medium">
-            <div className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-md">
+            <div
+              className="
+              flex size-6 items-center justify-center rounded-md bg-primary
+              text-primary-foreground
+            "
+            >
               <Mountain className="size-4" />
             </div>
             Riven Media
@@ -94,12 +114,20 @@ export default async function LoginPage() {
           </Tabs>
         </div>
       </div>
-      <div className="bg-muted relative hidden lg:block">
+      <div
+        className="
+        relative hidden bg-muted
+        lg:block
+      "
+      >
         <Image
           loading="eager"
           src="https://images.pexels.com/photos/114820/pexels-photo-114820.jpeg"
           alt="placeholder"
-          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+          className="
+            absolute inset-0 size-full object-cover
+            dark:brightness-[0.2] dark:grayscale
+          "
           height="3376"
           width="6000"
         />

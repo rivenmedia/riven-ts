@@ -20,7 +20,7 @@ export function AccountLinks({ accounts, providers }: AccountLinksProps) {
 
     if (providerEntries.length === 0) {
       return (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           No authentication providers are configured.
         </p>
       );

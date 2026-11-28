@@ -43,7 +43,14 @@ export function MobileNav() {
           }}
           aria-label="Go back"
           className={cn(
-            "fixed top-4 left-4 z-60 flex h-10 w-10 items-center justify-center rounded-full border border-white/5 bg-white/5 shadow-lg backdrop-blur-xl transition-all duration-300 hover:bg-white/10 active:scale-95 md:hidden",
+            `
+              fixed top-4 left-4 z-60 flex size-10 items-center justify-center
+              rounded-full border border-white/5 bg-white/5 shadow-lg
+              backdrop-blur-xl transition-all duration-300
+              hover:bg-white/10
+              active:scale-95
+              md:hidden
+            `,
             fly,
           )}
           type="button"
@@ -51,14 +58,32 @@ export function MobileNav() {
           <ChevronLeft className="size-5 text-white/70" />
         </button>
       )}
-      <div className="fixed right-0 bottom-6 left-0 z-60 flex justify-center px-4 md:hidden slide-out-from-bottom-5 slide-in-from-top-5 duration-400 ease-[easeOutCubic]">
-        <div className="flex h-11 w-full max-w-md items-center gap-2 rounded-full border border-white/5 bg-white/5 p-1 pl-4 shadow-lg backdrop-blur-xl transition-all duration-300 focus-within:border-white/10 focus-within:bg-black/40 focus-within:ring-1 focus-within:ring-white/20 hover:bg-white/10">
+      <div
+        className="
+        slide-out-from-bottom-5 fixed inset-x-0 bottom-6  z-60 flex
+        justify-center px-4 duration-400 ease-[easeOutCubic] slide-in-from-top-5
+        md:hidden
+      "
+      >
+        <div
+          className="
+          flex h-11 w-full max-w-md items-center gap-2 rounded-full border
+          border-white/5 bg-white/5 p-1 pl-4 shadow-lg backdrop-blur-xl
+          transition-all duration-300
+          focus-within:border-white/10 focus-within:bg-black/40
+          focus-within:ring-1 focus-within:ring-white/20
+          hover:bg-white/10
+        "
+        >
           <Search className="size-4 shrink-0 text-white/50" />
 
           <button
             // onclick={() => (searchModalOpen = true)}
             aria-label="Open search"
-            className="h-full flex-1 bg-transparent text-left text-sm font-medium text-white/40 outline-none"
+            className="
+              h-full flex-1 bg-transparent text-left text-sm font-medium
+              text-white/40 outline-none
+            "
             type="button"
           >
             Search...
@@ -83,7 +108,11 @@ export function MobileNav() {
             <Button
               variant="ghost"
               size="icon"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-white/50 transition-all hover:bg-white/10 hover:text-white"
+              className="
+                flex size-9 items-center justify-center rounded-full
+                text-white/50 transition-all
+                hover:bg-white/10 hover:text-white
+              "
               onClick={() => {
                 setIsSidebarOpen(!isSidebarOpen);
               }}
@@ -91,16 +120,22 @@ export function MobileNav() {
               <div className="relative flex size-5 items-center justify-center">
                 <div
                   className={cn(
-                    "absolute inset-0 flex items-center justify-center transition-all duration-300 ease-in-out",
-                    isSidebarOpen && "opacity-0 rotate-90 scale-0",
+                    `
+                      absolute inset-0 flex items-center justify-center
+                      transition-all duration-300 ease-in-out
+                    `,
+                    isSidebarOpen && "scale-0 rotate-90 opacity-0",
                   )}
                 >
                   <Menu className="size-5" />
                 </div>
                 <div
                   className={cn(
-                    "absolute inset-0 flex items-center justify-center transition-all duration-300 ease-in-out",
-                    !isSidebarOpen && "opacity-0 -rotate-90 scale-0",
+                    `
+                      absolute inset-0 flex items-center justify-center
+                      transition-all duration-300 ease-in-out
+                    `,
+                    !isSidebarOpen && "scale-0 -rotate-90 opacity-0",
                   )}
                 >
                   <X className="size-5" />

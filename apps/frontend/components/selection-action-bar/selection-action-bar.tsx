@@ -32,9 +32,20 @@ export function SelectionActionBar({
 }: SelectionActionBarProps) {
   return (
     <ViewTransition enter="slide-in" exit="slide-out" default="none">
-      <div className="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-3xl border border-white/10 bg-zinc-900/80 p-2 pl-4 shadow-2xl backdrop-blur-xl">
+      <div
+        className="
+        fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2
+        rounded-3xl border border-white/10 bg-zinc-900/80 p-2 pl-4 shadow-2xl
+        backdrop-blur-xl
+      "
+      >
         <div className="mr-4 flex items-center gap-3">
-          <div className="bg-primary/20 text-primary flex h-8 w-8 items-center justify-center rounded-xl text-sm font-bold">
+          <div
+            className="
+            flex size-8  items-center justify-center rounded-xl bg-primary/20
+            text-sm font-bold text-primary
+          "
+          >
             {count}
           </div>
           <span className="text-sm font-medium text-zinc-300">Selected</span>
@@ -57,9 +68,9 @@ export function SelectionActionBar({
               type="button"
             >
               {disabled ? (
-                <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+                <LoaderCircle className="size-3.5 animate-spin" />
               ) : (
-                <action.icon className="h-3.5 w-3.5" />
+                <action.icon className="size-3.5" />
               )}
               {action.label}
             </Button>
@@ -68,7 +79,10 @@ export function SelectionActionBar({
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9 rounded-xl hover:bg-white/10"
+            className="
+              size-9 rounded-xl
+              hover:bg-white/10
+            "
             onClick={() => {
               startTransition(() => {
                 onClear();
@@ -77,7 +91,7 @@ export function SelectionActionBar({
             type="button"
             aria-label="Clear selection"
           >
-            <X className="h-4 w-4" />
+            <X className="size-4" />
           </Button>
         </div>
       </div>

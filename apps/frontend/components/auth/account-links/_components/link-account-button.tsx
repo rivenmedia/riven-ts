@@ -34,7 +34,7 @@ export function LinkAccountButton({
       }}
       type="button"
     >
-      <Link2 className="mr-2 h-4 w-4" />
+      <Link2 className="mr-2 size-4" />
       Link
     </Button>
   );

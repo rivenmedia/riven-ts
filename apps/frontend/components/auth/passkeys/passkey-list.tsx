@@ -9,14 +9,14 @@ export function PasskeyList() {
 
   if (passkeys.length === 0) {
     return (
-      <p className="text-muted-foreground mb-4 text-sm">
+      <p className="mb-4 text-sm text-muted-foreground">
         No passkeys registered yet. Add a passkey for faster, more secure login.
       </p>
     );
   }
 
   return (
-    <div className="border-border/60 mb-4 border-t">
+    <div className="mb-4 border-t border-border/60">
       {passkeys.map((passkey) => (
         <SinglePasskey key={passkey.id} passkey={passkey} />
       ))}

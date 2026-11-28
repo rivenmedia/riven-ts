@@ -108,7 +108,11 @@ export function NowPlaying({
   }, [api]);
 
   return (
-    <div className="border-border/50 relative overflow-hidden rounded-2xl border shadow-2xl">
+    <div
+      className="
+      relative overflow-hidden rounded-2xl border border-border/50 shadow-2xl
+    "
+    >
       <Carousel
         setApi={setApi}
         plugins={[autoplayPlugin, fadePlugin]}
@@ -140,13 +144,18 @@ export function NowPlaying({
                   <Image
                     src={item.backdropUrl}
                     alt={item.title}
-                    className="absolute h-full w-full object-cover object-top select-none"
+                    className="
+                      absolute size-full  object-cover object-top select-none
+                    "
                     loading="lazy"
                     fill
                   />
                 )}
                 <div
-                  className="bg-background pointer-events-none absolute top-0 right-0 bottom-0 left-0"
+                  className="
+                    pointer-events-none absolute top-0 right-0 bottom-0
+                    left-0 bg-background
+                  "
                   style={{
                     WebkitMaskImage: backgroundGradient,
                     maskImage: backgroundGradient,
@@ -154,7 +163,12 @@ export function NowPlaying({
                 />
                 <div
                   className={cn(
-                    "absolute top-0 right-0 bottom-0 left-0 z-10 flex flex-col justify-end px-8 pt-2 pb-24 md:px-32 md:pt-8 md:pb-16 lg:right-0 lg:left-0",
+                    `
+                      absolute inset-0    z-10 flex flex-col
+                      justify-end px-8 pt-2 pb-24
+                      md:px-32 md:pt-8 md:pb-16
+                      lg:inset-x-0 
+                    `,
                     getAlignmentClasses(alignment, "container"),
                   )}
                 >
@@ -167,14 +181,20 @@ export function NowPlaying({
                     >
                       {item.logo ? (
                         <div
-                          className="mb-4 relative w-full h-[10vw] max-h-35 max-w-125 flex"
+                          className="
+                            relative mb-4 flex h-[10vw] max-h-35 w-full
+                            max-w-125
+                          "
                           style={{ aspectRatio: item.logo.aspectRatio }}
                         >
                           <Image
                             src={item.logo.url}
                             alt={item.title}
                             className={cn(
-                              "max-h-full max-w-[80%] drop-shadow-2xl object-contain",
+                              `
+                                max-h-full max-w-[80%] object-contain
+                                drop-shadow-2xl
+                              `,
                               alignment === "left" && "object-bottom-left",
                               alignment === "right" && "object-bottom-right",
                               alignment === "center" && "object-bottom",
@@ -184,25 +204,52 @@ export function NowPlaying({
                           />
                         </div>
                       ) : (
-                        <h1 className="line-clamp-2 font-black tracking-tighter drop-shadow-2xl md:leading-[1.1] text-[clamp(var(--text-3xl),5vw,var(--text-6xl))]">
+                        <h1
+                          className="
+                          line-clamp-2 text-[clamp(var(--text-3xl),5vw,var(--text-6xl))] font-black
+                          tracking-tighter
+                          drop-shadow-2xl
+                          md:leading-[1.1]
+                        "
+                        >
                           {item.title}
                         </h1>
                       )}
                     </div>
                     <div
                       className={cn(
-                        "mt-2 flex flex-wrap items-center gap-4 text-xs font-medium text-white md:mt-4 md:text-sm delay-200 animation-duration-1000",
+                        `
+                          mt-2 flex flex-wrap items-center gap-4 text-xs
+                          font-medium text-white
+                          delay-200 animation-duration-1000
+                          md:mt-4 md:text-sm
+                        `,
                         getAlignmentClasses(alignment, "flex"),
                         animationClass,
                       )}
                     >
-                      <span className="flex items-center justify-center rounded-md border border-white/20 bg-white/10 px-2 py-1 text-[10px] leading-none font-bold tracking-wider uppercase backdrop-blur-md md:text-xs">
+                      <span
+                        className="
+                        flex items-center justify-center rounded-md border
+                        border-white/20 bg-white/10 px-2 py-1 text-[10px]
+                        leading-none font-bold tracking-wider uppercase
+                        backdrop-blur-md
+                        md:text-xs
+                      "
+                      >
                         {isTV ? "Series" : "Movie"}
                       </span>
                       {item.certification && (
                         <>
                           <span className="text-white/40">|</span>
-                          <span className="flex items-center justify-center rounded-sm border border-white/40 px-1.5 py-1 text-[10px] leading-none font-bold tracking-wider uppercase md:text-xs">
+                          <span
+                            className="
+                            flex items-center justify-center rounded-sm border
+                            border-white/40 px-1.5 py-1 text-[10px] leading-none
+                            font-bold tracking-wider uppercase
+                            md:text-xs
+                          "
+                          >
                             {item.certification}
                           </span>
                         </>
@@ -231,11 +278,14 @@ export function NowPlaying({
                               href={rating.url}
                               target="_blank"
                               rel="external noopener noreferrer"
-                              className="flex items-center gap-1.5 transition-opacity hover:opacity-80"
+                              className="
+                                flex items-center gap-1.5 transition-opacity
+                                hover:opacity-80
+                              "
                               title={name}
                             >
                               {rating.logo && (
-                                <div className="relative h-8 w-8">
+                                <div className="relative size-8">
                                   <Image
                                     src={`/rating-logos/${rating.logo}`}
                                     alt={name}
@@ -244,7 +294,11 @@ export function NowPlaying({
                                   />
                                 </div>
                               )}
-                              <span className="text-xs font-bold text-white drop-shadow-md">
+                              <span
+                                className="
+                                text-xs font-bold text-white drop-shadow-md
+                              "
+                              >
                                 {rating.score}
                               </span>
                             </a>
@@ -255,8 +309,17 @@ export function NowPlaying({
                         <>
                           {" "}
                           <span className="text-white/40">|</span>
-                          <span className="flex items-center font-bold text-white drop-shadow-md">
-                            <Star className="mr-1 h-3.5 w-3.5 fill-current text-yellow-500" />
+                          <span
+                            className="
+                            flex items-center font-bold text-white
+                            drop-shadow-md
+                          "
+                          >
+                            <Star
+                              className="
+                              mr-1 size-3.5  fill-current text-yellow-500
+                            "
+                            />
                             {item.voteAverage.toFixed(1)}
                           </span>
                         </>
@@ -265,7 +328,12 @@ export function NowPlaying({
                     {item.overview && (
                       <p
                         className={cn(
-                          "mt-3 line-clamp-2 max-w-xl text-xs leading-relaxed text-white/90 drop-shadow-md md:mt-4 md:text-base delay-300 animation-duration-1000",
+                          `
+                            mt-3 line-clamp-2 max-w-xl text-xs leading-relaxed
+                            text-white/90 drop-shadow-md
+                            delay-300 animation-duration-1000
+                            md:mt-4 md:text-base
+                          `,
                           animationClass,
                         )}
                       >
@@ -275,7 +343,11 @@ export function NowPlaying({
                     {item.genres.length > 0 && (
                       <div
                         className={cn(
-                          "mt-4 flex flex-wrap gap-2 md:mt-6 delay-400 animation-duration-1000",
+                          `
+                            mt-4 flex flex-wrap gap-2
+                            delay-400
+                            animation-duration-1000 md:mt-6
+                          `,
                           getAlignmentClasses(alignment, "flex"),
                           animationClass,
                         )}
@@ -283,7 +355,12 @@ export function NowPlaying({
                         {item.genres.slice(0, 4).map((genre) => (
                           <div
                             key={genre.id}
-                            className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                            className="
+                              rounded-full border border-white/20 bg-white/10
+                              px-3 py-1 text-xs font-medium text-white
+                              backdrop-blur-md transition-colors
+                              hover:bg-white/20
+                            "
                           >
                             {genre.name}
                           </div>
@@ -292,7 +369,11 @@ export function NowPlaying({
                     )}
                     <div
                       className={cn(
-                        "mt-6 flex flex-wrap gap-4 md:mt-8 delay-500 animation-duration-1000",
+                        `
+                          mt-6 flex flex-wrap gap-4
+                          delay-500
+                          animation-duration-1000 md:mt-8
+                        `,
                         getAlignmentClasses(alignment, "flex"),
                         animationClass,
                       )}
@@ -300,7 +381,14 @@ export function NowPlaying({
                       <Button
                         asChild
                         size="lg"
-                        className="flex h-10 items-center justify-center rounded-md border border-white/10 bg-white/10 px-8 text-sm font-bold text-white shadow-sm backdrop-blur-md transition-all hover:scale-[1.02] hover:bg-white/20 md:h-12 md:text-base"
+                        className="
+                          flex h-10 items-center justify-center rounded-md
+                          border border-white/10 bg-white/10 px-8 text-sm
+                          font-bold text-white shadow-sm backdrop-blur-md
+                          transition-all
+                          hover:scale-[1.02] hover:bg-white/20
+                          md:h-12 md:text-base
+                        "
                         type="button"
                       >
                         <Link href={`/details/media/${item.type}/${item.id}`}>
@@ -315,9 +403,20 @@ export function NowPlaying({
           })}
         </CarouselContent>
       </Carousel>
-      <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-between px-4">
+      <div
+        className="
+        pointer-events-none absolute inset-0 z-20 flex items-center
+        justify-between px-4
+      "
+      >
         <button
-          className="pointer-events-auto hidden h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/20 text-white/70 backdrop-blur-md transition-all hover:scale-110 hover:bg-black/40 hover:text-white md:flex"
+          className="
+            pointer-events-auto hidden size-12  items-center justify-center
+            rounded-full border border-white/10 bg-black/20 text-white/70
+            backdrop-blur-md transition-all
+            hover:scale-110 hover:bg-black/40 hover:text-white
+            md:flex
+          "
           onClick={() => api?.scrollPrev()}
           aria-label="Previous slide"
           type="button"
@@ -330,13 +429,19 @@ export function NowPlaying({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-6 w-6"
+            className="size-6"
           >
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
         <button
-          className="pointer-events-auto hidden h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-black/20 text-white/70 backdrop-blur-md transition-all hover:scale-110 hover:bg-black/40 hover:text-white md:flex"
+          className="
+            pointer-events-auto hidden size-12  items-center justify-center
+            rounded-full border border-white/10 bg-black/20 text-white/70
+            backdrop-blur-md transition-all
+            hover:scale-110 hover:bg-black/40 hover:text-white
+            md:flex
+          "
           onClick={() => api?.scrollNext()}
           aria-label="Next slide"
           type="button"
@@ -349,27 +454,49 @@ export function NowPlaying({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-6 w-6"
+            className="size-6"
           >
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </button>
       </div>
-      <div className="absolute bottom-4 left-1/2 z-20 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-4 rounded-full border border-white/10 bg-black/30 px-4 py-2 backdrop-blur-xl md:px-6 md:py-2.5">
-        <span className="font-mono text-xs font-medium whitespace-nowrap text-white/90">
+      <div
+        className="
+        absolute bottom-4 left-1/2 z-20 flex max-w-[calc(100%-2rem)]
+        -translate-x-1/2 items-center gap-4 rounded-full border border-white/10
+        bg-black/30 px-4 py-2 backdrop-blur-xl
+        md:px-6 md:py-2.5
+      "
+      >
+        <span
+          className="
+          font-mono text-xs font-medium whitespace-nowrap text-white/90
+        "
+        >
           {currentIndex + 1} / {data.length}
         </span>
 
         {/* <!-- Desktop Segmented Progress (Hidden until Large screens) --> */}
-        <div className="hidden gap-1.5 lg:flex">
+        <div
+          className="
+          hidden gap-1.5
+          lg:flex
+        "
+        >
           {data.map(({ id }, i) => (
             <button
               key={id}
               className={cn(
-                "relative h-1 w-6 cursor-pointer overflow-hidden rounded-full transition-all duration-300",
+                `
+                  relative h-1 w-6 cursor-pointer overflow-hidden rounded-full
+                  transition-all duration-300
+                `,
                 i === currentIndex
                   ? "bg-white/20"
-                  : "bg-white/20 hover:bg-white/40",
+                  : `
+                    bg-white/20
+                    hover:bg-white/40
+                  `,
               )}
               onClick={() => api?.scrollTo(i)}
               aria-label={`Go to slide ${(i + 1).toString()}`}
@@ -379,7 +506,7 @@ export function NowPlaying({
                 <div
                   className={cn(
                     !isCarouselHovered && "animate-progress",
-                    "bg-primary absolute top-0 bottom-0 left-0",
+                    "absolute inset-y-0  left-0 bg-primary",
                   )}
                 />
               )}
@@ -403,9 +530,14 @@ export function NowPlaying({
         </div>
 
         {/* <!-- Mobile/Tablet Simple Progress Bar --> */}
-        <div className="h-1 w-32 overflow-hidden rounded-full bg-white/20 lg:hidden">
+        <div
+          className="
+          h-1 w-32 overflow-hidden rounded-full bg-white/20
+          lg:hidden
+        "
+        >
           <div
-            className="bg-primary h-full transition-all duration-300 ease-out"
+            className="h-full bg-primary transition-all duration-300 ease-out"
             style={{
               width: `${(((currentIndex + 1) / data.length) * 100).toString()}%`,
             }}

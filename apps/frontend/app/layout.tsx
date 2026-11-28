@@ -15,11 +15,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${fontSansSerif.variable} ${fontMono.variable} ${fontSerif.variable}`}
+      className={`
+        h-full antialiased
+        ${fontSansSerif.variable}
+        ${fontMono.variable}
+        ${fontSerif.variable}
+      `}
       suppressHydrationWarning
     >
       <head />
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col">
         <Providers>{children}</Providers>
       </body>
     </html>

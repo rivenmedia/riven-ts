@@ -7,7 +7,12 @@ interface FormSectionSkeletonProps {
 /** Loading placeholder matching the `FormBase` layout. */
 export function FormBaseSkeleton({ fieldCount }: FormSectionSkeletonProps) {
   return (
-    <section className="grid gap-4 md:grid-cols-[12rem_minmax(0,1fr)]">
+    <section
+      className="
+      grid gap-4
+      md:grid-cols-[12rem_minmax(0,1fr)]
+    "
+    >
       <div>
         <Skeleton className="h-5 w-32" />
         <Skeleton className="mt-2 h-4 w-full" />

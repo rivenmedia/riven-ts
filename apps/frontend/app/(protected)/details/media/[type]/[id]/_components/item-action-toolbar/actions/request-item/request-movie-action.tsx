@@ -46,7 +46,7 @@ export function RequestMovieAction({
       description="This will send a request to Riven to add this media."
       slots={{
         content: (
-          <div className="text-muted-foreground py-4 text-sm">
+          <div className="py-4 text-sm text-muted-foreground">
             This request will be approved automatically.
           </div>
         ),

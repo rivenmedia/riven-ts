@@ -23,7 +23,12 @@ export const Warning = meta.story({
 
 export const Row = meta.story({
   render: () => (
-    <div className="grid grid-cols-2 gap-x-10 gap-y-4 sm:grid-cols-4">
+    <div
+      className="
+      grid grid-cols-2 gap-x-10 gap-y-4
+      sm:grid-cols-4
+    "
+    >
       <KpiStatTile title="Total Items" value="12,483" />
       <KpiStatTile title="Completed" value="11,891" />
       <KpiStatTile title="Incomplete" value="342" tone="warning" />

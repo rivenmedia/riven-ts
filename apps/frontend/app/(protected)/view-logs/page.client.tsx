@@ -133,15 +133,29 @@ export function LogsPage() {
       <ErrorBoundary
         // oxlint-disable-next-line react/no-unstable-nested-components
         fallbackRender={(props) => (
-          <div className="bg-destructive/10 border-destructive/20 rounded-lg border p-6">
-            <h3 className="text-destructive mb-3 text-lg font-semibold">
+          <div
+            className="
+            bg-destructive/10 border-destructive/20 rounded-lg border p-6
+          "
+          >
+            <h3 className="mb-3 text-lg font-semibold text-destructive">
               Connection Failed
             </h3>
-            <pre className="text-destructive/80 bg-destructive/5 mb-4 overflow-x-auto rounded border p-3 font-mono text-sm">
+            <pre
+              className="
+              text-destructive/80 bg-destructive/5 mb-4 overflow-x-auto rounded
+              border p-3 font-mono text-sm
+            "
+            >
               {String(props.error)}
             </pre>
             <button
-              className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg px-4 py-2 font-medium transition-colors"
+              className="
+                bg-primary
+                hover:bg-primary/90
+                text-primary-foreground rounded-lg px-4 py-2 font-medium
+                transition-colors
+              "
               onClick={() => {
                 props.resetErrorBoundary();
               }}
@@ -155,12 +169,21 @@ export function LogsPage() {
         <Suspense
           fallback={
             <div className="flex h-full flex-col items-center justify-center">
-              <div className="bg-card max-w-md rounded-lg border p-8 text-center shadow-sm">
-                <div className="border-primary mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-2 border-t-transparent" />
+              <div
+                className="
+                bg-card max-w-md rounded-lg border p-8 text-center shadow-sm
+              "
+              >
+                <div
+                  className="
+                  border-primary mx-auto mb-4 h-12 w-12 animate-spin
+                  rounded-full border-2 border-t-transparent
+                "
+                />
                 <h3 className="mb-2 text-lg font-semibold">
                   Connecting to Logs
                 </h3>
-                <p className="text-muted-foreground text-sm">
+                <p className="text-sm text-muted-foreground">
                   Establishing connection to log server...
                 </p>
               </div>
@@ -168,12 +191,17 @@ export function LogsPage() {
           }
         >
           <div className="flex h-full min-h-0 flex-col">
-            <div className="mb-6 flex flex-col items-start justify-between gap-4 md:flex-row">
+            <div
+              className="
+              mb-6 flex flex-col items-start justify-between gap-4
+              md:flex-row
+            "
+            >
               <div>
                 <h1 className="text-3xl font-bold tracking-tight">
                   System Logs
                 </h1>
-                <p className="text-muted-foreground mt-1">
+                <p className="mt-1 text-muted-foreground">
                   System monitoring and logs
                 </p>
               </div>
@@ -186,7 +214,12 @@ export function LogsPage() {
                 >
                   Upload Logs
                 </Button>
-                <div className="bg-primary/10 text-primary border-primary/20 rounded-lg border px-4 py-2 font-medium">
+                <div
+                  className="
+                  bg-primary/10 text-primary border-primary/20 rounded-lg border
+                  px-4 py-2 font-medium
+                "
+                >
                   {activeTab === "live" ? logs.length : historicalLogs.length}{" "}
                   entries
                 </div>
@@ -194,13 +227,19 @@ export function LogsPage() {
             </div>
             <Tabs
               defaultValue={activeTab}
-              className="bg-card flex min-h-0 flex-1 flex-col rounded-lg border shadow-sm"
+              className="
+                bg-card flex min-h-0 flex-1 flex-col rounded-lg border shadow-sm
+              "
               onValueChange={(tab) => {
                 setActiveTab(tab);
               }}
             >
               <TabsList
-                className="w-full bg-muted/30 flex shrink-0 flex-col items-center justify-between gap-4 border-b px-6 py-3 md:flex-row"
+                className="
+                  w-full bg-muted/30 flex shrink-0 flex-col items-center
+                  justify-between gap-4 border-b px-6 py-3
+                  md:flex-row
+                "
                 variant="line"
               >
                 <div className="flex items-center gap-2">
@@ -225,7 +264,12 @@ export function LogsPage() {
                     {connectionStatus === "error" &&
                       reconnectAttempts < maxReconnectAttempts && (
                         <button
-                          className="bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 rounded border px-3 py-1 text-sm font-medium transition-colors"
+                          className="
+                            bg-primary/10
+                            hover:bg-primary/20
+                            text-primary border-primary/20 rounded border px-3
+                            py-1 text-sm font-medium transition-colors
+                          "
                           onClick={() => {
                             logStore.reconnect();
                           }}
@@ -237,7 +281,12 @@ export function LogsPage() {
                   </TabsContent>
                   <TabsContent value="historical">
                     <button
-                      className="bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 rounded border px-3 py-1 text-sm font-medium transition-colors"
+                      className="
+                        bg-primary/10
+                        hover:bg-primary/20
+                        text-primary border-primary/20 rounded border px-3 py-1
+                        text-sm font-medium transition-colors
+                      "
                       onClick={() => {
                         logStore.fetchHistoricalLogs();
                       }}

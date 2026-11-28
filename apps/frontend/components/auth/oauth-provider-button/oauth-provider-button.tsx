@@ -29,7 +29,7 @@ export function OauthProviderButton({
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 512 512"
-          className="mr-2 h-4 w-4"
+          className="mr-2 size-4"
         >
           <path
             d="M256 70H148l108 186-108 186h108l108-186z"
@@ -44,7 +44,7 @@ export function OauthProviderButton({
         <Image
           src={provider.icon}
           alt={`${providerName} icon`}
-          className="mr-2 h-4 w-4"
+          className="mr-2 size-4"
           width={16}
           height={16}
         />
@@ -62,7 +62,7 @@ export function OauthProviderButton({
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="mr-2 h-4 w-4"
+        className="mr-2 size-4"
       >
         <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
         <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
@@ -81,7 +81,11 @@ export function OauthProviderButton({
       {renderProviderIcon()}
       Login with {providerName}
       {isLastUsed && (
-        <Star className="absolute top-0 -right-2 h-4 w-4 rotate-45 animate-pulse text-yellow-400" />
+        <Star
+          className="
+          absolute top-0 -right-2 size-4 rotate-45 animate-pulse text-yellow-400
+        "
+        />
       )}
     </Button>
   );

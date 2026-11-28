@@ -111,13 +111,35 @@ export function Header({ modifierKey }: HeaderProps) {
   useUnmount(cancelNavigateToSearch);
 
   return (
-    <header className="pointer-events-none absolute top-0 left-0 z-50 h-20 w-full items-center bg-linear-to-b from-black/50 to-transparent px-4 transition-all duration-500 md:flex md:px-16">
-      <div className="pointer-events-auto flex w-full items-center justify-between gap-6">
+    <header
+      className="
+      pointer-events-none absolute top-0 left-0 z-50 h-20 w-full items-center
+      bg-linear-to-b from-black/50 to-transparent px-4 transition-all
+      duration-500
+      md:flex md:px-16
+    "
+    >
+      <div
+        className="
+        pointer-events-auto flex w-full items-center justify-between gap-6
+      "
+      >
         <form
-          className="mx-auto w-full max-w-lg transition-all duration-300 focus-within:max-w-xl"
+          className="
+            mx-auto w-full max-w-lg transition-all duration-300
+            focus-within:max-w-xl
+          "
           onSubmit={() => void onSubmit()}
         >
-          <InputGroup className="h-11 w-full rounded-full border border-white/5 bg-white/5 shadow-lg backdrop-blur-xl transition-all duration-300 focus-within:border-white/10 focus-within:bg-black/40 focus-within:ring-1 focus-within:ring-white/20 hover:bg-white/10">
+          <InputGroup
+            className="
+            h-11 w-full rounded-full border border-white/5 bg-white/5 shadow-lg
+            backdrop-blur-xl transition-all duration-300
+            focus-within:border-white/10 focus-within:bg-black/40
+            focus-within:ring-1 focus-within:ring-white/20
+            hover:bg-white/10
+          "
+          >
             <InputGroupAddon align="inline-start" className="pl-4">
               <Search className="size-4 text-white/50" />
             </InputGroupAddon>
@@ -134,13 +156,21 @@ export function Header({ modifierKey }: HeaderProps) {
                   }}
                   placeholder="Search movies, shows, people..."
                   aria-label="Search"
-                  className="text-sm font-medium placeholder:text-white/40"
+                  className="
+                    text-sm font-medium
+                    placeholder:text-white/40
+                  "
                   autoComplete="off"
                 />
               )}
             />
             <InputGroupAddon align="inline-end" className="pr-4">
-              <Kbd className="h-5 min-h-0 border-white/10 bg-white/5 px-1.5 text-[10px] text-white/50">
+              <Kbd
+                className="
+                h-5 min-h-0 border-white/10 bg-white/5 px-1.5 text-[10px]
+                text-white/50
+              "
+              >
                 {modifierKey} K
               </Kbd>
             </InputGroupAddon>
@@ -154,7 +184,10 @@ export function Header({ modifierKey }: HeaderProps) {
 
           <Button
             variant="ghost"
-            className="bg-background/60 size-10 rounded-xl backdrop-blur-md md:hidden"
+            className="
+              size-10 rounded-xl bg-background/60 backdrop-blur-md
+              md:hidden
+            "
             // onClick={() => SidebarStore.toggle()}
           >
             <Menu className="size-5" />

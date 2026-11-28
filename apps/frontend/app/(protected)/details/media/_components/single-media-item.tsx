@@ -26,7 +26,11 @@ export function SingleMediaItem({ indexerData, slots }: SingleMediaItemProps) {
           image={
             <Image
               alt=""
-              className="h-full w-full object-cover starting:opacity-0 opacity-30 blur-3xl transition-opacity duration-1000 ease-[easeOutCubic]"
+              className="
+                size-full  object-cover opacity-30 blur-3xl
+                transition-opacity duration-1000 ease-[easeOutCubic]
+                starting:opacity-0
+              "
               src={indexerData.backdropUrl}
               loading="lazy"
               fill
@@ -35,13 +39,19 @@ export function SingleMediaItem({ indexerData, slots }: SingleMediaItemProps) {
         />
       )}
 
-      <div className="z-10 mx-auto flex h-full w-full max-w-600 flex-col">
+      <div className="z-10 mx-auto flex size-full max-w-600 flex-col">
         <HeroBanner
           backdropUrl={indexerData.backdropUrl}
           logo={indexerData.logo ?? null}
           trailer={indexerData.trailer}
         />
-        <div className="px-8 pb-24 md:px-20 lg:px-24">
+        <div
+          className="
+          px-8 pb-24
+          md:px-20
+          lg:px-24
+        "
+        >
           <ItemOverview data={indexerData} />
           {slots.seasonList}
           {slots.castList}

@@ -27,7 +27,7 @@ export const NoDescription = meta.story({
   args: {
     title: "Passkeys",
     content: (
-      <p className="text-muted-foreground text-sm">
+      <p className="text-sm text-muted-foreground">
         No passkeys registered yet.
       </p>
     ),

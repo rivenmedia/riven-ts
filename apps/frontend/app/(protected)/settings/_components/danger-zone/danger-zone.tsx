@@ -9,17 +9,22 @@ export function DangerZone() {
     <div className="space-y-8">
       <section className="space-y-4">
         <div>
-          <h2 className="text-destructive text-lg font-semibold tracking-tight">
+          <h2 className="text-lg font-semibold tracking-tight text-destructive">
             Danger zone
           </h2>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Destructive actions. These cannot be undone.
           </p>
         </div>
-        <div className="border-destructive/30 flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          className="
+          flex flex-col gap-3 rounded-lg border border-destructive/30 p-4
+          sm:flex-row sm:items-center sm:justify-between
+        "
+        >
           <div className="space-y-1">
             <p className="font-medium">Reset library</p>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               Removes all media items, streams, downloads and requests. Your
               settings, plugin configuration and ranking profiles are preserved.
               Files already on disk are not deleted.

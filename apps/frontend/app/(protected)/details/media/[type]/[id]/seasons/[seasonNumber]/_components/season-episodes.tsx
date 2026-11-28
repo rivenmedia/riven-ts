@@ -18,8 +18,20 @@ function EpisodeListSkeleton({ count }: { count: number }) {
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length: Math.min(count, 6) }, (_, i) => i).map((i) => (
-        <div key={i} className="flex gap-4 p-2 md:gap-6">
-          <Skeleton className="aspect-video w-32 shrink-0 rounded-lg sm:w-44 md:w-56" />
+        <div
+          key={i}
+          className="
+          flex gap-4 p-2
+          md:gap-6
+        "
+        >
+          <Skeleton
+            className="
+            aspect-video w-32 shrink-0 rounded-lg
+            sm:w-44
+            md:w-56
+          "
+          />
           <div className="flex w-full flex-col gap-2 py-1">
             <Skeleton className="h-5 w-1/3" />
             <Skeleton className="h-3 w-1/5" />
@@ -53,7 +65,13 @@ async function SeasonEpisodesLoader(props: SeasonEpisodesProps) {
 export function SeasonEpisodes(props: SeasonEpisodesProps) {
   return (
     <section
-      className={cn("mt-8 md:mt-12 animation-duration-400 delay-300", fly)}
+      className={cn(
+        `
+        mt-8 delay-300 animation-duration-400
+        md:mt-12
+      `,
+        fly,
+      )}
     >
       <SectionHeading title="Episodes" />
       <ErrorFallback message="Unable to load episodes">

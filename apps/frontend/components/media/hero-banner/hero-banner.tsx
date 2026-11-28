@@ -28,22 +28,46 @@ export function HeroBanner({ backdropUrl, logo, trailer }: HeroBannerProps) {
   }
 
   return (
-    <div className="px-2 md:px-4">
+    <div
+      className="
+      px-2
+      md:px-4
+    "
+    >
       <div
         className={cn(
-          "relative mb-6 flex h-[40vh] max-h-150 min-h-87.5 items-end justify-between overflow-hidden rounded-3xl bg-cover bg-center shadow-2xl transition-all duration-500 md:mb-10",
-          !showTrailer && "p-6 md:p-12",
+          `
+            relative mb-6 flex h-[40vh] max-h-150 min-h-87.5 items-end
+            justify-between overflow-hidden rounded-3xl bg-cover bg-center
+            shadow-2xl transition-all duration-500
+            md:mb-10
+          `,
+          !showTrailer &&
+            `
+            p-6
+            md:p-12
+          `,
         )}
         style={{
           backgroundImage: backdropUrl ? `url('${backdropUrl}')` : undefined,
         }}
       >
-        <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-transparent" />
-        <div className="border-border/10 pointer-events-none absolute inset-0 rounded-2xl border" />
+        <div
+          className="
+          absolute inset-0 bg-linear-to-t from-black/90 via-black/40
+          to-transparent
+        "
+        />
+        <div
+          className="
+          pointer-events-none absolute inset-0 rounded-2xl border
+          border-border/10
+        "
+        />
         {showTrailer ? (
           <>
             <iframe
-              className="absolute inset-0 h-full w-full"
+              className="absolute inset-0 size-full"
               src={`https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1&controls=1&mute=0&rel=0&modestbranding=1&playsinline=1`}
               title="Trailer"
               allow="autoplay; encrypted-media"
@@ -55,19 +79,26 @@ export function HeroBanner({ backdropUrl, logo, trailer }: HeroBannerProps) {
               aria-label="Close trailer"
               variant="ghost"
               size="icon"
-              className="bg-background/60 text-foreground hover:bg-background/80 absolute top-4 right-4 z-20"
+              className="
+                absolute top-4 right-4 z-20 bg-background/60 text-foreground
+                hover:bg-background/80
+              "
               onClick={() => {
                 setIsTrailerVisible(false);
               }}
               type="button"
             >
-              <X className="h-6 w-6" />
+              <X className="size-6" />
             </Button>
           </>
         ) : (
           <div className="z-10 flex w-full justify-between">
             <div
-              className="max-h-16 md:max-h-28 lg:max-h-36 max-w-[60%] drop-shadow-2xl"
+              className="
+                max-h-16 max-w-[60%] drop-shadow-2xl
+                md:max-h-28
+                lg:max-h-36
+              "
               style={{ aspectRatio: logo?.aspectRatio }}
             >
               {logo && (
@@ -81,12 +112,21 @@ export function HeroBanner({ backdropUrl, logo, trailer }: HeroBannerProps) {
               )}
             </div>
 
-            <div className="flex gap-2 md:gap-4 items-end">
+            <div
+              className="
+              flex items-end gap-2
+              md:gap-4
+            "
+            >
               {trailer && (
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="border border-white/10 bg-white/10 px-6 text-sm font-bold text-white shadow-lg backdrop-blur-md transition-all hover:scale-105 hover:bg-white/20"
+                  className="
+                    border border-white/10 bg-white/10 px-6 text-sm font-bold
+                    text-white shadow-lg backdrop-blur-md transition-all
+                    hover:scale-105 hover:bg-white/20
+                  "
                   onClick={() => {
                     setIsTrailerVisible(true);
                   }}

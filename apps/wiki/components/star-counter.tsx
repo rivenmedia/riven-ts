@@ -55,10 +55,13 @@ export function StarCounter({ targetCount }: { targetCount: number }) {
   return (
     <div
       ref={ref}
-      className="inline-flex items-center gap-2 rounded-full border border-fd-border bg-fd-muted/50 px-4 py-2 text-sm font-medium"
+      className="
+        inline-flex items-center gap-2 rounded-full border border-fd-border
+        bg-fd-muted/50 px-4 py-2 text-sm font-medium
+      "
     >
       <svg
-        className="h-4 w-4 text-yellow-500"
+        className="size-4 text-yellow-500"
         fill="currentColor"
         viewBox="0 0 24 24"
       >

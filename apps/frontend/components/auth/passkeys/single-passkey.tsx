@@ -58,9 +58,13 @@ export function SinglePasskey({ passkey }: SinglePasskeyProps) {
 
   return (
     <form onSubmit={(event) => void handleSubmitWithAction(event)}>
-      <div className="border-border/60 flex items-center justify-between border-b py-3">
+      <div
+        className="
+        flex items-center justify-between border-b border-border/60 py-3
+      "
+      >
         <div className="flex flex-1 items-center gap-3">
-          <Fingerprint className="text-muted-foreground h-5 w-5" />
+          <Fingerprint className="size-5 text-muted-foreground" />
           <div className="flex-1">
             {isEditing ? (
               <Input
@@ -73,7 +77,7 @@ export function SinglePasskey({ passkey }: SinglePasskeyProps) {
                 {passkey.name ?? "Unnamed Passkey"}
               </p>
             )}
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               Created{" "}
               {DateTime.fromJSDate(passkey.createdAt).toLocaleString(
                 DateTime.DATE_SHORT,
@@ -91,10 +95,10 @@ export function SinglePasskey({ passkey }: SinglePasskeyProps) {
                     size="icon"
                     variant="ghost"
                     disabled={isSubmitting}
-                    className="h-8 w-8"
+                    className="size-8"
                     type="submit"
                   >
-                    {isSubmitting ? <Spinner /> : <Check className="h-4 w-4" />}
+                    {isSubmitting ? <Spinner /> : <Check className="size-4" />}
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Save</TooltipContent>
@@ -107,10 +111,10 @@ export function SinglePasskey({ passkey }: SinglePasskeyProps) {
                     variant="ghost"
                     disabled={isSubmitting}
                     onClick={cancelEditingPasskey}
-                    className="h-8 w-8"
+                    className="size-8"
                     type="button"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="size-4" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Cancel</TooltipContent>
@@ -127,10 +131,10 @@ export function SinglePasskey({ passkey }: SinglePasskeyProps) {
                     onClick={() => {
                       startEditingPasskey(passkey);
                     }}
-                    className="h-8 w-8"
+                    className="size-8"
                     type="button"
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="size-4" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>Edit</TooltipContent>

@@ -174,7 +174,12 @@ export const WithTopRight = meta.story({
     title: "Arcane",
     image: "https://image.tmdb.org/t/p/w500/2a9yqmNUtdHg3QPUxB6JFO3Z7sz.jpg",
     topRight: (
-      <Badge className="border-white/10 px-2 py-0.5 text-[10px] shadow-sm backdrop-blur-md bg-green-600/90 text-white border-0">
+      <Badge
+        className="
+        border-0 border-white/10 bg-green-600/90 px-2 py-0.5 text-[10px]
+        text-white shadow-sm backdrop-blur-md
+      "
+      >
         New
       </Badge>
     ),

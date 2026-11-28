@@ -21,7 +21,7 @@ export function CalendarMobileDayCard({
     <li
       aria-current={isToday ? "date" : undefined}
       className={cn(
-        "bg-card/80 border-border rounded-md border p-3",
+        "rounded-md border border-border bg-card/80 p-3",
         isToday && "border-primary/70 bg-primary/5",
       )}
     >
@@ -29,7 +29,7 @@ export function CalendarMobileDayCard({
         <div className={cn("text-lg font-semibold", isToday && "text-primary")}>
           {formatDayTitle(day.date)}
         </div>
-        <div className="text-muted-foreground text-sm">
+        <div className="text-sm text-muted-foreground">
           {day.items.length} item{day.items.length === 1 ? "" : "s"}
         </div>
       </div>

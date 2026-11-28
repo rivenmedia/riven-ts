@@ -77,7 +77,7 @@ export async function ItemActionToolbar({
       {availableActions.size > 0 && (
         <div
           className={cn(
-            "flex flex-wrap items-center gap-2 animation-duration-400 delay-150",
+            "flex flex-wrap items-center gap-2 delay-150 animation-duration-400",
             fly,
           )}
         >

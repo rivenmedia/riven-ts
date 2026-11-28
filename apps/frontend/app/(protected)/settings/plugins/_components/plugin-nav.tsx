@@ -55,7 +55,13 @@ export function PluginNav({ plugins, enabledPluginsLocked }: PluginNavProps) {
   });
 
   return (
-    <nav aria-label="Plugins" className="w-full md:w-60 md:shrink-0">
+    <nav
+      aria-label="Plugins"
+      className="
+      w-full
+      md:w-60 md:shrink-0
+    "
+    >
       <ul className="flex flex-col gap-1">
         {optimisticState.map((plugin) => {
           const isActive = plugin.id === activePlugin;
@@ -96,7 +102,7 @@ export function PluginNav({ plugins, enabledPluginsLocked }: PluginNavProps) {
       {enabledPluginsLocked && (
         <div
           id={lockedNoteId}
-          className="text-muted-foreground mt-3 space-y-1 text-sm"
+          className="mt-3 space-y-1 text-sm text-muted-foreground"
         >
           <p>Set by environment variable</p>
           <p>
