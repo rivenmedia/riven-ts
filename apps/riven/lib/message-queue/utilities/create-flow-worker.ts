@@ -11,6 +11,7 @@ import { telemetry } from "#utilities/telemetry.ts";
 
 import { createQueue } from "./create-queue.ts";
 import { normaliseConcurrency } from "./normalise-concurrency.ts";
+import { workerRegistry } from "./worker-registry.ts";
 
 import type { Flow, FlowHandlers } from "#message-queue/flows/index.ts";
 import type { MainRunnerMachineIntake } from "#state-machines/main-runner/index.ts";
@@ -114,6 +115,8 @@ export function createFlowWorker<
       workerOptions,
     ),
   );
+
+  workerRegistry.set(worker.name, worker);
 
   queue.on("error", (error) => {
     logger.error(`${flowName} queue error`, { err: error });
