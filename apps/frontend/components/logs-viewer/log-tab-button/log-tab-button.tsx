@@ -10,7 +10,7 @@ export function LogTabButton({ name, onClick, ...props }: LogTabButtonProps) {
     <button
       {...props}
       className="
-        rounded-sm px-3 py-1.5 text-sm font-medium transition-colors
+        rounded-xs px-3 py-1.5 text-sm font-medium transition-colors
         hover:not-aria-selected:bg-muted/50
         aria-selected:bg-primary/10 aria-selected:text-primary
       "

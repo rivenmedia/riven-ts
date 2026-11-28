@@ -131,7 +131,7 @@ export function MoreDetailsPanel({
                   <span
                     key={company.id}
                     className="
-                      rounded-sm border border-white/10 bg-white/5 px-2 py-1
+                      rounded-xs border border-white/10 bg-white/5 px-2 py-1
                       text-xs text-muted-foreground
                     "
                   >

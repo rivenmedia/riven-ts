@@ -27,8 +27,8 @@ export function PortraitCardSkeleton({
           }}
         />
         <div className="relative z-10 flex flex-col items-center gap-1.5 p-3">
-          <Skeleton className="h-4 w-4/5 rounded-sm" />
-          <Skeleton className="h-3 w-1/2 rounded-sm" />
+          <Skeleton className="h-4 w-4/5 rounded-xs" />
+          <Skeleton className="h-3 w-1/2 rounded-xs" />
         </div>
       </div>
     </div>
