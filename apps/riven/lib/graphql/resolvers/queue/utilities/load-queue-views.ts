@@ -45,23 +45,43 @@ type MappedJob = ReturnType<typeof mapJob>;
 const jobTypeOf = (state: JobState) => (state === "waiting" ? "wait" : state);
 
 /**
- * The state of a job as the tabs list it, or `undefined` for a state they don't show.
- *
- * `getState()` reports a job in the paused list as `waiting`, but the Paused tab lists it.
+ * Tells a job in the paused list from a waiting one, as BullMQ reports both as `waiting`.
  */
-async function stateOf(job: Job): Promise<JobState | undefined> {
-  const state = await job.getState();
+async function tabStateOf(
+  queue: Queue | undefined,
+  jobId: string,
+  state: string,
+): Promise<JobState | undefined> {
   // Every Riven queue is registered; a job of any other queue keeps BullMQ's state.
-  const queue = queueRegistry.get(job.queueName);
-
   if (state === "waiting" && queue) {
     const client = await queue.client;
-    const position = await client.lpos(queue.toKey("paused"), String(job.id));
+    const position = await client.lpos(queue.toKey("paused"), jobId);
 
     return position === null ? "waiting" : "paused";
   }
 
   return isJobState(state) ? state : undefined;
+}
+
+/**
+ * The state of a job as the tabs list it, or `undefined` for a state they don't show.
+ *
+ * `getState()` reports a job in the paused list as `waiting`, but the Paused tab lists it.
+ */
+async function stateOf(job: Job) {
+  return tabStateOf(
+    queueRegistry.get(job.queueName),
+    String(job.id),
+    await job.getState(),
+  );
+}
+
+/**
+ * The state of a job by its ID, as the tabs list it, or `undefined` for a removed job or
+ * a state the tabs don't show.
+ */
+export async function loadJobState(queue: Queue, jobId: string) {
+  return tabStateOf(queue, jobId, await queue.getJobState(jobId));
 }
 
 /** The order of children in a flow, so that a capped list never hides a failure. */

@@ -20,6 +20,7 @@ import {
 } from "./types/live-results.union.ts";
 import {
   loadJob,
+  loadJobState,
   loadQueue,
   loadQueueJobs,
   loadQueues,
@@ -101,17 +102,18 @@ function subscribeToJob(data: LiveData<JobLiveArgs>) {
   // Reading a flow walks the whole tree, so it is read again only when the job's state
   // changes or the flow is old.
   let cachedFlow:
-    | { state: string; fetchedAt: number; flow: JobFlowEntry[] }
+    | { state: JobState; fetchedAt: number; flow: JobFlowEntry[] }
     | undefined = undefined;
 
   return subscribeToQueueView(
     JSON.stringify(["job", queueName, jobId]),
     queueName,
     async (): Promise<JobSnapshot> => {
-      const state = await queue.getJobState(jobId);
+      const state = await loadJobState(queue, jobId);
       const now = performance.now();
       const currentFlow =
-        cachedFlow?.state === state &&
+        cachedFlow &&
+        cachedFlow.state === state &&
         now - cachedFlow.fetchedAt < FLOW_REFETCH_MS
           ? cachedFlow.flow
           : undefined;
@@ -123,7 +125,7 @@ function subscribeToJob(data: LiveData<JobLiveArgs>) {
         currentFlow ? { flow: currentFlow } : {},
       );
 
-      if (job && !currentFlow) {
+      if (job && state && !currentFlow) {
         cachedFlow = { state, fetchedAt: now, flow: job.flow };
       }
 

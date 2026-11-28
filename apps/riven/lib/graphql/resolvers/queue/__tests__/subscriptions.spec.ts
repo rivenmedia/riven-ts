@@ -93,6 +93,7 @@ const JOB_LIVE: TypedDocumentNode<
           state
           flow {
             id
+            state
           }
         }
       }
@@ -217,7 +218,11 @@ it("emits a job, then null once it is removed", async ({
     data: {
       jobLive: {
         __typename: "JobSnapshot",
-        job: { id: job.id, state: "WAITING", flow: [{ id: job.id }] },
+        job: {
+          id: job.id,
+          state: "WAITING",
+          flow: [{ id: job.id, state: "WAITING" }],
+        },
       },
     },
   });
@@ -231,7 +236,10 @@ it("emits a job, then null once it is removed", async ({
   });
 });
 
-it("emits a job that changes state", async ({ idleFlowQueue, subscribe }) => {
+it("emits a job and its flow again when its queue is paused and resumed", async ({
+  idleFlowQueue,
+  subscribe,
+}) => {
   const job = await idleFlowQueue.add("job", {});
 
   expect.assert(job.id);
@@ -251,7 +259,28 @@ it("emits a job that changes state", async ({ idleFlowQueue, subscribe }) => {
     data: {
       jobLive: {
         __typename: "JobSnapshot",
-        job: { id: job.id, state: "PAUSED", flow: [{ id: job.id }] },
+        job: {
+          id: job.id,
+          state: "PAUSED",
+          flow: [{ id: job.id, state: "PAUSED" }],
+        },
+      },
+    },
+  });
+
+  await idleFlowQueue.resume();
+
+  notifyQueueChanged(idleFlowQueue.name);
+
+  await expect(nextEvent()).resolves.toStrictEqual({
+    data: {
+      jobLive: {
+        __typename: "JobSnapshot",
+        job: {
+          id: job.id,
+          state: "WAITING",
+          flow: [{ id: job.id, state: "WAITING" }],
+        },
       },
     },
   });
