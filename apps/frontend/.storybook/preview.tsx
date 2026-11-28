@@ -19,7 +19,7 @@ import { themes } from "storybook/theming";
 import { i18n } from "#.storybook/i18n.ts";
 import { fontMono, fontSansSerif, fontSerif } from "#app/fonts.ts";
 import { Providers } from "#components/providers.tsx";
-import { resetLiveConnection } from "#components/providers/apollo-provider.tsx";
+import { resetLiveConnection } from "#components/providers/live-connection/ws-client.ts";
 import { getSessionHandler } from "#mocks/handlers/get-session.handler.ts";
 import { remoteAssetHandlers } from "#mocks/handlers/remote-assets.handler.ts";
 
