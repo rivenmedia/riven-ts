@@ -48,7 +48,11 @@ export function BaseItemAction({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogTrigger asChild>{triggerButton}</AlertDialogTrigger>
-      <AlertDialogContent className="border border-white/10 bg-zinc-950/95 backdrop-blur-2xl">
+      <AlertDialogContent
+        className="
+        border border-white/10 bg-zinc-950/95 backdrop-blur-2xl
+      "
+      >
         <form onSubmit={onSubmit}>
           <AlertDialogHeader>
             <AlertDialogTitle>{title}</AlertDialogTitle>

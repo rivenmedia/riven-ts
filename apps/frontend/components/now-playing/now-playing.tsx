@@ -475,10 +475,10 @@ export function NowPlaying({
 
         {/* <!-- Desktop Segmented Progress (Hidden until Large screens) --> */}
         <div
-          className="
+          className={`
             hidden gap-1.5
             lg:flex
-          "
+          `}
         >
           {data.map(({ id }, i) => (
             <button

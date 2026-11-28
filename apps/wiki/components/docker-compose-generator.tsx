@@ -1362,7 +1362,11 @@ export default function DockerComposeGenerator() {
       </div>
 
       {version === "v1" && (
-        <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-4">
+        <div
+          className="
+          rounded-lg border border-yellow-500/30 bg-yellow-500/5 p-4
+        "
+        >
           <p
             className="
               text-sm font-medium text-yellow-600

@@ -119,7 +119,11 @@ export function Sidebar({ currentPath, items, user }: SidebarProps) {
                     {user.image && (
                       <AvatarImage src={user.image} alt={user.name} />
                     )}
-                    <AvatarFallback className="bg-primary text-primary-foreground">
+                    <AvatarFallback
+                      className="
+                      bg-primary text-primary-foreground
+                    "
+                    >
                       {getInitials(user.name)}
                     </AvatarFallback>
                   </Avatar>

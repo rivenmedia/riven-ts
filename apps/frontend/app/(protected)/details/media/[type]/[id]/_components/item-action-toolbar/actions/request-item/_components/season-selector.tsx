@@ -89,7 +89,11 @@ export function SeasonSelector({
           // }
 
           return (
-            <span className="text-xs font-normal text-muted-foreground opacity-70">
+            <span
+              className="
+              text-xs font-normal text-muted-foreground opacity-70
+            "
+            >
               {episodes.length} eps
             </span>
           );
