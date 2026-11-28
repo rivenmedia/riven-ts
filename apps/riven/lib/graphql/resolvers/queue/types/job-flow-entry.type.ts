@@ -4,7 +4,7 @@ import { JobState } from "./enums/job-state.enum.ts";
 
 @ObjectType({
   description:
-    "A job in a flow tree. The tree is flattened; `parentId` links each entry to its parent.",
+    "A job in a flow tree. The tree is flattened; `parentQueueName` and `parentId` link each entry to its parent, as a job's ID is only unique within its queue.",
 })
 export class JobFlowEntry {
   @Field(() => ID)
@@ -18,6 +18,12 @@ export class JobFlowEntry {
 
   @Field(() => ID, { nullable: true })
   public parentId?: string | undefined;
+
+  @Field(() => String, {
+    nullable: true,
+    description: "The queue of the parent job, or `null` for the root.",
+  })
+  public parentQueueName?: string | undefined;
 
   @Field()
   public failureIgnoredByParent!: boolean;

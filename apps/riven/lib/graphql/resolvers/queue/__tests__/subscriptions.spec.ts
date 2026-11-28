@@ -95,6 +95,7 @@ const JOB_LIVE: TypedDocumentNode<
           flow {
             id
             state
+            parentQueueName
           }
         }
       }
@@ -222,7 +223,7 @@ it("emits a job, then null once it is removed", async ({
         job: {
           id: job.id,
           state: "WAITING",
-          flow: [{ id: job.id, state: "WAITING" }],
+          flow: [{ id: job.id, state: "WAITING", parentQueueName: null }],
         },
       },
     },
@@ -263,7 +264,7 @@ it("emits a job and its flow again when its queue is paused and resumed", async 
         job: {
           id: job.id,
           state: "PAUSED",
-          flow: [{ id: job.id, state: "PAUSED" }],
+          flow: [{ id: job.id, state: "PAUSED", parentQueueName: null }],
         },
       },
     },
@@ -280,7 +281,7 @@ it("emits a job and its flow again when its queue is paused and resumed", async 
         job: {
           id: job.id,
           state: "WAITING",
-          flow: [{ id: job.id, state: "WAITING" }],
+          flow: [{ id: job.id, state: "WAITING", parentQueueName: null }],
         },
       },
     },

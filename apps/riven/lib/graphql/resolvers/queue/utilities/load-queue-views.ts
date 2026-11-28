@@ -342,7 +342,7 @@ async function withStates(nodes: readonly (FlowNode | undefined)[]) {
  */
 async function flattenFlow(
   { node: { job, children = [] }, state }: FlowNodeWithState,
-  parentId?: string,
+  parent?: { id: string; queueName: string },
 ): Promise<JobFlowEntry[]> {
   const [childrenWithStates, childCounts] = await Promise.all([
     withStates(children),
@@ -356,7 +356,9 @@ async function flattenFlow(
   const id = String(job.id);
 
   const descendants = await Promise.all(
-    shownChildren.map(async (child) => flattenFlow(child, id)),
+    shownChildren.map(async (child) =>
+      flattenFlow(child, { id, queueName: job.queueName }),
+    ),
   );
 
   return [
@@ -364,7 +366,8 @@ async function flattenFlow(
       id,
       queueName: job.queueName,
       state,
-      parentId,
+      parentId: parent?.id,
+      parentQueueName: parent?.queueName,
       failureIgnoredByParent: mapJob(job, state).failureIgnoredByParent,
       hiddenChildCount: Math.max(0, childCounts.total - shownChildren.length),
     },

@@ -97,8 +97,10 @@ const QUEUE_JOB: TypedDocumentNode<
       runAt
       flow {
         id
+        queueName
         state
         parentId
+        parentQueueName
         hiddenChildCount
       }
       logs {
@@ -136,6 +138,13 @@ const it = baseIt
     const { queue, worker } = createFlowWorker(ProcessMediaItemFlow, vi.fn());
 
     // Close the worker so that added jobs stay in the state they are added in.
+    await worker.close();
+
+    return queue;
+  })
+  .extend("idleChildQueue", async ({ createFlowWorker }) => {
+    const { queue, worker } = createFlowWorker(RequestStreamLinkFlow, vi.fn());
+
     await worker.close();
 
     return queue;
@@ -461,11 +470,82 @@ it("returns the whole flow of a job", async ({ execute, idleFlowQueue }) => {
   });
 
   expect(
-    queueJob?.flow.map(({ id, parentId }) => ({ id, parentId })),
+    queueJob?.flow.map(({ id, parentId, parentQueueName }) => ({
+      id,
+      parentId,
+      parentQueueName,
+    })),
   ).toStrictEqual([
-    { id: root.id, parentId: null },
-    { id: child.job.id, parentId: root.id },
-    { id: grandchild.job.id, parentId: child.job.id },
+    { id: root.id, parentId: null, parentQueueName: null },
+    {
+      id: child.job.id,
+      parentId: root.id,
+      parentQueueName: idleFlowQueue.name,
+    },
+    {
+      id: grandchild.job.id,
+      parentId: child.job.id,
+      parentQueueName: idleFlowQueue.name,
+    },
+  ]);
+});
+
+it("names each flow job's parent queue when ids repeat across queues", async ({
+  execute,
+  idleChildQueue,
+  idleFlowQueue,
+}) => {
+  await flow.add({
+    name: "root",
+    queueName: idleFlowQueue.name,
+    opts: { jobId: "job-7" },
+    children: [
+      {
+        name: "child",
+        queueName: idleChildQueue.name,
+        opts: { jobId: "job-7" },
+        children: [
+          {
+            name: "grandchild",
+            queueName: idleFlowQueue.name,
+            opts: { jobId: "job-9" },
+          },
+        ],
+      },
+    ],
+  });
+
+  const { queueJob } = await execute(QUEUE_JOB, {
+    queueName: idleFlowQueue.name,
+    jobId: "job-9",
+  });
+
+  expect(
+    queueJob?.flow.map(({ id, queueName, parentId, parentQueueName }) => ({
+      id,
+      queueName,
+      parentId,
+      parentQueueName,
+    })),
+  ).toStrictEqual([
+    {
+      id: "job-7",
+      queueName: idleFlowQueue.name,
+      parentId: null,
+      parentQueueName: null,
+    },
+    {
+      id: "job-7",
+      queueName: idleChildQueue.name,
+      parentId: "job-7",
+      parentQueueName: idleFlowQueue.name,
+    },
+    {
+      id: "job-9",
+      queueName: idleFlowQueue.name,
+      parentId: "job-7",
+      parentQueueName: idleChildQueue.name,
+    },
   ]);
 });
 
