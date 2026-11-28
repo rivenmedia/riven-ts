@@ -3,14 +3,16 @@ import assert from "node:assert";
 import { LivePollers } from "./live-poller.ts";
 
 import type { RivenSettings } from "#riven-settings.schema.ts";
+import type { logger } from "#utilities/logger/logger.ts";
 
 /**
- * The bootstrap settings, imported by the first live subscription rather than with this
- * module, as the schema generation script runs without them.
+ * The bootstrap settings and the logger, imported by the first live subscription rather
+ * than with this module, as the schema generation script runs without the settings.
  */
 let bootstrapSettings:
   | Pick<RivenSettings, "queueLivePollIntervalSeconds">
   | undefined = undefined;
+let rivenLogger: Pick<typeof logger, "warn"> | undefined = undefined;
 
 /** The live pollers of the queue pages. */
 const queueLivePollers = new LivePollers({
@@ -18,6 +20,11 @@ const queueLivePollers = new LivePollers({
     assert.ok(bootstrapSettings, "The settings have not been loaded");
 
     return bootstrapSettings.queueLivePollIntervalSeconds * 1000;
+  },
+  onUnavailable: (key, error) => {
+    rivenLogger?.warn(`A live queue view can't be read: ${key}`, {
+      err: error,
+    });
   },
 });
 
@@ -31,10 +38,14 @@ export async function subscribeToQueueView<T>(
   queueName: string | null,
   load: () => Promise<T>,
 ) {
-  if (!bootstrapSettings) {
-    const { settings } = await import("#utilities/settings.ts");
+  if (!bootstrapSettings || !rivenLogger) {
+    const [{ settings }, logging] = await Promise.all([
+      import("#utilities/settings.ts"),
+      import("#utilities/logger/logger.ts"),
+    ]);
 
     bootstrapSettings = settings;
+    rivenLogger = logging.logger;
   }
 
   return queueLivePollers.subscribe(key, queueName, load);

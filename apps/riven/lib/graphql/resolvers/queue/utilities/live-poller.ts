@@ -96,6 +96,8 @@ class Poller<T> {
 
   readonly #onStop: () => void;
 
+  readonly #onUnavailable: (error: unknown) => void;
+
   #lastEmission: LiveEmission<T> | undefined;
 
   #lastHash: string | undefined;
@@ -116,12 +118,14 @@ class Poller<T> {
       load: () => Promise<T>;
       intervalMs: () => number;
       onStop: () => void;
+      onUnavailable: (error: unknown) => void;
     },
   ) {
     this.queueName = queueName;
     this.#load = options.load;
     this.#intervalMs = options.intervalMs;
     this.#onStop = options.onStop;
+    this.#onUnavailable = options.onUnavailable;
   }
 
   /** Adds a subscriber, which receives the latest emission straight away. */
@@ -180,7 +184,8 @@ class Poller<T> {
       // The first successful poll afterwards sends a full snapshot, even if nothing changed.
       this.#lastHash = undefined;
 
-      if (this.#lastEmission?.kind !== "unavailable") {
+      if (!this.#isStopped && this.#lastEmission?.kind !== "unavailable") {
+        this.#onUnavailable(error);
         this.#emit({
           kind: "unavailable",
           reason: error instanceof Error ? error.message : String(error),
@@ -249,11 +254,18 @@ export class LivePollers {
 
   readonly #intervalMs: () => number;
 
+  readonly #onUnavailable: (key: string, error: unknown) => void;
+
   /**
    * @param options.intervalMs The time between polls, read each time a poll is scheduled.
+   * @param options.onUnavailable Called with the error that starts each outage of a view.
    */
-  public constructor(options: { intervalMs: () => number }) {
+  public constructor(options: {
+    intervalMs: () => number;
+    onUnavailable?: (key: string, error: unknown) => void;
+  }) {
     this.#intervalMs = options.intervalMs;
+    this.#onUnavailable = options.onUnavailable ?? (() => undefined);
   }
 
   /**
@@ -274,6 +286,9 @@ export class LivePollers {
       new Poller<T>(queueName, {
         load,
         intervalMs: this.#intervalMs,
+        onUnavailable: (error) => {
+          this.#onUnavailable(key, error);
+        },
         onStop: () => {
           if (this.#pollers.get(key) === poller) {
             this.#pollers.delete(key);

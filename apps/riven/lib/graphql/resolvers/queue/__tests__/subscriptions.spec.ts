@@ -6,6 +6,7 @@ import { expect, vi } from "vitest";
 import { it as baseIt } from "#__tests__/test-context.ts";
 import { ProcessMediaItemFlow } from "#message-queue/flows/process-media-item/process-media-item.schema.ts";
 import { removeJobTree } from "#message-queue/utilities/remove-job-tree.ts";
+import { logger } from "#utilities/logger/logger.ts";
 
 import { notifyQueueChanged } from "../utilities/queue-live-pollers.ts";
 
@@ -284,6 +285,41 @@ it("emits a job and its flow again when its queue is paused and resumed", async 
       },
     },
   });
+});
+
+it("reports an outage once, and logs it once", async ({
+  idleFlowQueue,
+  subscribe,
+}) => {
+  const warn = vi.spyOn(logger, "warn");
+  const { nextEvent } = await subscribe(QUEUES_LIVE, {});
+
+  await nextEvent();
+
+  // Closing the queue's connection makes every read of it fail.
+  await idleFlowQueue.close();
+
+  notifyQueueChanged(idleFlowQueue.name);
+
+  await expect(nextEvent()).resolves.toStrictEqual({
+    data: {
+      queuesLive: {
+        __typename: "QueueBackendUnavailable",
+        reason: expect.any(String),
+      },
+    },
+  });
+
+  notifyQueueChanged(idleFlowQueue.name);
+
+  await vi.waitFor(() => {
+    expect(warn).toHaveBeenCalledOnce();
+  });
+
+  expect(warn).toHaveBeenCalledWith(
+    expect.stringContaining("queues"),
+    expect.objectContaining({ err: expect.any(Error) }),
+  );
 });
 
 it("emits the jobs of a plugin queue", async ({

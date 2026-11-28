@@ -305,3 +305,38 @@ it("reads the interval each time it schedules a poll", async () => {
     vi.useRealTimers();
   }
 });
+
+it("reports each outage once to onUnavailable", async () => {
+  vi.useFakeTimers();
+
+  try {
+    const onUnavailable = vi.fn<(key: string, error: unknown) => void>();
+    const pollers = new LivePollers({
+      intervalMs: () => INTERVAL_MS,
+      onUnavailable,
+    });
+    const firstError = new Error("Connection is closed.");
+    const secondError = new Error("Connection refused");
+    const load = vi
+      .fn<Load>()
+      .mockRejectedValueOnce(firstError)
+      .mockRejectedValueOnce(firstError)
+      .mockResolvedValueOnce({ count: 1 })
+      .mockRejectedValueOnce(secondError)
+      .mockResolvedValue({ count: 1 });
+
+    const iterator = pollers.subscribe("key", null, load);
+
+    await vi.advanceTimersByTimeAsync(INTERVAL_MS * 4);
+
+    expect(load).toHaveBeenCalledTimes(5);
+    expect(onUnavailable.mock.calls).toStrictEqual([
+      ["key", firstError],
+      ["key", secondError],
+    ]);
+
+    await iterator.return?.();
+  } finally {
+    vi.useRealTimers();
+  }
+});
