@@ -4,7 +4,7 @@ export const tsDefinitionFiles = "**/*.{d.ts,d.mts,d.cts}";
 
 export const jsFiles = "**/*.{js,jsx,mjs,cjs,mjsx,cjsx}";
 
-export const jsxFiles = "**/*.{tsx,jsx,mtsx,mjsx,ctsx,cjsx}";
+export const reactFiles = "**/*.{tsx,jsx,mtsx,mjsx,ctsx,cjsx}";
 
 export const storybookFiles = "**/*.stories.{ts,tsx,mts,mtsx,cts,ctsx}";
 
