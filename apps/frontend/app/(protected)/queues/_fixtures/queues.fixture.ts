@@ -80,7 +80,7 @@ export const queueSummaries: readonly QueueSummary[] = [
   flow("download-item.rank-streams", [2, 0, 0, 1, 0, 2, 3702, 0]),
   flow("request-stream-link", [0, 0, 0, 1, 0, 1, 2910, 0]),
   flow("request-subtitles", [0, 0, 0, 0, 0, 2, 1876, 17], true),
-  flow("post-process-media-item", [5, 0, 0, 1, 0, 0, 3640, 0]),
+  flow("post-process-media-item", [0, 0, 0, 0, 0, 0, 0, 0]),
 
   sandboxed("map-items-to-files", [0, 0, 0, 1, 0, 2, 3655, 0]),
   sandboxed("parse-scrape-results", [6, 0, 0, 2, 0, 1, 6811, 0]),
