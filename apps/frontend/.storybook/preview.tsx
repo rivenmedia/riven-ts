@@ -19,6 +19,7 @@ import { themes } from "storybook/theming";
 import { i18n } from "#.storybook/i18n.ts";
 import { fontMono, fontSansSerif, fontSerif } from "#app/fonts.ts";
 import { Providers } from "#components/providers.tsx";
+import { resetLiveConnection } from "#components/providers/apollo-provider.tsx";
 import { getSessionHandler } from "#mocks/handlers/get-session.handler.ts";
 import { remoteAssetHandlers } from "#mocks/handlers/remote-assets.handler.ts";
 
@@ -191,6 +192,9 @@ export const preview = definePreview({
 
     // Clear the Apollo Client caches to prevent stale data between stories
     resetApolloClientSingletons();
+
+    // Start each story with a fresh graphql-ws client, so no connection state or retries carry over
+    resetLiveConnection();
 
     await resetMockGraphqlClient();
 
