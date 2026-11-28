@@ -74,7 +74,7 @@ const CHILD_STATE_ORDER: Partial<Record<JobState, number>> = {
 const childOrderOf = (state: JobState) => CHILD_STATE_ORDER[state] ?? 2;
 
 /** A queue that has metadata, or `undefined` for an unknown queue. */
-const findQueue = (name: string) =>
+export const findQueue = (name: string) =>
   queueMetadataRegistry.has(name) ? queueRegistry.get(name) : undefined;
 
 async function summariseQueue(
