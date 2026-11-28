@@ -84,7 +84,12 @@ test("saving keeps each edited setting", async ({ page }) => {
   await expect(page.getByRole("combobox", { name: "Log level" })).toHaveText(
     "debug",
   );
-  await expect(page.getByText("HDR", { exact: true })).toBeVisible();
+  // Just after the reload, React's not-yet-revealed copy of the streamed form
+  // can still sit hidden in `body`. Role locators skip it, but text and label
+  // locators don't, so the chip, which has no role, is scoped to `main`
+  await expect(
+    page.getByRole("main").getByText("HDR", { exact: true }),
+  ).toBeVisible();
   await expect(
     page.getByRole("spinbutton", { name: "Update interval" }),
   ).toHaveValue("120");
@@ -92,7 +97,7 @@ test("saving keeps each edited setting", async ({ page }) => {
     "Yes",
   );
   // The secret was left blank, so it's still unset
-  await expect(page.getByLabel("API key")).toHaveAttribute(
+  await expect(page.getByRole("textbox", { name: "API key" })).toHaveAttribute(
     "placeholder",
     "Not set",
   );
