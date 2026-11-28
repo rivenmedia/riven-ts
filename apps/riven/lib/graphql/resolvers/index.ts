@@ -11,6 +11,7 @@ import { ItemRequestResolver } from "./item-request/item-request.resolver.ts";
 import { MediaEntryResolver } from "./media-entry.resolver.ts";
 import { MediaItemResolver } from "./media-item/media-item.resolver.ts";
 import { MovieResolver } from "./movie.resolver.ts";
+import { QueueLiveResolver } from "./queue/queue-live.resolver.ts";
 import { QueuePluginResolver } from "./queue/queue-plugin.resolver.ts";
 import { QueueResolver } from "./queue/queue.resolver.ts";
 import { RankingProfileResolver } from "./ranking-profile/ranking-profile.resolver.ts";
@@ -43,5 +44,6 @@ export const resolvers = [
   SettingsResolver,
   RankingProfileResolver,
   QueueResolver,
+  QueueLiveResolver,
   QueuePluginResolver,
 ] as const satisfies Constructor<object>[];

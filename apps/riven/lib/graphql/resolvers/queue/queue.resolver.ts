@@ -1,6 +1,5 @@
 import { RequirePermissions } from "@repo/util-plugin-sdk";
 
-import { GraphQLError } from "graphql";
 import assert from "node:assert";
 import {
   Arg,
@@ -21,30 +20,17 @@ import { JobBatchResult } from "./types/job-batch-result.type.ts";
 import { QueueJobDetail } from "./types/queue-job-detail.type.ts";
 import { QueueJobPage } from "./types/queue-job-page.type.ts";
 import { QueueSummary } from "./types/queue-summary.type.ts";
-import { notifyQueueChanged } from "./utilities/live-poller.ts";
 import {
-  findQueue,
   loadJob,
   loadQueue,
   loadQueueJobs,
   loadQueues,
 } from "./utilities/load-queue-views.ts";
+import { notifyQueueChanged } from "./utilities/queue-live-pollers.ts";
+import { requireQueue } from "./utilities/require-queue.ts";
 import { JOB_IS_RUNNING, runJobBatch } from "./utilities/run-job-batch.ts";
 
 import type { Permissions } from "@repo/util-auth/access-control";
-
-/** A queue that has metadata, or a `NOT_FOUND` error for an unknown queue. */
-function requireQueue(name: string) {
-  const queue = findQueue(name);
-
-  if (!queue) {
-    throw new GraphQLError(`Unknown queue "${name}"`, {
-      extensions: { code: "NOT_FOUND" },
-    });
-  }
-
-  return queue;
-}
 
 /** The summary of a queue after an action on it, which tells the live pages first. */
 async function summariseChangedQueue(name: string) {

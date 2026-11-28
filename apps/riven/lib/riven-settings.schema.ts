@@ -107,6 +107,11 @@ export const RivenSettings = z.object({
   shutdownTimeoutSeconds: json(z.int().positive())
     .default(30)
     .describe("The timeout in seconds for shutting down the application."),
+  queueLivePollIntervalSeconds: json(z.int().positive())
+    .default(2)
+    .describe(
+      "How often, in seconds, open queue pages check Redis for changes. Raise it on low-powered hardware.",
+    ),
   rankingConfigPath: z
     .string()
     .default("./riven-ranking-config.json")
