@@ -1,7 +1,7 @@
 import { gql } from "@apollo/client";
 import { Queue } from "bullmq";
 import { setTimeout } from "node:timers/promises";
-import { expect, vi } from "vitest";
+import { expect, onTestFinished, vi } from "vitest";
 
 import { it as baseIt } from "#__tests__/test-context.ts";
 import { ProcessMediaItemFlow } from "#message-queue/flows/process-media-item/process-media-item.schema.ts";
@@ -671,6 +671,10 @@ it("lists a plugin's fetch queue and resolves its jobs in a flow", async ({
   const fetchQueueName = `@repo/plugin-test-TestAPI-${task.id}-fetch-queue`;
   const fetchQueue = new Queue(fetchQueueName, {
     connection: { url: settings.redisUrl },
+  });
+
+  onTestFinished(async () => {
+    await fetchQueue.close();
   });
 
   registerExternalQueue(fetchQueue, {
