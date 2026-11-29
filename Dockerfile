@@ -8,7 +8,7 @@ ARG HOME=/app
 ARG NODE_VERSION=24.22.1
 # Shared by the build and runtime stages, as the native modules built in the
 # former need the same glibc in the latter
-ARG DEBIAN_RELEASE=bookworm
+ARG DEBIAN_RELEASE=trixie
 ARG TURBO_VERSION=2.11.4
 ARG PNPM_VERSION=12.22.0
 ARG PNPM_HOME=${HOME}/.local/share/pnpm
@@ -178,7 +178,7 @@ FROM node:${NODE_VERSION}-${DEBIAN_RELEASE}-slim AS node-runtime
 # The runner is Debian-based rather than Alpine: the frontend's image resizing
 # (`sharp`) fails silently on Alpine, falling back to the largest image in the
 # srcset, and the native modules are built against glibc in the stages above.
-FROM debian:${DEBIAN_RELEASE}-slim AS runner
+FROM debian:trixie-slim AS runner
 
     LABEL name="Riven TS" \
           description="Riven(TS) Media Server, with its frontend" \
@@ -200,9 +200,10 @@ FROM debian:${DEBIAN_RELEASE}-slim AS runner
     # - `fuse3` provides the setuid `fusermount` that the VFS's bundled libfuse mounts with, as
     #   Riven doesn't run as root. Debian ships it for FUSE 2 compatibility; `fuse` is only a
     #   transitional package. The build fails if it isn't setuid, as the VFS couldn't mount.
+    # - `libfuse2` provides `libfuse.so.2`, which the VFS's native module links against at runtime
     # - `tini` runs as PID 1, reaping orphaned processes and passing signals to the entrypoint
     RUN apt-get update && \
-        apt-get install -y --no-install-recommends fuse3 tini && \
+        apt-get install -y --no-install-recommends fuse3 libfuse2 tini && \
         rm -rf /var/lib/apt/lists/* && \
         test -u "$(readlink -f "$(command -v fusermount)")"
 
