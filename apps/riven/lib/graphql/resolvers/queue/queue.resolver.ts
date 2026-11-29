@@ -1,5 +1,6 @@
 import { RequirePermissions } from "@repo/util-plugin-sdk";
 
+import { GraphQLError } from "graphql";
 import assert from "node:assert";
 import {
   Arg,
@@ -16,11 +17,14 @@ import { removeJobTree } from "#message-queue/utilities/remove-job-tree.ts";
 
 import { CleanableJobState } from "./types/enums/cleanable-job-state.enum.ts";
 import { JobState } from "./types/enums/job-state.enum.ts";
+import { ThroughputRange } from "./types/enums/throughput-range.enum.ts";
 import { JobBatchResult } from "./types/job-batch-result.type.ts";
 import { QueueJobDetail } from "./types/queue-job-detail.type.ts";
 import { QueueJobPage } from "./types/queue-job-page.type.ts";
 import { QueueSummary } from "./types/queue-summary.type.ts";
+import { QueueThroughput } from "./types/queue-throughput.type.ts";
 import {
+  listQueues,
   loadJob,
   loadQueue,
   loadQueueJobs,
@@ -29,6 +33,7 @@ import {
 import { notifyQueueChanged } from "./utilities/queue-live-pollers.ts";
 import { requireQueue } from "./utilities/require-queue.ts";
 import { JOB_IS_RUNNING, runJobBatch } from "./utilities/run-job-batch.ts";
+import { loadThroughput } from "./utilities/throughput/load-throughput.ts";
 
 import type { Permissions } from "@repo/util-auth/access-control";
 
@@ -86,6 +91,43 @@ export class QueueResolver {
     @Arg("jobId", () => ID) jobId: string,
   ) {
     return loadJob(em, queueName, jobId);
+  }
+
+  @Query(() => QueueThroughput, {
+    description:
+      "Counts the jobs that completed and failed over a time range. Without a queue name, sums every queue that `queues` lists.",
+  })
+  public async queueThroughput(
+    @Arg("queueName", () => ID, {
+      nullable: true,
+      description: "The queue to count, or `null` for every listed queue.",
+    })
+    queueName: string | null | undefined,
+    @Arg("range", () => ThroughputRange, {
+      nullable: true,
+      description:
+        "The time range to count. Without one, or with one the retention doesn't cover, the longest range it covers is used.",
+    })
+    range: ThroughputRange | null | undefined,
+  ) {
+    const queues =
+      queueName === null || queueName === undefined
+        ? listQueues().map(({ queue }) => queue)
+        : [requireQueue(queueName)];
+
+    try {
+      return await loadThroughput(queues, range ?? null);
+    } catch (error) {
+      // Imported here rather than with this module, as the schema generation script
+      // runs without the settings.
+      const { logger } = await import("#utilities/logger/logger.ts");
+
+      logger.error("The queue throughput can't be read", { err: error });
+
+      throw new GraphQLError("Queue data is unavailable", {
+        extensions: { code: "QUEUE_BACKEND_UNAVAILABLE" },
+      });
+    }
   }
 
   @RequirePermissions({ queue: ["manage"] })
