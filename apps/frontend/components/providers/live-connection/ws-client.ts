@@ -4,6 +4,7 @@ import { maxReconnectAttempts } from "./connection-reducer.ts";
 import {
   createConnectionStore,
   registerConnectionStore,
+  retryWaitUnlessGivenUp,
   shouldRetryConnection,
 } from "./connection-store.ts";
 
@@ -36,6 +37,7 @@ export function getWsClient() {
         url: wsUrl.toString(),
         retryAttempts: maxReconnectAttempts,
         shouldRetry: shouldRetryConnection,
+        retryWait: retryWaitUnlessGivenUp,
         on: store.on,
       }),
       store,

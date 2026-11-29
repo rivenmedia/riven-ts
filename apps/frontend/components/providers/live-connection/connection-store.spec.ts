@@ -4,6 +4,7 @@ import { expect, it, vi } from "vitest";
 import { maxReconnectAttempts } from "./connection-reducer.ts";
 import {
   createConnectionStore,
+  retryWaitUnlessGivenUp,
   shouldRetryConnection,
 } from "./connection-store.ts";
 
@@ -193,3 +194,55 @@ it.for([
     expect(shouldRetryConnection(errorOrCloseEvent)).toBe(expected);
   },
 );
+
+it("reads a single attempt after giving up as a fresh connection", () => {
+  const store = createConnectionStore();
+
+  store.on.connecting(false);
+  connect(store);
+
+  for (let retry = 0; retry < 5; retry += 1) {
+    store.on.closed(closeEvent(1006));
+    store.on.connecting(true);
+  }
+
+  store.on.closed(closeEvent(1006));
+  // graphql-ws still counts it as a retry, as it only resets its count on a connection
+  store.on.connecting(true);
+
+  expect(store.getSnapshot()).toStrictEqual({
+    status: "connecting",
+    reconnectAttempts: 0,
+    maxReconnectAttempts: 5,
+  });
+
+  store.on.closed(closeEvent(1006));
+
+  expect(store.getSnapshot().status).toBe("disconnected");
+});
+
+it("waits graphql-ws's backoff before a retry, but not once it has given up", async () => {
+  vi.useFakeTimers();
+  vi.spyOn(Math, "random").mockReturnValue(0);
+
+  const waits = [2, 5].map((retries) => {
+    const state = { done: false };
+
+    void retryWaitUnlessGivenUp(retries).then(() => {
+      state.done = true;
+    });
+
+    return state;
+  });
+
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(waits.map(({ done }) => done)).toStrictEqual([false, true]);
+
+  await vi.advanceTimersByTimeAsync(4300);
+
+  expect(waits.map(({ done }) => done)).toStrictEqual([true, true]);
+
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});

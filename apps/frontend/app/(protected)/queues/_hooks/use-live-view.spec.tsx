@@ -1,5 +1,9 @@
-import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client";
-import { CombinedGraphQLErrors } from "@apollo/client/errors";
+import {
+  ApolloClient,
+  ApolloLink,
+  CombinedGraphQLErrors,
+  InMemoryCache,
+} from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createClient } from "graphql-ws";
@@ -417,11 +421,20 @@ it("doesn't subscribe again while paused", async () => {
   expect(harness.subscriberCount).toBe(1);
 });
 
+/** The server's view, which the tests tell apart from any snapshot by identity. */
+const serverJobPage: JobPage = {
+  jobs: [],
+  page: 1,
+  pageCount: 1,
+  total: 0,
+  pageSize: 25,
+};
+
 const useQueueJobsLiveView = ({ page }: { page: number }) =>
   useLiveView({
     subscription: QUEUE_JOBS_LIVE,
     variables: { queueName: "process-media-item", state: "COMPLETED", page },
-    initial: undefined as JobPage | undefined,
+    initial: serverJobPage,
     serverNow,
     paused: false,
     select: ({ queueJobsLive }) =>
@@ -444,12 +457,35 @@ it("goes back to the server's view when the variables change", async () => {
 
   await harness.send(toQueueJobsLiveResult(queue, jobPage));
 
-  expect(result.current.value?.jobs.map(({ id }) => id)).toStrictEqual(
+  expect(result.current.value.jobs.map(({ id }) => id)).toStrictEqual(
     jobPage.jobs.map(({ id }) => id),
   );
 
   rerender({ page: 2 });
 
-  expect(result.current.value).toBeUndefined();
+  expect(result.current.value).toBe(serverJobPage);
   expect(result.current.liveStatus.lastUpdatedAt).toBe(serverNow);
+});
+
+it("forgets a GraphQL error once the variables change", async () => {
+  const harness = createLiveHarness();
+  const { result, rerender } = renderHook(useQueueJobsLiveView, {
+    wrapper: harness.wrapper,
+    initialProps: { page: 1 },
+  });
+
+  await harness.fail(
+    new CombinedGraphQLErrors({ errors: [{ message: "Queue not found" }] }),
+  );
+
+  expect(result.current.liveStatus.connectionStatus).toBe("error");
+
+  rerender({ page: 2 });
+
+  expect(result.current.liveStatus.connectionStatus).toBe("connected");
+
+  // Back on the first page, the old error doesn't come back with it
+  rerender({ page: 1 });
+
+  expect(result.current.liveStatus.connectionStatus).toBe("connected");
 });

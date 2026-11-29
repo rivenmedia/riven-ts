@@ -1,4 +1,4 @@
-import { CombinedGraphQLErrors } from "@apollo/client/errors";
+import { CombinedGraphQLErrors } from "@apollo/client";
 import { useSubscription } from "@apollo/client/react";
 import { DateTime } from "luxon";
 import { useEffect, useState } from "react";
@@ -78,13 +78,13 @@ export function useLiveView<
   const key = JSON.stringify(variables);
   const [last, setLast] = useState<LastEmission<TValue>>();
   const [ended, setEnded] = useState<EndedSubscription>();
-  const [wasPaused, setWasPaused] = useState(paused);
+  const [subscribedTo, setSubscribedTo] = useState({ key, paused });
 
-  // Resuming subscribes afresh, so whatever ended before the pause no longer applies
-  if (paused !== wasPaused) {
-    setWasPaused(paused);
+  // New variables, or resuming, subscribe afresh, so whatever ended before no longer applies
+  if (key !== subscribedTo.key || paused !== subscribedTo.paused) {
+    setSubscribedTo({ key, paused });
 
-    if (!paused) {
+    if (key !== subscribedTo.key || !paused) {
       setEnded(undefined);
     }
   }

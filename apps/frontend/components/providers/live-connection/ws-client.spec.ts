@@ -1,5 +1,6 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 
+import { getConnectionStore } from "./connection-store.ts";
 import { getWsClient, resetLiveConnection } from "./ws-client.ts";
 
 /** graphql-ws waits 1000 ms plus 300 to 3000 ms of jitter before its first retry. With no jitter, that's 1300 ms. */
@@ -47,4 +48,150 @@ it("ignores the old client's abandoned connection attempt when reset during a re
   });
 
   expect(unhandledRejections).toStrictEqual([]);
+});
+
+/** A WebSocket that can't reach Riven, or, once `isRivenUp`, one that Riven accepts. */
+const createFakeSockets = () => {
+  const state = { isRivenUp: false, opened: 0 };
+
+  class FakeWebSocket {
+    public static readonly CONNECTING = 0;
+
+    public static readonly OPEN = 1;
+
+    public static readonly CLOSING = 2;
+
+    public static readonly CLOSED = 3;
+
+    public readyState = FakeWebSocket.CONNECTING;
+
+    public protocol = "graphql-transport-ws";
+
+    public onopen: (() => void) | null = null;
+
+    public onclose: ((event: CloseEvent) => void) | null = null;
+
+    public onerror: ((event: Event) => void) | null = null;
+
+    public onmessage: ((event: { data: string }) => void) | null = null;
+
+    public constructor() {
+      state.opened += 1;
+
+      setTimeout(() => {
+        if (state.isRivenUp) {
+          this.readyState = FakeWebSocket.OPEN;
+          this.onopen?.();
+        } else {
+          this.readyState = FakeWebSocket.CLOSED;
+          this.onclose?.(new CloseEvent("close", { code: 1006 }));
+        }
+      }, 0);
+    }
+
+    public send(data: string) {
+      if ((JSON.parse(data) as { type: string }).type === "connection_init") {
+        setTimeout(() => {
+          this.onmessage?.({
+            data: JSON.stringify({ type: "connection_ack" }),
+          });
+        }, 0);
+      }
+    }
+
+    public close() {
+      this.readyState = FakeWebSocket.CLOSED;
+    }
+  }
+
+  return { state, FakeWebSocket };
+};
+
+/** Subscribes, as Apollo does, and reports whether the subscription ended with an error. */
+const subscribe = (client: NonNullable<ReturnType<typeof getWsClient>>) => {
+  const result = { failed: false };
+
+  client.subscribe(
+    { query: "subscription { ping }" },
+    {
+      next: () => undefined,
+      error: () => {
+        result.failed = true;
+      },
+      complete: () => undefined,
+    },
+  );
+
+  return result;
+};
+
+it("makes one attempt straight away when subscribed again after giving up", async () => {
+  vi.useFakeTimers();
+  vi.spyOn(Math, "random").mockReturnValue(0);
+
+  const { state, FakeWebSocket } = createFakeSockets();
+
+  vi.stubGlobal("location", new URL("http://riven.test/"));
+  vi.stubGlobal("WebSocket", FakeWebSocket);
+
+  onTestFinished(() => {
+    resetLiveConnection();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const client = getWsClient();
+
+  expect.assert(client);
+
+  const store = getConnectionStore(client);
+
+  expect.assert(store);
+
+  // The first attempt and 5 retries, with graphql-ws's backoff of 2^n s (plus 300 ms of jitter) before each retry
+  const firstSubscription = subscribe(client);
+
+  await vi.advanceTimersByTimeAsync(70_000);
+
+  expect(firstSubscription.failed).toBe(true);
+  expect(state.opened).toBe(6);
+  expect(store.getSnapshot()).toMatchObject({
+    status: "disconnected",
+    reconnectAttempts: 5,
+  });
+
+  // The page subscribes again once its own delay is over: graphql-ws must try straight away, and only once
+  const statuses: string[] = [];
+
+  store.subscribe(() => {
+    const { status, reconnectAttempts } = store.getSnapshot();
+
+    statuses.push(`${status} ${reconnectAttempts.toString()}`);
+  });
+
+  const secondSubscription = subscribe(client);
+
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(state.opened).toBe(7);
+
+  await vi.advanceTimersByTimeAsync(60_000);
+
+  expect(secondSubscription.failed).toBe(true);
+  expect(state.opened).toBe(7);
+  expect(statuses).toStrictEqual(["connecting 0", "disconnected 0"]);
+
+  // Riven is back: the next attempt connects, and graphql-ws counts its retries afresh
+  state.isRivenUp = true;
+
+  subscribe(client);
+
+  await vi.advanceTimersByTimeAsync(100);
+
+  expect(state.opened).toBe(8);
+  expect(store.getSnapshot()).toMatchObject({
+    status: "connected",
+    reconnectAttempts: 0,
+  });
 });
