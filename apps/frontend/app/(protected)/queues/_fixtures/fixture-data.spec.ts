@@ -11,11 +11,15 @@ import {
 
 import type { FlowNode } from "../_types/job-queue.ts";
 
-it("has 32 queues with unique names", () => {
+it("has 33 queues with unique names", () => {
   const names = getQueues().map((queue) => queue.name);
 
-  expect(names).toHaveLength(32);
-  expect(new Set(names).size).toBe(32);
+  expect(names).toHaveLength(33);
+  expect(new Set(names).size).toBe(33);
+});
+
+it("has 1 fetch queue", () => {
+  expect(getQueues().filter((queue) => queue.kind === "fetch")).toHaveLength(1);
 });
 
 it("has 19 plugin queues", () => {

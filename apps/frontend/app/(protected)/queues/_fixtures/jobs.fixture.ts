@@ -185,6 +185,8 @@ const PARENT_QUEUES: Readonly<Record<string, string>> = {
   "map-items-to-files": "download-item",
   "parse-scrape-results": "scrape-item",
   "validate-torrent-files": "download-item.find-valid-torrent",
+  "@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue":
+    "riven.media-item.scrape.requested.plugin[stremthru]",
 };
 
 const PLUGIN_EVENT_PARENTS: readonly (readonly [string, string])[] = [
@@ -217,6 +219,7 @@ const getParentQueueName = (queue: QueueSummary) => {
 };
 
 const hasMediaItem = (queue: QueueSummary) =>
+  queue.kind !== "fetch" &&
   queue.name !== "request-content-services" &&
   !(queue.kind === "plugin" && queue.name.includes("content-service."));
 
@@ -262,10 +265,21 @@ function getGeneratedParentId(parentQueueName: string, index: number) {
   );
 }
 
-const getNonMediaJobName = (queue: QueueSummary) =>
-  queue.kind === "plugin"
-    ? `${queue.plugin.displayName} content request`
-    : "Scheduled content service run";
+function getNonMediaJobName(queue: QueueSummary) {
+  switch (queue.kind) {
+    case "plugin": {
+      return `${queue.plugin.displayName} content request`;
+    }
+    case "fetch": {
+      // The SDK names a fetch job by its request's cache key
+      return "GET https://stremthru.example/v0/torz/search";
+    }
+    case "flow":
+    case "sandboxed": {
+      return "Scheduled content service run";
+    }
+  }
+}
 
 /** A deterministic job: the same arguments always build the same summary. */
 export function generateJobSummary(

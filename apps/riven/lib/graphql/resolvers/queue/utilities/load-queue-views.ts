@@ -120,7 +120,10 @@ async function summariseQueue(
       completed: counts["completed"] ?? 0,
       paused: counts["paused"] ?? 0,
     },
-    plugin: metadata.kind === "plugin" ? { id: metadata.pluginId } : undefined,
+    plugin:
+      metadata.kind === "plugin" || metadata.kind === "fetch"
+        ? { id: metadata.pluginId }
+        : undefined,
   };
 }
 

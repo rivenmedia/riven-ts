@@ -20,7 +20,7 @@ export class QueueSummary {
 
   @Field(() => QueuePlugin, {
     nullable: true,
-    description: "Set for plugin queues only.",
+    description: "Set for plugin and fetch queues only.",
   })
   public plugin?: QueuePlugin | undefined;
 }

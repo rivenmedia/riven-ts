@@ -1,4 +1,5 @@
 import { gql } from "@apollo/client";
+import { Queue } from "bullmq";
 import { setTimeout } from "node:timers/promises";
 import { expect, vi } from "vitest";
 
@@ -647,6 +648,63 @@ it("returns the last 500 log lines", async ({ execute, idleFlowQueue }) => {
   expect(queueJob?.logs.total).toBe(600);
   expect(queueJob?.logs.lines).toHaveLength(500);
   expect(queueJob?.logs.lines.at(-1)).toBe("line 600");
+});
+
+it("lists a plugin's fetch queue and resolves its jobs in a flow", async ({
+  createPluginWorker,
+  execute,
+  task,
+}) => {
+  const { registerExternalQueue } =
+    await import("#message-queue/utilities/register-external-queue.ts");
+  const { settings } = await import("#utilities/settings.ts");
+
+  const { queue: pluginQueue, worker } = createPluginWorker(
+    PLUGIN_EVENT,
+    "@repo/plugin-test",
+    vi.fn(),
+  );
+
+  await worker.close();
+
+  const fetchQueueName = `@repo/plugin-test-TestAPI-${task.id}-fetch-queue`;
+  const fetchQueue = new Queue(fetchQueueName, {
+    connection: { url: settings.redisUrl },
+  });
+
+  registerExternalQueue(fetchQueue, {
+    kind: "fetch",
+    pluginId: "@repo/plugin-test",
+  });
+
+  const { job: root, children = [] } = await flow.add({
+    name: "hook",
+    queueName: pluginQueue.name,
+    children: [{ name: "fetch", queueName: fetchQueueName }],
+  });
+
+  const fetchJob = children[0]?.job;
+
+  expect.assert(root.id);
+  expect.assert(fetchJob?.id);
+
+  const [{ queue }, { queueJob }] = await Promise.all([
+    execute(QUEUE, { name: fetchQueueName }),
+    execute(QUEUE_JOB, { queueName: fetchQueueName, jobId: fetchJob.id }),
+  ]);
+
+  expect(queue).toStrictEqual({
+    name: fetchQueueName,
+    kind: "FETCH",
+    plugin: { id: "@repo/plugin-test" },
+  });
+  expect(queueJob?.id).toBe(fetchJob.id);
+  expect(
+    queueJob?.flow.map(({ id, queueName }) => ({ id, queueName })),
+  ).toStrictEqual([
+    { id: root.id, queueName: pluginQueue.name },
+    { id: fetchJob.id, queueName: fetchQueueName },
+  ]);
 });
 
 it("returns null for an unknown job", async ({ execute, idleFlowQueue }) => {

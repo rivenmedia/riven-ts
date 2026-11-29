@@ -4,6 +4,7 @@ export const QueueKind = {
   FLOW: "flow",
   SANDBOXED: "sandboxed",
   PLUGIN: "plugin",
+  FETCH: "fetch",
 } as const;
 
 export type QueueKind = (typeof QueueKind)[keyof typeof QueueKind];

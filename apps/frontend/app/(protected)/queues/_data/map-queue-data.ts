@@ -87,6 +87,17 @@ export function toQueueSummary(queue: QueueSummaryFragment): QueueSummary {
         plugin: { id: queue.plugin.id, displayName: queue.plugin.displayName },
       };
     }
+    case "FETCH": {
+      if (!queue.plugin) {
+        throw new Error(`Fetch queue ${queue.name} has no plugin`);
+      }
+
+      return {
+        ...base,
+        kind: "fetch",
+        plugin: { id: queue.plugin.id, displayName: queue.plugin.displayName },
+      };
+    }
   }
 }
 

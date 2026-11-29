@@ -5,12 +5,14 @@ import {
   mediaItemDetailsPath,
   toFlowTree,
   toJobSummary,
+  toQueueSummary,
 } from "./map-queue-data.ts";
 
 import type {
   JobFlowEntryFragment,
   JobMediaItemFragment,
   QueueJobFragment,
+  QueueSummaryFragment,
 } from "./queue-fragments.typegen.ts";
 
 const severanceEpisode = () =>
@@ -200,4 +202,54 @@ it("titles an episode by its show, with the season and episode", () => {
     subtitle: "Season 2, episode 7",
     detailsPath: "/details/media/show/s1/seasons/2/episodes/7",
   });
+});
+
+const fetchQueueSummary = (overrides: Partial<QueueSummaryFragment> = {}) =>
+  ({
+    __typename: "QueueSummary",
+    name: "@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue",
+    kind: "FETCH",
+    isPaused: false,
+    plugin: {
+      __typename: "QueuePlugin",
+      id: "@repo/plugin-stremthru",
+      displayName: "StremThru",
+    },
+    counts: {
+      __typename: "JobCounts",
+      waiting: 1,
+      prioritized: 0,
+      waitingChildren: 0,
+      active: 2,
+      delayed: 0,
+      failed: 0,
+      completed: 40,
+      paused: 0,
+    },
+    ...overrides,
+  }) satisfies QueueSummaryFragment;
+
+it("maps a fetch queue with the plugin it serves", () => {
+  expect(toQueueSummary(fetchQueueSummary())).toStrictEqual({
+    kind: "fetch",
+    name: "@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue",
+    isPaused: false,
+    counts: {
+      waiting: 1,
+      prioritized: 0,
+      "waiting-children": 0,
+      active: 2,
+      delayed: 0,
+      failed: 0,
+      completed: 40,
+      paused: 0,
+    },
+    plugin: { id: "@repo/plugin-stremthru", displayName: "StremThru" },
+  });
+});
+
+it("refuses a fetch queue without its plugin", () => {
+  expect(() => toQueueSummary(fetchQueueSummary({ plugin: null }))).toThrow(
+    "Fetch queue @repo/plugin-stremthru-StremThruTorzAPI-fetch-queue has no plugin",
+  );
 });

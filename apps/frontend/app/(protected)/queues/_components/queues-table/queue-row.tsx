@@ -71,6 +71,9 @@ export function QueueRow({ queue, locale, indented = false }: QueueRowProps) {
           >
             {getQueueDisplayName(queue.name)}
           </Link>
+          {queue.kind === "fetch" ? (
+            <Badge variant="secondary">Fetch queue</Badge>
+          ) : null}
           {queue.isPaused ? <Badge variant="outline">Paused</Badge> : null}
         </div>
       </TableCell>

@@ -23,10 +23,17 @@ export interface PluginQueueSummary extends QueueSummaryBase {
   plugin: { id: string; displayName: string };
 }
 
+/** The queue of HTTP requests that one of a plugin's data sources makes. */
+export interface FetchQueueSummary extends QueueSummaryBase {
+  kind: "fetch";
+  plugin: { id: string; displayName: string };
+}
+
 export type QueueSummary =
   | FlowQueueSummary
   | SandboxedQueueSummary
-  | PluginQueueSummary;
+  | PluginQueueSummary
+  | FetchQueueSummary;
 
 export interface JobMediaItem {
   title: string;

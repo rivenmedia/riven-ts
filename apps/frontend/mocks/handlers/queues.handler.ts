@@ -48,6 +48,7 @@ const queueKinds = {
   flow: "FLOW",
   sandboxed: "SANDBOXED",
   plugin: "PLUGIN",
+  fetch: "FETCH",
 } as const satisfies Record<QueueSummary["kind"], QueueSummaryFragment["kind"]>;
 
 const delayReasons = {
@@ -67,7 +68,7 @@ export const toQueueSummaryResult = (
   kind: queueKinds[queue.kind],
   isPaused: queue.isPaused,
   plugin:
-    queue.kind === "plugin"
+    queue.kind === "plugin" || queue.kind === "fetch"
       ? { __typename: "QueuePlugin", ...queue.plugin }
       : null,
   counts: {
