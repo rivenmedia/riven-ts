@@ -14,7 +14,8 @@ export interface JobStateTabsProps {
   counts: JobCounts;
   currentState: JobState;
   /** The throughput range in use, which the links keep. */
-  throughputRange: ThroughputRange;
+  /** Kept in the links. Left out for a queue with no throughput. */
+  throughputRange?: ThroughputRange | undefined;
   locale: string;
 }
 

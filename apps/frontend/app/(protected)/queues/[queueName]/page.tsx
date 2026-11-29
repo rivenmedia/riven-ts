@@ -50,7 +50,10 @@ export default async function QueueRoute({
   const state = parseJobStateParam(stateParam);
   const [jobPage, throughput] = await Promise.all([
     getJobs(queue.name, state, parsePageParam(pageParam)),
-    getThroughput(queue.name, parseRangeParam(rangeParam)),
+    // Fetch queues record no throughput
+    queue.kind === "fetch"
+      ? undefined
+      : getThroughput(queue.name, parseRangeParam(rangeParam)),
   ]);
 
   return (

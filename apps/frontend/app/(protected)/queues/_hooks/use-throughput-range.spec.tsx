@@ -43,7 +43,7 @@ const navigateTo = (url: string) => {
   return replace;
 };
 
-const renderRange = (initial: ThroughputResult) => {
+const renderRange = (initial: ThroughputResult | undefined) => {
   // Never answers, as no test here waits for a refetch
   const client = new ApolloClient({
     cache: new InMemoryCache(),
@@ -96,4 +96,37 @@ it("replaces the URL with the new range, keeping the other params", () => {
     "/queues/q?state=failed&page=2&range=7d",
     { scroll: false },
   );
+});
+
+it("drops ?range= when the range changes back to the default", () => {
+  const replace = navigateTo("/queues/q?state=failed&range=7d");
+  const { result } = renderRange(sampleThroughput({ range: "7d" }));
+
+  act(() => {
+    result.current.changeRange("24h");
+  });
+
+  expect(replace).toHaveBeenCalledExactlyOnceWith("/queues/q?state=failed", {
+    scroll: false,
+  });
+});
+
+it("leaves a bare path when the default range is the only param", () => {
+  const replace = navigateTo("/queues?range=7d");
+  const { result } = renderRange(sampleThroughput({ range: "7d" }));
+
+  act(() => {
+    result.current.changeRange("24h");
+  });
+
+  expect(replace).toHaveBeenCalledExactlyOnceWith("/queues", { scroll: false });
+});
+
+it("has no throughput, and no range in use, without an initial result", () => {
+  navigateTo("/queues/q?range=7d");
+
+  const { result } = renderRange(undefined);
+
+  expect(result.current.throughput).toBeUndefined();
+  expect(result.current.rangeInUse).toBeUndefined();
 });

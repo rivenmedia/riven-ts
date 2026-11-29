@@ -60,8 +60,8 @@ export interface QueuePageProps {
   queue: QueueSummary;
   state: JobState;
   jobPage: JobPage;
-  /** This queue's throughput. */
-  throughput: ThroughputResult;
+  /** This queue's throughput. `undefined` for a fetch queue, which records none. */
+  throughput: ThroughputResult | undefined;
   /** Whether the reader holds the queue manage permission. */
   canManage: boolean;
   /** ISO 8601. The server's time when it rendered the page. Relative times and durations start from it. */
@@ -346,14 +346,16 @@ export function QueuePage({
           onResume={handleResume}
         />
       ) : null}
-      <ThroughputChart
-        variant="queue"
-        result={throughput}
-        range={shownRange}
-        onRangeChange={changeRange}
-        isRangePending={isRangePending}
-        locale={locale}
-      />
+      {throughput === undefined ? null : (
+        <ThroughputChart
+          variant="queue"
+          result={throughput}
+          range={shownRange}
+          onRangeChange={changeRange}
+          isRangePending={isRangePending}
+          locale={locale}
+        />
+      )}
       <section
         ref={jobsRegionRef}
         aria-label="Jobs"

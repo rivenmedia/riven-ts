@@ -239,6 +239,26 @@ PluginQueue.test("Uses the plugin queue's display name", async ({ canvas }) => {
   ).toBeVisible();
 });
 
+export const FetchQueue = meta.story({
+  args: {
+    ...props("@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue", "waiting"),
+    // Fetch queues record no throughput, so the server page sends none
+    throughput: undefined,
+  },
+});
+
+FetchQueue.test("Shows no throughput chart", async ({ canvas }) => {
+  await expect(
+    canvas.getByRole("heading", { level: 1, name: /StremThru/u }),
+  ).toBeVisible();
+  await expect(
+    canvas.queryByRole("region", { name: "Throughput for this queue" }),
+  ).not.toBeInTheDocument();
+  await expect(
+    canvas.queryByText("Nothing recorded yet"),
+  ).not.toBeInTheDocument();
+});
+
 export const PausedQueue = meta.story({
   args: props("request-subtitles", "paused"),
 });

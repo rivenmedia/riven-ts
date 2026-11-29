@@ -72,17 +72,20 @@ export function QueuesOverviewPage({
           onUpdatesPausedChange={setIsUpdatesPaused}
         />
       </header>
+      {/* Outside the live region: it refetches over HTTP, so a socket outage doesn't make it stale */}
+      {throughput === undefined ? null : (
+        <ThroughputChart
+          variant="overview"
+          result={throughput}
+          range={shownRange}
+          onRangeChange={changeRange}
+          isRangePending={isRangePending}
+          locale={locale}
+        />
+      )}
       <LiveDataRegion status={liveStatus} locale={locale}>
         <div className="flex flex-col gap-6">
           <QueueTotals queues={queues} locale={locale} />
-          <ThroughputChart
-            variant="overview"
-            result={throughput}
-            range={shownRange}
-            onRangeChange={changeRange}
-            isRangePending={isRangePending}
-            locale={locale}
-          />
           <QueuesTable queues={queues} locale={locale} />
         </div>
       </LiveDataRegion>

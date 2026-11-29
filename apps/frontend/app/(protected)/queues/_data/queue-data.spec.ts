@@ -212,7 +212,7 @@ it("returns unavailable and logs the error when Riven can't reach Redis", async 
 
   expect(logError).toHaveBeenCalledExactlyOnceWith(
     "Failed to fetch the queue throughput",
-    expect.objectContaining({ message: "Connection is closed." }),
+    expect.objectContaining({ message: "Queue data is unavailable" }),
   );
 });
 

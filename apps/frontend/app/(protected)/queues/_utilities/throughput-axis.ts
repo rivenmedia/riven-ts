@@ -22,6 +22,15 @@ const tickRules = {
   "30d": (start: DateTime) => start.hour < 4 && start.day % 4 === 1,
 } as const satisfies Record<ThroughputRange, (start: DateTime) => boolean>;
 
+/** How many slots normally lie between two ticks. */
+const tickSpacing = {
+  "1h": 10,
+  "24h": 16,
+  "7d": 24,
+  "14d": 24,
+  "30d": 24,
+} as const satisfies Record<ThroughputRange, number>;
+
 /** Whether a range's slots are short enough to name by their time alone. */
 const isTimeOfDayRange = (range: ThroughputRange) =>
   range === "1h" || range === "24h";
@@ -39,9 +48,22 @@ export function tickIndexes(
   range: ThroughputRange,
   zone: string,
 ) {
-  return slots.flatMap((slot, index) =>
-    tickRules[range](DateTime.fromISO(slot.start, { zone })) ? [index] : [],
-  );
+  const minGap = tickSpacing[range] / 2;
+  const indexes: number[] = [];
+
+  for (const [index, slot] of slots.entries()) {
+    const previous = indexes.at(-1);
+
+    // Month ends break the pattern, such as 31 Oct then 1 Nov, so a tick that crowds the last one is skipped
+    if (
+      tickRules[range](DateTime.fromISO(slot.start, { zone })) &&
+      (previous === undefined || index - previous > minGap)
+    ) {
+      indexes.push(index);
+    }
+  }
+
+  return indexes;
 }
 
 /** A tick's label: "14:00" for the hour and 24 hour ranges, "Sun 29" for 7 days, and "29 Nov" for longer. */

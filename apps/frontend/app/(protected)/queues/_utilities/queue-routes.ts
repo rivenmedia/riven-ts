@@ -7,7 +7,11 @@ import type { Route } from "next";
 /** The queue page's URL. The default page and range stay out of it. */
 export function queueHref(
   queueName: string,
-  options: { state?: JobState; page?: number; range?: ThroughputRange } = {},
+  options: {
+    state?: JobState;
+    page?: number;
+    range?: ThroughputRange | undefined;
+  } = {},
 ): Route {
   const search = new URLSearchParams();
 

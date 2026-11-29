@@ -14,11 +14,11 @@ import type { ThroughputRange } from "../_types/job-queue.ts";
 
 const NOW = "2026-11-29T14:07:00Z";
 
-const slotsOf = (range: ThroughputRange) =>
-  sampleThroughput({ range, now: NOW, retention: "ONE_MONTH" }).slots;
+const slotsOf = (range: ThroughputRange, now = NOW) =>
+  sampleThroughput({ range, now, retention: "ONE_MONTH" }).slots;
 
-const startsAt = (range: ThroughputRange, zone: string) => {
-  const slots = slotsOf(range);
+const startsAt = (range: ThroughputRange, zone: string, now = NOW) => {
+  const slots = slotsOf(range, now);
 
   return tickIndexes(slots, range, zone).map((index) => {
     const slot = slots[index];
@@ -160,4 +160,29 @@ it.for<[number, number]>([
   [999, 1000],
 ])("rounds %d up to the nice value %d", ([value, expected]) => {
   expect(niceCeiling(value)).toBe(expected);
+});
+
+it("skips the 14 day tick that crowds the last one at a month end", () => {
+  // 31 Oct and 1 Nov are both odd, but only 12 slots apart
+  expect(startsAt("14d", "UTC", "2026-11-02T10:00:00Z")).toStrictEqual([
+    "21 00:00",
+    "23 00:00",
+    "25 00:00",
+    "27 00:00",
+    "29 00:00",
+    "31 00:00",
+  ]);
+});
+
+it("skips the 30 day tick that crowds the last one at a month end", () => {
+  // 29 Nov and 1 Dec are 12 slots apart
+  expect(startsAt("30d", "UTC", "2026-12-02T10:00:00Z")).toStrictEqual([
+    "05 00:00",
+    "09 00:00",
+    "13 00:00",
+    "17 00:00",
+    "21 00:00",
+    "25 00:00",
+    "29 00:00",
+  ]);
 });

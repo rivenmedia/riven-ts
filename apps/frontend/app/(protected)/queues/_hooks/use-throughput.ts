@@ -11,8 +11,11 @@ import type { ThroughputRange, ThroughputResult } from "../_types/job-queue.ts";
 import type { ApolloClient } from "@apollo/client";
 
 interface ThroughputOptions {
-  /** The server's result, shown until the first refetch answers. A new one starts the refetches again. */
-  initial: ThroughputResult;
+  /**
+   * The server's result, shown until the first refetch answers. A new one starts the refetches again.
+   * `undefined` for a page with no throughput, which never fetches.
+   */
+  initial: ThroughputResult | undefined;
   /** `undefined` sums every queue. */
   queueName: string | undefined;
   /** The range to refetch: the one `initial` shows. */
@@ -63,7 +66,7 @@ export function useThroughput({
   const client = useApolloClient();
   // What the refetch was for, as `initial` alone can't tell two failed server renders apart
   const [refetched, setRefetched] = useState<{
-    initial: ThroughputResult;
+    initial: ThroughputResult | undefined;
     queueName: string | undefined;
     range: ThroughputRange;
     result: ThroughputResult;
@@ -72,6 +75,10 @@ export function useThroughput({
   const wasPausedRef = useRef(paused);
 
   useEffect(() => {
+    if (initial === undefined) {
+      return;
+    }
+
     if (paused) {
       wasPausedRef.current = true;
 
@@ -105,7 +112,8 @@ export function useThroughput({
   }, [client, initial, queueName, range, paused]);
 
   const isForCurrentView =
-    refetched?.initial === initial &&
+    refetched !== undefined &&
+    refetched.initial === initial &&
     refetched.queueName === queueName &&
     refetched.range === range;
 

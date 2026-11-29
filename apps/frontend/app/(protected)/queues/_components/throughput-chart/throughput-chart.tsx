@@ -264,8 +264,18 @@ export function ThroughputChart({
 }: ThroughputChartProps) {
   const titleId = useId();
   const [showTable, setShowTable] = useState(false);
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  // Held by the slot's start rather than its index, so a refetch keeps the same minute active
+  const [activeStart, setActiveStart] = useState<string | null>(null);
   const throughput = result === "unavailable" ? undefined : result;
+  const foundIndex = throughput
+    ? throughput.slots.findIndex((slot) => slot.start === activeStart)
+    : -1;
+  const activeIndex = foundIndex === -1 ? null : foundIndex;
+  const setActiveIndex = (index: number | null) => {
+    setActiveStart(
+      index === null ? null : (throughput?.slots[index]?.start ?? null),
+    );
+  };
   const state = stateOf(result);
   const totals = totalsOf(result, locale);
   const isOverview = variant === "overview";

@@ -308,7 +308,7 @@ export const createQueueThroughputHandler = (
         data: null,
         errors: [
           {
-            message: "Connection is closed.",
+            message: "Queue data is unavailable",
             extensions: { code: "QUEUE_BACKEND_UNAVAILABLE" },
           },
         ],
