@@ -18,6 +18,20 @@ export interface JobDataTabsProps {
   state: JobState;
 }
 
+/** Formatted JSON, noting when Riven cut it short. */
+function JobJsonBlock({ json, label }: { json: JobJson; label: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      {json.truncated ? (
+        <p className="text-muted-foreground text-xs">
+          Truncated, showing the first 100 KB
+        </p>
+      ) : null}
+      <CodeBlock label={label}>{json.text}</CodeBlock>
+    </div>
+  );
+}
+
 /** Tabs for a job's input data and its return value. */
 export function JobDataTabs({ data, returnValue, state }: JobDataTabsProps) {
   return (
@@ -27,7 +41,7 @@ export function JobDataTabs({ data, returnValue, state }: JobDataTabsProps) {
         <TabsTrigger value="return">Return value</TabsTrigger>
       </TabsList>
       <TabsContent value="input">
-        <CodeBlock label="Input data">{data.text}</CodeBlock>
+        <JobJsonBlock json={data} label="Input data" />
       </TabsContent>
       <TabsContent value="return">
         {returnValue === undefined ? (
@@ -37,7 +51,7 @@ export function JobDataTabs({ data, returnValue, state }: JobDataTabsProps) {
               : "No return value."}
           </p>
         ) : (
-          <CodeBlock label="Return value">{returnValue.text}</CodeBlock>
+          <JobJsonBlock json={returnValue} label="Return value" />
         )}
       </TabsContent>
     </Tabs>

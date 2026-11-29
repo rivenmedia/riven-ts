@@ -33,3 +33,22 @@ Empty.test("Says nothing was logged", async ({ canvas }) => {
     canvas.getByText("This job hasn't logged anything."),
   ).toBeVisible();
 });
+
+export const LongLogs = meta.story({
+  args: {
+    logs: {
+      lines: Array.from(
+        { length: 500 },
+        (_, index) => `13:49:52  Checked stream ${(index + 101).toString()}`,
+      ),
+      total: 600,
+    },
+  },
+});
+
+LongLogs.test("Says only the last lines are shown", async ({ canvas }) => {
+  await expect(
+    canvas.getByText("Showing the last 500 of 600 lines"),
+  ).toBeVisible();
+  await expect(canvas.queryByText("500 lines")).toBeNull();
+});

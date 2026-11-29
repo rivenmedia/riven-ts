@@ -38,3 +38,17 @@ Active.test("Shows progress and no finish time", async ({ canvas }) => {
   await expect(canvas.getByText("Progress")).toBeVisible();
   await expect(canvas.getByText("Not yet")).toBeVisible();
 });
+
+const { progress: _progress, ...activeWithoutProgress } = active;
+
+export const ActiveWithoutProgress = meta.story({
+  args: { job: activeWithoutProgress },
+});
+
+ActiveWithoutProgress.test(
+  "Leaves out progress the job hasn't reported",
+  async ({ canvas }) => {
+    await expect(canvas.queryByText("Progress")).toBeNull();
+    await expect(canvas.getByText("Not yet")).toBeVisible();
+  },
+);

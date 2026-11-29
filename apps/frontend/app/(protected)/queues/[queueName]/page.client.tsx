@@ -1,6 +1,7 @@
 "use client";
 
 import { RotateCcw, Trash } from "lucide-react";
+import { useAction } from "next-safe-action/hooks";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -22,6 +23,11 @@ import { QUEUE_JOBS_LIVE } from "../_data/queue-jobs-live.subscription.ts";
 import { useLiveView } from "../_hooks/use-live-view.ts";
 import { useNow } from "../_hooks/use-now.ts";
 import { getQueueDisplayName } from "../_utilities/queue-display-name.ts";
+import { cleanQueue } from "./_actions/clean-queue.action.ts";
+import { pauseQueue } from "./_actions/pause-queue.action.ts";
+import { removeJobs } from "./_actions/remove-jobs.action.ts";
+import { resumeQueue } from "./_actions/resume-queue.action.ts";
+import { retryJobs } from "./_actions/retry-jobs.action.ts";
 import { ConfirmActionDialog } from "./_components/confirm-action-dialog/confirm-action-dialog.tsx";
 import { GoToJobForm } from "./_components/go-to-job-form/go-to-job-form.tsx";
 import { JobPagination } from "./_components/job-pagination/job-pagination.tsx";
@@ -29,7 +35,11 @@ import { JobStateTabs } from "./_components/job-state-tabs/job-state-tabs.tsx";
 import { JobsTable } from "./_components/jobs-table/jobs-table.tsx";
 import { PausedQueueBanner } from "./_components/paused-queue-banner/paused-queue-banner.tsx";
 import { QueueHeaderActions } from "./_components/queue-header-actions/queue-header-actions.tsx";
-import { jobCountLabel, removeConfirmCopy } from "./_utilities/action-copy.ts";
+import { removeConfirmCopy } from "./_utilities/action-copy.ts";
+import {
+  showActionError,
+  showBatchResult,
+} from "./_utilities/action-toasts.ts";
 import {
   isSelectableJob,
   isSelectableState,
@@ -38,6 +48,7 @@ import {
 import type { SelectionAction } from "#components/selection-action-bar/selection-action-bar.tsx";
 import type { JobPage, QueueSummary } from "../_types/job-queue.ts";
 import type { JobState } from "../_utilities/job-states.ts";
+import type { BatchResult } from "./_utilities/action-copy.ts";
 
 export interface QueuePageProps {
   queue: QueueSummary;
@@ -104,6 +115,9 @@ export function QueuePage({
     open: boolean;
   }>({ ids: [], open: false });
   const jobsRegionRef = useRef<HTMLElement>(null);
+  // The selection scope each batch action started in, as the reader may move on before Riven answers
+  const retryScopeRef = useRef(scope);
+  const removeScopeRef = useRef(scope);
   const selectedIds = selection.scope === scope ? selection.ids : NO_SELECTION;
   const visibleIds = new Set(jobPage.jobs.map(({ id }) => id));
 
@@ -135,21 +149,110 @@ export function QueuePage({
       jobsRegionRef.current?.focus();
     });
   };
+  /**
+   * Keeps the jobs Riven refused selected, in the scope the action started in (D26).
+   *
+   * The jobs it acted on leave the view once Riven's next snapshot arrives, as the backend polls straight after a change.
+   */
+  const keepFailedSelected = (actionScope: string, { failed }: BatchResult) => {
+    if (failed.length === 0) {
+      if (actionScope === scope) {
+        clearSelectionAndRestoreFocus();
+      }
+
+      return;
+    }
+
+    setSelection((current) =>
+      current.scope === actionScope
+        ? { scope: actionScope, ids: new Set(failed.map(({ id }) => id)) }
+        : current,
+    );
+  };
+  const { execute: executeRetry, isExecuting: isRetrying } = useAction(
+    retryJobs,
+    {
+      onSuccess({ data }) {
+        showBatchResult("retry", data);
+        keepFailedSelected(retryScopeRef.current, data);
+      },
+      onError: showActionError,
+    },
+  );
+  const { execute: executeRemove, isExecuting: isRemoving } = useAction(
+    removeJobs,
+    {
+      onSuccess({ data }) {
+        showBatchResult("remove", data);
+        setRemoveConfirm((current) => ({ ...current, open: false }));
+        keepFailedSelected(removeScopeRef.current, data);
+      },
+      onError(args) {
+        showActionError(args);
+        setRemoveConfirm((current) => ({ ...current, open: false }));
+      },
+    },
+  );
+  const { execute: executePause, isExecuting: isPausing } = useAction(
+    pauseQueue,
+    {
+      onSuccess() {
+        toast.success(`Paused ${displayName}`);
+      },
+      onError: showActionError,
+    },
+  );
+  const { execute: executeResume, isExecuting: isResuming } = useAction(
+    resumeQueue,
+    {
+      onSuccess() {
+        toast.success(`Resumed ${displayName}`);
+      },
+      onError: showActionError,
+    },
+  );
+  const { execute: executeClean, isExecuting: isCleaning } = useAction(
+    cleanQueue,
+    {
+      onSuccess({ data, input }) {
+        const noun = data === 1 ? "job" : "jobs";
+
+        toast.success(`Cleaned ${data.toString()} ${input.state} ${noun}`);
+      },
+      onError: showActionError,
+    },
+  );
+  const isBatchPending = isRetrying || isRemoving;
+  const isQueueActionPending = isPausing || isResuming || isCleaning;
+
+  // Ignored rather than disabled while one runs, so focus stays on the button
   const handleRetry = () => {
-    toast.success(`Retried ${jobCountLabel(actionableIds.length)}`, {
-      description: "They're back in Waiting.",
-    });
-    clearSelectionAndRestoreFocus();
+    if (isBatchPending) {
+      return;
+    }
+
+    retryScopeRef.current = scope;
+
+    executeRetry({ queueName, jobIds: actionableIds });
   };
   const handleRemove = () => {
-    toast.success(`Removed ${jobCountLabel(removeConfirm.ids.length)}`);
-    clearSelectionAndRestoreFocus();
+    if (isBatchPending) {
+      return;
+    }
+
+    removeScopeRef.current = scope;
+
+    executeRemove({ queueName, jobIds: [...removeConfirm.ids] });
   };
   const handlePause = () => {
-    toast.success(`Paused ${displayName}`);
+    if (!isQueueActionPending) {
+      executePause({ queueName });
+    }
   };
   const handleResume = () => {
-    toast.success(`Resumed ${displayName}`);
+    if (!isQueueActionPending) {
+      executeResume({ queueName });
+    }
   };
   const removeAction: SelectionAction = {
     label: "Remove",
@@ -165,10 +268,9 @@ export function QueuePage({
     handleClick: handleRetry,
   };
   const handleClean = (cleanState: "completed" | "failed") => {
-    const count = queue.counts[cleanState];
-    const noun = count === 1 ? "job" : "jobs";
-
-    toast.success(`Cleaned ${count.toString()} ${cleanState} ${noun}`);
+    if (!isQueueActionPending) {
+      executeClean({ queueName, state: cleanState });
+    }
   };
 
   return (
@@ -268,6 +370,8 @@ export function QueuePage({
           setRemoveConfirm((current) => ({ ...current, open }));
         }}
         copy={removeConfirmCopy(removeConfirm.ids, displayName)}
+        pending={isRemoving}
+        confirmDisabled={!isActionable}
         onConfirm={handleRemove}
       />
     </div>

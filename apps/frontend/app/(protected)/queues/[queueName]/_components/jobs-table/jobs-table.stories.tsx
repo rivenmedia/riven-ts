@@ -72,6 +72,29 @@ Active.test("Has no checkboxes", async ({ canvas }) => {
   await expect(canvas.getAllByText(/^\d+%$/u).length).toBeGreaterThan(0);
 });
 
+export const ActiveWithoutProgress = meta.story({
+  args: {
+    jobs: processMediaItemJobs("active").map(
+      ({ progress: _progress, ...job }) => job,
+    ),
+    state: "active",
+  },
+});
+
+ActiveWithoutProgress.test(
+  "Shows a dash for progress the job hasn't reported",
+  async ({ canvas }) => {
+    const progressCells = canvas
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => [...row.querySelectorAll("td")].at(-1)?.textContent);
+
+    await expect(progressCells.length).toBeGreaterThan(0);
+    await expect(progressCells.every((text) => text === "—")).toBe(true);
+    await expect(canvas.queryByText(/^\d+%$/u)).toBeNull();
+  },
+);
+
 export const Delayed = meta.story({
   args: { jobs: getJobs("scrape-item", "delayed", 1).jobs, state: "delayed" },
 });

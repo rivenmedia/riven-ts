@@ -4,6 +4,7 @@ import {
   UserPermission,
   LibraryPermission,
   InstancePermission,
+  QueuePermission,
 } from "@repo/util-auth/access-control";
 import { atLeastOnePropertyRequired } from "@repo/util-plugin-sdk/validation";
 
@@ -20,6 +21,7 @@ export const PermissionMetadata = z.object({
       session: z.array(SessionPermission),
       library: z.array(LibraryPermission),
       instance: z.array(InstancePermission),
+      queue: z.array(QueuePermission),
     })
     .partial()
     .refine(atLeastOnePropertyRequired),

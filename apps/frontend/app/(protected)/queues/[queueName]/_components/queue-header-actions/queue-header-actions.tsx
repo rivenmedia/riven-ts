@@ -116,6 +116,7 @@ export function QueueHeaderActions({
             }
           }}
           copy={copy}
+          confirmDisabled={disabled}
           onConfirm={() => {
             if (pending === "pause") {
               onPause();

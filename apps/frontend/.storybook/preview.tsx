@@ -17,6 +17,11 @@ import { expect, mocked, sb } from "storybook/test";
 import { themes } from "storybook/theming";
 
 import { i18n } from "#.storybook/i18n.ts";
+import { cleanQueue } from "#app/(protected)/queues/[queueName]/_actions/clean-queue.action.ts";
+import { pauseQueue } from "#app/(protected)/queues/[queueName]/_actions/pause-queue.action.ts";
+import { removeJobs } from "#app/(protected)/queues/[queueName]/_actions/remove-jobs.action.ts";
+import { resumeQueue } from "#app/(protected)/queues/[queueName]/_actions/resume-queue.action.ts";
+import { retryJobs } from "#app/(protected)/queues/[queueName]/_actions/retry-jobs.action.ts";
 import { useNow } from "#app/(protected)/queues/_hooks/use-now.ts";
 import { fontMono, fontSansSerif, fontSerif } from "#app/fonts.ts";
 import { Providers } from "#components/providers.tsx";
@@ -50,6 +55,27 @@ sb.mock(import("../components/providers/live-connection/live-connection.tsx"), {
 });
 // Spied so stories can keep relative times at the fixtures' clock
 sb.mock(import("../app/(protected)/queues/_hooks/use-now.ts"), { spy: true });
+// Spied so stories can answer the queue actions, or hold one pending, without a request that never settles stalling the snapshot
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/retry-jobs.action.ts"),
+  { spy: true },
+);
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/remove-jobs.action.ts"),
+  { spy: true },
+);
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/pause-queue.action.ts"),
+  { spy: true },
+);
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/resume-queue.action.ts"),
+  { spy: true },
+);
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/clean-queue.action.ts"),
+  { spy: true },
+);
 
 /**
  * Gives the mocked GraphQL client a fresh cache, so data doesn't leak between stories.
@@ -208,6 +234,16 @@ export const preview = definePreview({
     // Storybook only clears module mocks between stories, so a story's implementation would carry over to the next
     mocked(useLiveConnection).mockReset();
     mocked(useNow).mockReset();
+
+    for (const action of [
+      retryJobs,
+      removeJobs,
+      pauseQueue,
+      resumeQueue,
+      cleanQueue,
+    ]) {
+      mocked(action).mockReset();
+    }
 
     await resetMockGraphqlClient();
 

@@ -1,4 +1,4 @@
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, mocked, waitFor, within } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
@@ -14,8 +14,8 @@ const meta = preview.meta({
     canRemove: true,
     canManage: true,
     disabled: false,
-    onRetry: fn(),
-    onRemove: fn(),
+    onRetry: fn(async () => Promise.resolve()),
+    onRemove: fn(async () => Promise.resolve()),
     onCopyLink: fn(),
   },
 });
@@ -45,6 +45,55 @@ Default.test(
     );
 
     await expect(args.onRemove).toHaveBeenCalledTimes(1);
+    await waitFor(async () => {
+      await expect(dialog).not.toBeInTheDocument();
+    });
+  },
+);
+
+Default.test(
+  "Holds the confirmation open while removing",
+  async ({ canvas, canvasElement, userEvent, args }) => {
+    mocked(args.onRemove).mockReturnValue(
+      new Promise(() => {
+        /* never settles */
+      }),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      "alertdialog",
+      { name: "Remove 1 job?" },
+    );
+    const confirm = within(dialog).getByRole("button", {
+      name: "Remove 1 job",
+    });
+
+    await userEvent.click(confirm);
+
+    await expect(confirm).toBeDisabled();
+    await expect(confirm).toHaveAttribute("aria-busy", "true");
+    await expect(dialog).toBeVisible();
+  },
+);
+
+Default.test(
+  "Retries once while Riven answers",
+  async ({ canvas, userEvent, args }) => {
+    mocked(args.onRetry).mockReturnValue(
+      new Promise(() => {
+        /* never settles */
+      }),
+    );
+
+    const retry = canvas.getByRole("button", { name: "Retry" });
+
+    await userEvent.click(retry);
+    await userEvent.click(retry);
+
+    await expect(args.onRetry).toHaveBeenCalledTimes(1);
+    await expect(retry).toHaveFocus();
   },
 );
 

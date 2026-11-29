@@ -6,8 +6,17 @@ export interface JobLogsProps {
   logs: JobDetail["logs"];
 }
 
+/** "2 lines", or how many of them Riven sent when it left the earliest out. */
+function countLabel(shown: number, total: number) {
+  if (total > shown) {
+    return `Showing the last ${shown.toString()} of ${total.toString()} lines`;
+  }
+
+  return `${shown.toString()} ${shown === 1 ? "line" : "lines"}`;
+}
+
 /** A job's log lines, with their count. */
-export function JobLogs({ logs: { lines } }: JobLogsProps) {
+export function JobLogs({ logs: { lines, total } }: JobLogsProps) {
   return (
     <section
       aria-labelledby="job-logs-heading"
@@ -18,7 +27,7 @@ export function JobLogs({ logs: { lines } }: JobLogsProps) {
           Logs
         </h2>
         <span className="text-muted-foreground text-xs">
-          {lines.length} {lines.length === 1 ? "line" : "lines"}
+          {countLabel(lines.length, total)}
         </span>
       </div>
       {lines.length > 0 ? (

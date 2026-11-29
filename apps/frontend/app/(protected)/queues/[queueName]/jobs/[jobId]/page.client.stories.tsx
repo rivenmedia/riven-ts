@@ -13,9 +13,12 @@ import { getJob, getJobs, getQueue } from "../../../_fixtures/fixture-data.ts";
 import { FIXTURE_NOW } from "../../../_fixtures/jobs.fixture.ts";
 import { useNow } from "../../../_hooks/use-now.ts";
 import { jobHref } from "../../../_utilities/queue-routes.ts";
+import { removeJobs } from "../../_actions/remove-jobs.action.ts";
+import { retryJobs } from "../../_actions/retry-jobs.action.ts";
 import { JobPage } from "./page.client.tsx";
 
 import type { JobLiveFeed } from "#mocks/handlers/queues.handler.ts";
+import type { JobDetail } from "../../../_types/job-queue.ts";
 
 const props = (queueName: string, jobId: string) => {
   const queue = getQueue(queueName);
@@ -50,6 +53,46 @@ const mockDisconnected = () => {
   });
 };
 
+/** Riven's outcome for a Retry or Remove. */
+const batchResult = (
+  succeeded: readonly string[],
+  failed: readonly { id: string; reason: string }[] = [],
+) => ({
+  data: {
+    __typename: "JobBatchResult" as const,
+    succeeded: [...succeeded],
+    failed: failed.map((failure) => ({
+      __typename: "JobBatchFailure" as const,
+      ...failure,
+    })),
+  },
+});
+
+/** A live feed that has already sent `job`, so the page shows it rather than the fixture. */
+const feedWith = (job: JobDetail | null) => () => {
+  const feed = createJobLiveFeed();
+
+  feed.publish(toJobLiveResult(job));
+
+  return { feed };
+};
+
+const longLogsJob: JobDetail = {
+  ...props("process-media-item", "49012").job,
+  logs: {
+    lines: Array.from(
+      { length: 500 },
+      (_, index) => `13:49:52  Checked stream ${(index + 101).toString()}`,
+    ),
+    total: 600,
+  },
+};
+
+const truncatedDataJob: JobDetail = {
+  ...props("process-media-item", "49012").job,
+  data: { text: '{\n  "streams": [\n    "a",', truncated: true },
+};
+
 const expectToast = async (root: HTMLElement, text: string) => {
   const toasts = within(
     within(root).getByRole("region", { name: /notifications/iu }),
@@ -73,6 +116,12 @@ const meta = preview.meta({
   loaders: [() => ({ feed: createJobLiveFeed() })],
   beforeEach({ loaded, msw }) {
     mocked(useNow).mockImplementation((serverNow) => serverNow);
+    mocked(retryJobs).mockImplementation(async ({ jobIds }) =>
+      Promise.resolve(batchResult(jobIds)),
+    );
+    mocked(removeJobs).mockImplementation(async ({ jobIds }) =>
+      Promise.resolve(batchResult(jobIds)),
+    );
 
     msw.use(feedOf(loaded).handler);
   },
@@ -202,9 +251,102 @@ TopLevelFailedJob.test(
     await userEvent.click(body.getByRole("button", { name: "Remove 1 job" }));
 
     await expectToast(canvasElement, "Removed 1 job");
+    await expect(mocked(removeJobs)).toHaveBeenCalledWith({
+      queueName: "process-media-item",
+      jobIds: ["49012"],
+    });
     await expect(getRouter().push).toHaveBeenCalledWith(
       "/queues/process-media-item",
     );
+  },
+);
+
+TopLevelFailedJob.test(
+  "Stays on the page when Riven refuses the removal",
+  async ({ canvas, canvasElement, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    mocked(removeJobs).mockResolvedValue(
+      batchResult([], [{ id: "49012", reason: "Job is running" }]),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+    await userEvent.click(
+      await body.findByRole("button", { name: "Remove 1 job" }),
+    );
+
+    await expectToast(canvasElement, "Couldn't remove 1 job");
+    await expectToast(canvasElement, "Job is running");
+    await waitFor(async () => {
+      await expect(body.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+    await expect(getRouter().push).not.toHaveBeenCalled();
+  },
+);
+
+TopLevelFailedJob.test(
+  "Says why Riven couldn't retry the job",
+  async ({ canvas, canvasElement, userEvent }) => {
+    mocked(retryJobs).mockResolvedValue(
+      batchResult([], [{ id: "49012", reason: "Job not found" }]),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+
+    await expectToast(canvasElement, "Couldn't retry 1 job");
+    await expectToast(canvasElement, "Job not found");
+  },
+);
+
+TopLevelFailedJob.test(
+  "Turns an open confirmation off when the job is deleted",
+  async ({ canvas, canvasElement, loaded, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+
+    const dialog = await body.findByRole("alertdialog", {
+      name: "Remove 1 job?",
+    });
+
+    feedOf(loaded).publish(toJobLiveResult(null));
+
+    await waitFor(async () => {
+      await expect(
+        within(dialog).getByRole("button", { name: "Remove 1 job" }),
+      ).toBeDisabled();
+    });
+    await waitFor(async () => {
+      await expect(dialog).toBeVisible();
+    });
+  },
+);
+
+TopLevelFailedJob.test(
+  "Keeps an open confirmation when the job starts running",
+  async ({ canvas, canvasElement, loaded, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const { job } = props("process-media-item", "49012");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+
+    const dialog = await body.findByRole("alertdialog", {
+      name: "Remove 1 job?",
+    });
+
+    feedOf(loaded).publish(toJobLiveResult({ ...job, state: "active" }));
+
+    await waitFor(async () => {
+      await expect(
+        canvas.queryByRole("button", { name: "Remove" }),
+      ).not.toBeInTheDocument();
+    });
+    await waitFor(async () => {
+      await expect(dialog).toBeVisible();
+    });
+    await expect(
+      within(dialog).getByRole("button", { name: "Remove 1 job" }),
+    ).toBeEnabled();
   },
 );
 
@@ -290,4 +432,29 @@ ReadOnly.test("Turns Retry and Remove off", async ({ canvas }) => {
 export const Mobile = meta.story({
   parameters: { viewport: { options: INITIAL_VIEWPORTS } },
   globals: { viewport: { value: "mobile1", isRotated: false } },
+});
+
+export const LongLogs = meta.story({
+  args: { job: longLogsJob, queue: props("process-media-item", "49012").queue },
+  loaders: [feedWith(longLogsJob)],
+});
+
+LongLogs.test("Says only the last log lines are shown", async ({ canvas }) => {
+  await expect(
+    await canvas.findByText("Showing the last 500 of 600 lines"),
+  ).toBeVisible();
+});
+
+export const TruncatedData = meta.story({
+  args: {
+    job: truncatedDataJob,
+    queue: props("process-media-item", "49012").queue,
+  },
+  loaders: [feedWith(truncatedDataJob)],
+});
+
+TruncatedData.test("Says the input data was cut", async ({ canvas }) => {
+  await expect(
+    await canvas.findByText("Truncated, showing the first 100 KB"),
+  ).toBeVisible();
 });

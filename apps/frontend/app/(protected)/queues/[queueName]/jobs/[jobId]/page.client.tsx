@@ -1,6 +1,7 @@
 "use client";
 
 import { GitBranch, TriangleAlert } from "lucide-react";
+import { useAction } from "next-safe-action/hooks";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -18,7 +19,12 @@ import { useLiveView } from "../../../_hooks/use-live-view.ts";
 import { useNow } from "../../../_hooks/use-now.ts";
 import { getQueueDisplayName } from "../../../_utilities/queue-display-name.ts";
 import { jobHref, queueHref } from "../../../_utilities/queue-routes.ts";
-import { jobCountLabel } from "../../_utilities/action-copy.ts";
+import { removeJobs } from "../../_actions/remove-jobs.action.ts";
+import { retryJobs } from "../../_actions/retry-jobs.action.ts";
+import {
+  showActionError,
+  showBatchResult,
+} from "../../_utilities/action-toasts.ts";
 import { isTopLevelJob } from "../../_utilities/job-columns.ts";
 import { FlowTree } from "./_components/flow-tree/flow-tree.tsx";
 import { JobDataTabs } from "./_components/job-data-tabs/job-data-tabs.tsx";
@@ -39,12 +45,6 @@ export interface JobPageProps {
   serverNow: string;
   locale: string;
 }
-
-const handleRetry = () => {
-  toast.success(`Retried ${jobCountLabel(1)}`, {
-    description: "They're back in Waiting.",
-  });
-};
 
 const copyLink = async () => {
   try {
@@ -97,10 +97,24 @@ export function JobPage({
   const isActionable = isLive(liveStatus) && !isDeleted;
   const isTopLevel = isTopLevelJob(job);
 
-  const handleRemove = () => {
-    toast.success("Removed 1 job");
-    router.push(queueHref(queue.name));
-  };
+  const { executeAsync: executeRetry } = useAction(retryJobs, {
+    onSuccess({ data }) {
+      showBatchResult("retry", data);
+    },
+    onError: showActionError,
+  });
+  const { executeAsync: executeRemove } = useAction(removeJobs, {
+    onSuccess({ data }) {
+      showBatchResult("remove", data);
+
+      if (data.failed.length === 0) {
+        router.push(queueHref(queue.name));
+      }
+    },
+    onError: showActionError,
+  });
+  // The job's ID and queue come from the route, so they never change while an action runs
+  const actionInput = { queueName: queue.name, jobIds: [initialJob.id] };
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8">
@@ -151,8 +165,8 @@ export function JobPage({
               canRemove={isTopLevel && job.state !== "active"}
               canManage={canManage}
               disabled={!isActionable}
-              onRetry={handleRetry}
-              onRemove={handleRemove}
+              onRetry={async () => executeRetry(actionInput)}
+              onRemove={async () => executeRemove(actionInput)}
               onCopyLink={() => {
                 void copyLink();
               }}

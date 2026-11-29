@@ -66,3 +66,32 @@ CompletedJob.test(
     await expect(canvas.getByText(/"streams": 41/u)).toBeVisible();
   },
 );
+
+export const TruncatedData = meta.story({
+  args: {
+    state: "completed",
+    data: { text: '{\n  "streams": [\n    "a",', truncated: true },
+    returnValue: { text: '{\n  "ranked": [\n    1,', truncated: true },
+  },
+});
+
+TruncatedData.test(
+  "Says the data and return value were cut",
+  async ({ canvas, userEvent }) => {
+    await expect(
+      canvas.getByText("Truncated, showing the first 100 KB"),
+    ).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("tab", { name: "Return value" }));
+
+    await expect(
+      canvas.getByText("Truncated, showing the first 100 KB"),
+    ).toBeVisible();
+  },
+);
+
+Failed.test("Doesn't say whole data was cut", async ({ canvas }) => {
+  await expect(
+    canvas.queryByText("Truncated, showing the first 100 KB"),
+  ).toBeNull();
+});

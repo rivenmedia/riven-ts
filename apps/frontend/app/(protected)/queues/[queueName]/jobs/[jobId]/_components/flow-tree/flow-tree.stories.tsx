@@ -150,3 +150,39 @@ SharedIds.test(
     ).toHaveAttribute("aria-expanded", "true");
   },
 );
+
+export const ManyChildren = meta.story({
+  args: {
+    root: {
+      id: "48177",
+      queueName: "process-item-request",
+      state: "waiting-children",
+      hiddenChildCount: 10,
+      children: Array.from({ length: 3 }, (_, index) => ({
+        id: (48_200 + index).toString(),
+        queueName: "scrape-item",
+        state: "completed" as const,
+        hiddenChildCount: 0,
+        children: [],
+      })),
+    },
+    currentJobId: "48177",
+    currentQueueName: "process-item-request",
+  },
+});
+
+ManyChildren.test(
+  "Counts the children Riven left out",
+  async ({ canvas, userEvent }) => {
+    await expect(canvas.getAllByRole("link")).toHaveLength(4);
+    await expect(canvas.getByText("+10 more")).toBeVisible();
+
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: "Collapse process-item-request #48177",
+      }),
+    );
+
+    await expect(canvas.queryByText("+10 more")).toBeNull();
+  },
+);

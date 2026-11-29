@@ -41,6 +41,8 @@ function FlowTreeNode({
     node.id === currentJobId && node.queueName === currentQueueName;
   const isExpanded = !collapsedIds.has(nodeKey);
   const label = `${node.queueName} #${node.id}`;
+  // Riven sends a node's first children only, and counts the rest
+  const hasChildren = node.children.length > 0 || node.hiddenChildCount > 0;
 
   return (
     <li>
@@ -51,7 +53,7 @@ function FlowTreeNode({
             : "flex items-start gap-2 px-2 py-1.5"
         }
       >
-        {node.children.length > 0 ? (
+        {hasChildren ? (
           <button
             type="button"
             aria-expanded={isExpanded}
@@ -90,7 +92,7 @@ function FlowTreeNode({
           </span>
         </div>
       </div>
-      {node.children.length > 0 && isExpanded ? (
+      {hasChildren && isExpanded ? (
         <ul className="ml-4 flex flex-col gap-0.5">
           {node.children.map((child) => (
             <FlowTreeNode
@@ -102,6 +104,11 @@ function FlowTreeNode({
               onToggle={onToggle}
             />
           ))}
+          {node.hiddenChildCount > 0 ? (
+            <li className="text-muted-foreground py-1.5 pl-9.5 text-xs">
+              {`+${node.hiddenChildCount.toString()} more`}
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </li>
