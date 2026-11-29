@@ -2,6 +2,7 @@ import { HttpResponse } from "msw/http";
 
 import { GET_QUEUE_JOB } from "#app/(protected)/queues/_data/get-queue-job.query.ts";
 import { GET_QUEUE_JOBS } from "#app/(protected)/queues/_data/get-queue-jobs.query.ts";
+import { GET_QUEUE_THROUGHPUT } from "#app/(protected)/queues/_data/get-queue-throughput.query.ts";
 import {
   GET_QUEUE,
   GET_QUEUES,
@@ -19,8 +20,14 @@ import {
   getQueue,
   getQueues,
 } from "#app/(protected)/queues/_fixtures/fixture-data.ts";
+import { sampleThroughput } from "#app/(protected)/queues/_fixtures/throughput.fixture.ts";
+import {
+  fromGraphQLRange,
+  toGraphQLRange,
+} from "#app/(protected)/queues/_utilities/throughput-ranges.ts";
 import { api } from "#mocks/graphql.ts";
 
+import type { GetQueueThroughputQueryVariables } from "#app/(protected)/queues/_data/get-queue-throughput.query.typegen.ts";
 import type { JobLiveSubscription } from "#app/(protected)/queues/_data/job-live.subscription.typegen.ts";
 import type {
   JobFlowEntryFragment,
@@ -29,6 +36,7 @@ import type {
   QueueJobFragment,
   QueueJobPageFragment,
   QueueSummaryFragment,
+  QueueThroughputFragment,
 } from "#app/(protected)/queues/_data/queue-fragments.typegen.ts";
 import type { QueueJobsLiveSubscription } from "#app/(protected)/queues/_data/queue-jobs-live.subscription.typegen.ts";
 import type { QueuesLiveSubscription } from "#app/(protected)/queues/_data/queues-live.subscription.typegen.ts";
@@ -40,6 +48,7 @@ import type {
   JobPage,
   JobSummary,
   QueueSummary,
+  Throughput,
 } from "#app/(protected)/queues/_types/job-queue.ts";
 import type { TypedDocumentNode } from "@apollo/client";
 import type { GraphQLVariables } from "msw/graphql";
@@ -257,6 +266,60 @@ export const createQueueJobHandler = () =>
     });
   });
 
+/** Riven's answer for a fixture throughput. */
+const toQueueThroughputResult = (
+  throughput: Throughput,
+): QueueThroughputFragment => ({
+  __typename: "QueueThroughput",
+  range: toGraphQLRange(throughput.range),
+  availableRanges: throughput.availableRanges.map((range) =>
+    toGraphQLRange(range),
+  ),
+  retention: throughput.retention,
+  recordingSince: throughput.recordingSince,
+  slots: throughput.slots.map((slot) => ({
+    __typename: "ThroughputSlot",
+    ...slot,
+  })),
+});
+
+/** Riven's sample throughput for the requested range. Without one, Riven picks the longest that the retention covers. */
+const sampleThroughputFor = ({ range }: GetQueueThroughputQueryVariables) =>
+  sampleThroughput({
+    range: range ? fromGraphQLRange(range) : "30d",
+  });
+
+/**
+ * Mocks `queueThroughput`, which answers with the sample throughput for the requested range.
+ *
+ * @param result The throughput for the query's variables, or `"unavailable"` to answer as Riven does when it can't
+ * reach Redis
+ */
+export const createQueueThroughputHandler = (
+  result: (
+    variables: GetQueueThroughputQueryVariables,
+  ) => Throughput | "unavailable" = sampleThroughputFor,
+) =>
+  api.query(GET_QUEUE_THROUGHPUT, ({ variables }) => {
+    const throughput = result(variables);
+
+    if (throughput === "unavailable") {
+      return HttpResponse.json({
+        data: null,
+        errors: [
+          {
+            message: "Connection is closed.",
+            extensions: { code: "QUEUE_BACKEND_UNAVAILABLE" },
+          },
+        ],
+      });
+    }
+
+    return HttpResponse.json({
+      data: { queueThroughput: toQueueThroughputResult(throughput) },
+    });
+  });
+
 /** What a live subscription sends while Redis can't be read. */
 export const queueBackendUnavailableResult = {
   __typename: "QueueBackendUnavailable",
@@ -400,6 +463,7 @@ export const queueHandlers = [
   createQueueHandler(),
   createQueueJobsHandler(),
   createQueueJobHandler(),
+  createQueueThroughputHandler(),
 ] as const;
 
 /**

@@ -2,14 +2,18 @@ import { HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
 import { it as baseIt, expect, vi } from "vitest";
 
+import { logger } from "#lib/logger.ts";
 import { api } from "#mocks/graphql.ts";
 import {
+  createQueueThroughputHandler,
   queueHandlers,
   toQueueJobDetailResult,
 } from "#mocks/handlers/queues.handler.ts";
 
 import * as fixtures from "../_fixtures/fixture-data.ts";
+import { sampleThroughput } from "../_fixtures/throughput.fixture.ts";
 import { GET_QUEUE_JOB } from "./get-queue-job.query.ts";
+import { GET_QUEUE_THROUGHPUT } from "./get-queue-throughput.query.ts";
 import { GET_QUEUE } from "./get-queues.query.ts";
 import {
   JOB_PAGE_SIZE,
@@ -17,6 +21,7 @@ import {
   getJobs,
   getQueue,
   getQueues,
+  getThroughput,
 } from "./queue-data.ts";
 
 // A client per query, as `registerApolloClient` makes one per request
@@ -28,17 +33,27 @@ vi.mock(import("#lib/graphql/client.ts"), async () => {
   };
 });
 
-const it = baseIt.extend("server", { auto: true }, ({}, { onCleanup }) => {
-  const server = setupServer(...queueHandlers);
+const it = baseIt
+  .extend("server", { auto: true }, ({}, { onCleanup }) => {
+    const server = setupServer(...queueHandlers);
 
-  server.listen({ onUnhandledFrame: "error" });
+    server.listen({ onUnhandledFrame: "error" });
 
-  onCleanup(() => {
-    server.close();
+    onCleanup(() => {
+      server.close();
+    });
+
+    return server;
+  })
+  .extend("logError", ({}, { onCleanup }) => {
+    const logError = vi.spyOn(logger, "error").mockReturnValue(undefined);
+
+    onCleanup(() => {
+      logError.mockRestore();
+    });
+
+    return logError;
   });
-
-  return server;
-});
 
 const torrentio = "riven.media-item.scrape.requested.plugin[torrentio]";
 
@@ -147,4 +162,70 @@ it("keeps flow jobs with the same id in different queues apart", async ({
     queueName: "scrape-item",
     state: "failed",
   });
+});
+
+it("fetches a queue's throughput for a range", async ({ server }) => {
+  const receivedVariables: unknown[] = [];
+
+  server.use(
+    api.query(GET_QUEUE_THROUGHPUT, ({ variables }) => {
+      receivedVariables.push(variables);
+    }),
+  );
+
+  await expect(getThroughput("scrape-item", "7d")).resolves.toStrictEqual(
+    sampleThroughput({ range: "7d" }),
+  );
+
+  expect(receivedVariables).toStrictEqual([
+    { queueName: "scrape-item", range: "ONE_WEEK" },
+  ]);
+});
+
+it("fetches every queue's throughput in the range Riven picks", async ({
+  server,
+}) => {
+  const receivedVariables: unknown[] = [];
+
+  server.use(
+    api.query(GET_QUEUE_THROUGHPUT, ({ variables }) => {
+      receivedVariables.push(variables);
+    }),
+  );
+
+  const result = await getThroughput(undefined, null);
+
+  expect(receivedVariables).toStrictEqual([{ queueName: null, range: null }]);
+  expect.assert(result !== "unavailable");
+  expect(result.range).toBe("14d");
+});
+
+it("returns unavailable and logs the error when Riven can't reach Redis", async ({
+  server,
+  logError,
+}) => {
+  server.use(createQueueThroughputHandler(() => "unavailable"));
+
+  await expect(getThroughput("scrape-item", "24h")).resolves.toBe(
+    "unavailable",
+  );
+
+  expect(logError).toHaveBeenCalledExactlyOnceWith(
+    "Failed to fetch the queue throughput",
+    expect.objectContaining({ message: "Connection is closed." }),
+  );
+});
+
+it("returns unavailable and logs the error when the request fails", async ({
+  server,
+  logError,
+}) => {
+  server.use(api.query(GET_QUEUE_THROUGHPUT, () => HttpResponse.error()));
+
+  await expect(getThroughput(undefined, "24h")).resolves.toBe("unavailable");
+
+  expect(logError).toHaveBeenCalledExactlyOnceWith(
+    "Failed to fetch the queue throughput",
+    expect.objectContaining({ message: "fetch failed" }),
+  );
 });
