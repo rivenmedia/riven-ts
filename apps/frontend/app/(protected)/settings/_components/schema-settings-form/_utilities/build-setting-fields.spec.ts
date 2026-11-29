@@ -566,6 +566,19 @@ describe("enum schemas", () => {
     );
   });
 
+  it("labels enum options from optionLabels", () => {
+    const schema = z
+      .enum(["ONE_HOUR", "TWO_WEEKS"])
+      .meta({ optionLabels: { ONE_HOUR: "1 hour" } });
+
+    const field = buildSettingFields(schema, "enumField").get("enumField");
+
+    expect(field).toHaveProperty("config.options", [
+      { value: "ONE_HOUR", label: "1 hour" },
+      { value: "TWO_WEEKS", label: "TWO_WEEKS" },
+    ]);
+  });
+
   it("unwraps optional schemas correctly", () => {
     const schema = z
       .enum(["option-1", "option-2", "option-3"])

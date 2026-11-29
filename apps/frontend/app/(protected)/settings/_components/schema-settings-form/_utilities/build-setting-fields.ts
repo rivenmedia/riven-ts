@@ -155,10 +155,11 @@ function buildEnumSetting(
       type: "select",
       config: {
         ...commonConfig,
-        options: Object.entries(enumValues).map(([enumKey, enumValue]) => ({
-          value: enumValue.toString(),
-          label: enumKey,
-        })),
+        options: Object.entries(enumValues).map(([enumKey, enumValue]) => {
+          const value = enumValue.toString();
+
+          return { value, label: meta.optionLabels?.[value] ?? enumKey };
+        }),
       },
     },
   ];

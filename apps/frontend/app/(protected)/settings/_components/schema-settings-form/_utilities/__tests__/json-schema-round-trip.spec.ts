@@ -9,7 +9,15 @@ describe("json schema round-trip", () => {
       name: z.string().meta({ title: "Name", description: "d" }),
       apiKey: z.string().meta({ secret: true }),
       port: z.int().default(3000),
-      level: z.enum(["info", "debug"]),
+      level: z.enum(["info", "debug"]).meta({
+        optionLabels: { info: "Info", debug: "Debug" },
+        confirmOnChange: {
+          when: "decrease",
+          title: "Lower the level?",
+          description: "From {from} to {to}.",
+          confirmLabel: "Lower it",
+        },
+      }),
       cooldown: z.tuple([z.int(), z.int(), z.int()]),
       // Served as `anyOf [T, { type: "null" }]`, which comes back as a union
       updateIntervalSeconds: z
