@@ -10,6 +10,10 @@ import {
   toQueueJobsLiveResult,
 } from "#mocks/handlers/queues.handler.ts";
 
+import {
+  batchResult,
+  queueResult,
+} from "../_fixtures/action-results.fixture.ts";
 import { getJobs, getQueue } from "../_fixtures/fixture-data.ts";
 import { FIXTURE_NOW } from "../_fixtures/jobs.fixture.ts";
 import { useNow } from "../_hooks/use-now.ts";
@@ -70,26 +74,6 @@ const withoutJob49012 = () => {
     },
   );
 };
-
-/** Riven's outcome for a Retry or Remove. */
-const batchResult = (
-  succeeded: readonly string[],
-  failed: readonly { id: string; reason: string }[] = [],
-) => ({
-  data: {
-    __typename: "JobBatchResult" as const,
-    succeeded: [...succeeded],
-    failed: failed.map((failure) => ({
-      __typename: "JobBatchFailure" as const,
-      ...failure,
-    })),
-  },
-});
-
-/** Riven's summary of a queue after it was paused or resumed. */
-const queueResult = (name: string, isPaused: boolean) => ({
-  data: { __typename: "QueueSummary" as const, name, isPaused },
-});
 
 /** Riven carries out every action in full. */
 const mockActionsSucceed = () => {
@@ -717,6 +701,31 @@ Failed.test(
     await expect(
       canvas.getByRole("checkbox", { name: "Select job 49012" }),
     ).toBeChecked();
+  },
+);
+
+Failed.test(
+  "Holds Remove while a Retry runs",
+  async ({ canvas, canvasElement, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    mocked(retryJobs).mockReturnValue(
+      new Promise(() => {
+        /* never settles */
+      }),
+    );
+
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+
+    const confirm = await body.findByRole("button", { name: "Remove 1 job" });
+
+    await expect(confirm).toBeDisabled();
+    await expect(confirm).toHaveAttribute("aria-busy", "true");
+    await expect(mocked(removeJobs)).not.toHaveBeenCalled();
   },
 );
 

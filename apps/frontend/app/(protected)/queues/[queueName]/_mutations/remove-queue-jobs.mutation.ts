@@ -3,7 +3,7 @@ import { gql } from "@apollo/client";
 import type {
   RemoveQueueJobsMutation,
   RemoveQueueJobsMutationVariables,
-} from "./remove-queue-jobs.mutation.typegen";
+} from "./remove-queue-jobs.mutation.typegen.ts";
 import type { TypedDocumentNode } from "@apollo/client";
 
 export const REMOVE_QUEUE_JOBS: TypedDocumentNode<

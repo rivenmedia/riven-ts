@@ -8,6 +8,7 @@ const meta = preview.meta({
   title: "Pages / Queues / Components / JobLogs",
   component: JobLogs,
   args: {
+    locale: "en-GB",
     logs: {
       lines: [
         "13:49:52  Scraping Severance S02E07 with 2 plugins",
@@ -41,14 +42,14 @@ export const LongLogs = meta.story({
         { length: 500 },
         (_, index) => `13:49:52  Checked stream ${(index + 101).toString()}`,
       ),
-      total: 600,
+      total: 1600,
     },
   },
 });
 
 LongLogs.test("Says only the last lines are shown", async ({ canvas }) => {
   await expect(
-    canvas.getByText("Showing the last 500 of 600 lines"),
+    canvas.getByText("Showing the last 500 of 1,600 lines"),
   ).toBeVisible();
   await expect(canvas.queryByText("500 lines")).toBeNull();
 });

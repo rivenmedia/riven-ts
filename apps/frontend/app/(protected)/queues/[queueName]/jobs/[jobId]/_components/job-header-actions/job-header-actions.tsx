@@ -52,17 +52,23 @@ export function JobHeaderActions({
     try {
       await onRetry();
     } finally {
-      setPendingAction(null);
+      // Only its own, so a Remove that started meanwhile stays pending
+      setPendingAction((current) => (current === "retry" ? null : current));
     }
   };
 
   const handleRemove = async () => {
+    // One action at a time: the confirmation shows pending until a Retry settles
+    if (pendingAction) {
+      return;
+    }
+
     setPendingAction("remove");
 
     try {
       await onRemove();
     } finally {
-      setPendingAction(null);
+      setPendingAction((current) => (current === "remove" ? null : current));
       setIsRemoveOpen(false);
     }
   };
@@ -112,7 +118,7 @@ export function JobHeaderActions({
         open={isRemoveOpen}
         onOpenChange={setIsRemoveOpen}
         copy={removeConfirmCopy([jobId], queueLabel)}
-        pending={pendingAction === "remove"}
+        pending={pendingAction !== null}
         confirmDisabled={isMutationDisabled}
         onConfirm={() => {
           void handleRemove();

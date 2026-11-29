@@ -9,6 +9,7 @@ import {
   toJobLiveResult,
 } from "#mocks/handlers/queues.handler.ts";
 
+import { batchResult } from "../../../_fixtures/action-results.fixture.ts";
 import { getJob, getJobs, getQueue } from "../../../_fixtures/fixture-data.ts";
 import { FIXTURE_NOW } from "../../../_fixtures/jobs.fixture.ts";
 import { useNow } from "../../../_hooks/use-now.ts";
@@ -52,21 +53,6 @@ const mockDisconnected = () => {
     maxReconnectAttempts: 5,
   });
 };
-
-/** Riven's outcome for a Retry or Remove. */
-const batchResult = (
-  succeeded: readonly string[],
-  failed: readonly { id: string; reason: string }[] = [],
-) => ({
-  data: {
-    __typename: "JobBatchResult" as const,
-    succeeded: [...succeeded],
-    failed: failed.map((failure) => ({
-      __typename: "JobBatchFailure" as const,
-      ...failure,
-    })),
-  },
-});
 
 /** A live feed that has already sent `job`, so the page shows it rather than the fixture. */
 const feedWith = (job: JobDetail | null) => () => {

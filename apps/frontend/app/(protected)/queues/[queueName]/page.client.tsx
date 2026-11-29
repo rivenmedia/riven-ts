@@ -64,6 +64,13 @@ export interface QueuePageProps {
   initialSelectedIds?: readonly string[];
 }
 
+// Wrapped once, so `useAction` gets the same function on every render
+const retryJobsSafely = catchThrownErrors(retryJobs);
+const removeJobsSafely = catchThrownErrors(removeJobs);
+const pauseQueueSafely = catchThrownErrors(pauseQueue);
+const resumeQueueSafely = catchThrownErrors(resumeQueue);
+const cleanQueueSafely = catchThrownErrors(cleanQueue);
+
 const NO_SELECTION: ReadonlySet<string> = new Set();
 
 /** One queue: its state tabs, jobs and pagination. */
@@ -171,7 +178,7 @@ export function QueuePage({
     );
   };
   const { execute: executeRetry, isExecuting: isRetrying } = useAction(
-    catchThrownErrors(retryJobs),
+    retryJobsSafely,
     {
       onSuccess({ data }) {
         showBatchResult("retry", data);
@@ -181,7 +188,7 @@ export function QueuePage({
     },
   );
   const { execute: executeRemove, isExecuting: isRemoving } = useAction(
-    catchThrownErrors(removeJobs),
+    removeJobsSafely,
     {
       onSuccess({ data }) {
         showBatchResult("remove", data);
@@ -195,7 +202,7 @@ export function QueuePage({
     },
   );
   const { execute: executePause, isExecuting: isPausing } = useAction(
-    catchThrownErrors(pauseQueue),
+    pauseQueueSafely,
     {
       onSuccess() {
         toast.success(`Paused ${displayName}`);
@@ -204,7 +211,7 @@ export function QueuePage({
     },
   );
   const { execute: executeResume, isExecuting: isResuming } = useAction(
-    catchThrownErrors(resumeQueue),
+    resumeQueueSafely,
     {
       onSuccess() {
         toast.success(`Resumed ${displayName}`);
@@ -213,7 +220,7 @@ export function QueuePage({
     },
   );
   const { execute: executeClean, isExecuting: isCleaning } = useAction(
-    catchThrownErrors(cleanQueue),
+    cleanQueueSafely,
     {
       onSuccess({ data, input }) {
         const noun = data === 1 ? "job" : "jobs";
@@ -371,7 +378,7 @@ export function QueuePage({
           setRemoveConfirm((current) => ({ ...current, open }));
         }}
         copy={removeConfirmCopy(removeConfirm.ids, displayName)}
-        pending={isRemoving}
+        pending={isBatchPending}
         confirmDisabled={!isActionable}
         onConfirm={handleRemove}
       />

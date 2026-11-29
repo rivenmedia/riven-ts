@@ -97,6 +97,47 @@ Default.test(
   },
 );
 
+Default.test(
+  "Holds Remove until a Retry in flight settles, then keeps it pending",
+  async ({ canvas, canvasElement, userEvent, args }) => {
+    const retry = Promise.withResolvers<undefined>();
+
+    mocked(args.onRetry).mockReturnValue(retry.promise);
+    mocked(args.onRemove).mockReturnValue(
+      new Promise(() => {
+        /* never settles */
+      }),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      "alertdialog",
+      { name: "Remove 1 job?" },
+    );
+    const confirm = within(dialog).getByRole("button", {
+      name: "Remove 1 job",
+    });
+
+    // Retry is still running, so Remove can't start yet
+    await expect(confirm).toBeDisabled();
+    await expect(confirm).toHaveAttribute("aria-busy", "true");
+
+    retry.resolve(undefined);
+
+    await waitFor(async () => {
+      await expect(confirm).toBeEnabled();
+    });
+
+    await userEvent.click(confirm);
+
+    await expect(args.onRemove).toHaveBeenCalledTimes(1);
+    await expect(confirm).toBeDisabled();
+    await expect(confirm).toHaveAttribute("aria-busy", "true");
+  },
+);
+
 export const CopyOnly = meta.story({
   args: { canRetry: false, canRemove: false },
 });

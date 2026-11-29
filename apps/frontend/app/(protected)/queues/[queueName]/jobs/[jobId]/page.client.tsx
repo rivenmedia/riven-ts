@@ -47,6 +47,10 @@ export interface JobPageProps {
   locale: string;
 }
 
+// Wrapped once, so `useAction` gets the same function on every render
+const retryJobsSafely = catchThrownErrors(retryJobs);
+const removeJobsSafely = catchThrownErrors(removeJobs);
+
 const copyLink = async () => {
   try {
     await navigator.clipboard.writeText(globalThis.location.href);
@@ -98,28 +102,22 @@ export function JobPage({
   const isActionable = isLive(liveStatus) && !isDeleted;
   const isTopLevel = isTopLevelJob(job);
 
-  const { executeAsync: executeRetry } = useAction(
-    catchThrownErrors(retryJobs),
-    {
-      onSuccess({ data }) {
-        showBatchResult("retry", data);
-      },
-      onError: showActionError,
+  const { executeAsync: executeRetry } = useAction(retryJobsSafely, {
+    onSuccess({ data }) {
+      showBatchResult("retry", data);
     },
-  );
-  const { executeAsync: executeRemove } = useAction(
-    catchThrownErrors(removeJobs),
-    {
-      onSuccess({ data }) {
-        showBatchResult("remove", data);
+    onError: showActionError,
+  });
+  const { executeAsync: executeRemove } = useAction(removeJobsSafely, {
+    onSuccess({ data }) {
+      showBatchResult("remove", data);
 
-        if (data.failed.length === 0) {
-          router.push(queueHref(queue.name));
-        }
-      },
-      onError: showActionError,
+      if (data.failed.length === 0) {
+        router.push(queueHref(queue.name));
+      }
     },
-  );
+    onError: showActionError,
+  });
   // The job's ID and queue come from the route, so they never change while an action runs
   const actionInput = { queueName: queue.name, jobIds: [initialJob.id] };
 
@@ -230,7 +228,7 @@ export function JobPage({
                 stacktrace={job.stacktrace}
               />
             ) : null}
-            <JobLogs logs={job.logs} />
+            <JobLogs logs={job.logs} locale={locale} />
             <section
               aria-label="Job data"
               className="bg-card min-w-0 rounded-xl border p-5"

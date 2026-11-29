@@ -3,7 +3,7 @@ import { gql } from "@apollo/client";
 import type {
   RetryQueueJobsMutation,
   RetryQueueJobsMutationVariables,
-} from "./retry-queue-jobs.mutation.typegen";
+} from "./retry-queue-jobs.mutation.typegen.ts";
 import type { TypedDocumentNode } from "@apollo/client";
 
 export const RETRY_QUEUE_JOBS: TypedDocumentNode<
