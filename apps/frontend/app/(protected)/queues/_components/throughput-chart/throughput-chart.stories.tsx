@@ -1,4 +1,4 @@
-import { expect, fn, mocked, screen } from "storybook/test";
+import { expect, fn, mocked, screen, spyOn } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
@@ -8,6 +8,12 @@ import {
   formatSlotStart,
 } from "../../_utilities/throughput-axis.ts";
 import { ThroughputChart } from "./throughput-chart.tsx";
+
+import type { ThroughputSlot } from "../../_types/job-queue.ts";
+
+/** What the live region reads for a recorded 24 hour slot. */
+const readout = (slot: ThroughputSlot) =>
+  `${formatSlotLabel(slot, "24h", "UTC", "en-GB")}: ${slot.completed.toLocaleString("en-GB")} completed, ${slot.failed.toLocaleString("en-GB")} failed`;
 
 const meta = preview.meta({
   title: "Pages / Queues / Components / ThroughputChart",
@@ -231,6 +237,22 @@ RecordingSince.test(
   },
 );
 
+RecordingSince.test(
+  "Lists only the recorded slots in the table",
+  async ({ args, canvas, userEvent }) => {
+    expect.assert(args.result !== "unavailable");
+
+    const recorded = args.result.slots.filter((slot) => slot.recorded);
+
+    await expect(recorded.length).toBeLessThan(args.result.slots.length);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Show table" }));
+
+    // The recorded slots and the header row
+    await expect(canvas.getAllByRole("row")).toHaveLength(recorded.length + 1);
+  },
+);
+
 export const RangePending = meta.story({
   args: { range: "7d", isRangePending: true },
 });
@@ -294,12 +316,76 @@ KeyboardReading.test(
 
     expect.assert(slot);
 
-    await expect(canvas.getByRole("status")).toHaveTextContent(
-      `${formatSlotLabel(slot, "24h", "UTC", "en-GB")}: ${slot.completed.toLocaleString("en-GB")} completed, ${slot.failed.toLocaleString("en-GB")} failed`,
-    );
+    await expect(canvas.getByRole("status")).toHaveTextContent(readout(slot));
 
     await userEvent.keyboard("{Escape}");
 
     await expect(canvas.getByRole("status")).toBeEmptyDOMElement();
+  },
+);
+
+KeyboardReading.test(
+  "Moves with Home and ArrowRight, and stops at both ends",
+  async ({ args, canvas, userEvent }) => {
+    expect.assert(args.result !== "unavailable");
+
+    const { slots } = args.result;
+    const [first, second] = slots;
+    const last = slots.at(-1);
+
+    expect.assert(first && second && last);
+
+    const status = canvas.getByRole("status");
+
+    await userEvent.keyboard("{Home}");
+    await expect(status).toHaveTextContent(readout(first));
+
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(status).toHaveTextContent(readout(first));
+
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(status).toHaveTextContent(readout(second));
+
+    await userEvent.keyboard("{End}{ArrowRight}");
+    await expect(status).toHaveTextContent(readout(last));
+  },
+);
+
+export const ViewerZone = meta.story({
+  beforeEach() {
+    // The browser's own options, but in Kolkata, so the chart takes UTC+5:30 as the viewer's zone
+    const options = new Intl.DateTimeFormat().resolvedOptions();
+    const viewerOptions = spyOn(
+      Intl.DateTimeFormat.prototype,
+      "resolvedOptions",
+    ).mockReturnValue({ ...options, timeZone: "Asia/Kolkata" });
+
+    return () => {
+      viewerOptions.mockRestore();
+    };
+  },
+  async play({ canvas, userEvent }) {
+    await userEvent.click(canvas.getByRole("button", { name: "Show table" }));
+  },
+});
+
+ViewerZone.test(
+  "Shows the times in the viewer's zone",
+  async ({ args, canvas }) => {
+    expect.assert(args.result !== "unavailable");
+
+    const newest = args.result.slots.at(-1);
+
+    expect.assert(newest);
+
+    const inKolkata = formatSlotLabel(newest, "24h", "Asia/Kolkata", "en-GB");
+
+    await expect(inKolkata).not.toBe(
+      formatSlotLabel(newest, "24h", "UTC", "en-GB"),
+    );
+
+    const [, firstRow] = canvas.getAllByRole("row");
+
+    await expect(firstRow).toHaveTextContent(inKolkata);
   },
 );

@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "cn";
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import {
   Area,
   Bar,
@@ -19,41 +19,16 @@ import { ChartContainer } from "#components/_ui/chart.tsx";
 
 import { formatCount } from "../../_utilities/format.ts";
 import {
-  formatSlotLabel,
   formatTickLabel,
   niceCeiling,
   tickIndexes,
 } from "../../_utilities/throughput-axis.ts";
 import { RANGE_COPY } from "../../_utilities/throughput-ranges.ts";
+import { ThroughputCursor, percent } from "./throughput-cursor.tsx";
+import { SeriesSwatch, seriesConfig } from "./throughput-series.tsx";
 
 import type { Throughput, ThroughputSlot } from "../../_types/job-queue.ts";
-import type { KeyboardEvent, MouseEvent } from "react";
 import type { BarShapeProps } from "recharts";
-
-export const SERIES_COLOURS = {
-  completed: "#10b981",
-  failed: "#ef4444",
-} as const;
-
-/** A small square in a series' colour. Decorative: pair it with the series' name. */
-export function SeriesSwatch({
-  series,
-}: {
-  series: keyof typeof SERIES_COLOURS;
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className="size-2 shrink-0 rounded-xs"
-      style={{ backgroundColor: SERIES_COLOURS[series] }}
-    />
-  );
-}
-
-const chartConfig = {
-  completed: { label: "Completed", color: SERIES_COLOURS.completed },
-  failed: { label: "Failed", color: SERIES_COLOURS.failed },
-};
 
 /** The plot's heights in pixels: each panel's plot area, and the space between the panels. */
 const panelHeights = {
@@ -67,7 +42,6 @@ const TICKS_HEIGHT = 24;
 const LABEL_ROOM = 6;
 /** The y-axis labels' width, the same in both panels so their x positions line up. */
 const Y_AXIS_WIDTH = 48;
-const TOOLTIP_OFFSET = 12;
 
 /** The plot's whole height in pixels, so a state that replaces it can keep the card the same size. */
 export const plotHeight = (variant: "overview" | "queue") => {
@@ -112,8 +86,6 @@ function FailedBar({
   );
 }
 
-const percent = (value: number) => `${(value * 100).toString()}%`;
-
 export interface ThroughputPlotProps {
   throughput: Throughput;
   variant: "overview" | "queue";
@@ -124,7 +96,7 @@ export interface ThroughputPlotProps {
   onActiveIndexChange: (index: number | null) => void;
 }
 
-/** Completed jobs as an area above failed jobs as bars, on one time axis, with a crosshair and keyboard reading. */
+/** Completed jobs as an area above failed jobs as bars, on one time axis, with a cursor that reads each slot. */
 export function ThroughputPlot({
   throughput: { slots, range },
   variant,
@@ -133,13 +105,11 @@ export function ThroughputPlot({
   activeIndex: requestedIndex,
   onActiveIndexChange,
 }: ThroughputPlotProps) {
-  const hitLayerRef = useRef<HTMLDivElement>(null);
   const heights = panelHeights[variant];
   const count = slots.length;
   const lastIndex = count - 1;
   const activeIndex =
     requestedIndex !== null && requestedIndex < count ? requestedIndex : null;
-  const activeSlot = activeIndex === null ? undefined : slots[activeIndex];
 
   const rows = useMemo(
     () =>
@@ -171,56 +141,6 @@ export function ThroughputPlot({
   const failedBottom = failedTop + heights.failed;
   const { per } = RANGE_COPY[range];
 
-  const moveTo = (index: number | null) => {
-    if (index !== activeIndex) {
-      onActiveIndexChange(index);
-    }
-  };
-
-  const handleKeyDown = (event: KeyboardEvent) => {
-    const current = activeIndex ?? lastIndex;
-    const next = {
-      ArrowLeft: Math.max(0, current - 1),
-      ArrowRight: Math.min(lastIndex, current + 1),
-      Home: 0,
-      End: lastIndex,
-    }[event.key];
-
-    if (event.key === "Escape") {
-      moveTo(null);
-    } else if (next !== undefined) {
-      event.preventDefault();
-      moveTo(next);
-    }
-  };
-
-  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const part = (event.clientX - bounds.left) / bounds.width;
-
-    moveTo(Math.min(lastIndex, Math.max(0, Math.floor(part * count))));
-  };
-
-  const handleMouseLeave = () => {
-    // While the plot has focus, the keyboard's slot stays
-    if (document.activeElement !== hitLayerRef.current) {
-      moveTo(null);
-    }
-  };
-
-  const slotCentre = (index: number) => (index + 0.5) / count;
-  const activeLabel =
-    activeSlot && formatSlotLabel(activeSlot, range, zone, locale);
-  let liveText = "";
-
-  if (activeSlot && activeLabel) {
-    liveText = activeSlot.recorded
-      ? `${activeLabel}: ${formatCount(activeSlot.completed, locale)} completed, ${formatCount(activeSlot.failed, locale)} failed`
-      : `${activeLabel}: not recorded`;
-  }
-
-  const tipOnLeft = activeIndex !== null && slotCentre(activeIndex) > 0.5;
-
   return (
     <div className="relative" style={{ height: plotHeight(variant) }}>
       <p
@@ -241,7 +161,7 @@ export function ThroughputPlot({
 
       <div aria-hidden="true">
         <ChartContainer
-          config={chartConfig}
+          config={seriesConfig}
           className="absolute inset-x-0 aspect-auto"
           style={{
             top: completedTop - LABEL_ROOM,
@@ -311,7 +231,7 @@ export function ThroughputPlot({
         </ChartContainer>
 
         <ChartContainer
-          config={chartConfig}
+          config={seriesConfig}
           className="absolute inset-x-0 aspect-auto"
           style={{
             top: failedTop - LABEL_ROOM,
@@ -400,89 +320,20 @@ export function ThroughputPlot({
           </div>
         ))}
 
-        {activeIndex !== null && activeSlot && (
-          <>
-            <span
-              aria-hidden="true"
-              className="bg-foreground/50 absolute inset-y-0 w-px"
-              style={{ left: percent(slotCentre(activeIndex)) }}
-            />
-            {activeSlot.recorded && (
-              <span
-                aria-hidden="true"
-                className="border-card absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2"
-                style={{
-                  left: percent(slotCentre(activeIndex)),
-                  top:
-                    heights.completed *
-                    (1 - activeSlot.completed / completedMax),
-                  backgroundColor: SERIES_COLOURS.completed,
-                }}
-              />
-            )}
-          </>
-        )}
-
-        {/* The plot is one focusable group that reads its slots with the arrow keys, as the design has it, and no
-        interactive role fits that. A live region reads each slot. */}
-        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-        <div
-          ref={hitLayerRef}
-          // No tag has this meaning.
-          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-          role="group"
-          // It takes focus so the arrow keys can read each slot (WCAG 2.1.1).
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-          aria-label="Throughput chart. Use the left and right arrow keys to read each time slot."
-          className="focus-visible:ring-ring absolute inset-0 cursor-crosshair rounded-xs outline-none focus-visible:ring-2"
-          onKeyDown={handleKeyDown}
-          onFocus={() => {
-            if (activeIndex === null) {
-              moveTo(lastIndex);
-            }
-          }}
-          onBlur={() => {
-            moveTo(null);
-          }}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
+        <ThroughputCursor
+          slots={slots}
+          range={range}
+          zone={zone}
+          locale={locale}
+          activeIndex={activeIndex}
+          onActiveIndexChange={onActiveIndexChange}
+          dotTop={(slot) =>
+            slot.recorded
+              ? heights.completed * (1 - slot.completed / completedMax)
+              : undefined
+          }
         />
-
-        {activeIndex !== null && activeSlot && (
-          <div
-            aria-hidden="true"
-            className="bg-popover text-popover-foreground pointer-events-none absolute top-1 z-10 flex w-47 flex-col gap-1.5 rounded-md border px-2.5 py-2 text-xs shadow-lg"
-            style={
-              tipOnLeft
-                ? {
-                    right: `calc(${percent(1 - slotCentre(activeIndex))} + ${TOOLTIP_OFFSET.toString()}px)`,
-                  }
-                : {
-                    left: `calc(${percent(slotCentre(activeIndex))} + ${TOOLTIP_OFFSET.toString()}px)`,
-                  }
-            }
-          >
-            <p className="font-semibold tabular-nums">{activeLabel}</p>
-            {(["completed", "failed"] as const).map((series) => (
-              <p
-                key={series}
-                className="text-muted-foreground flex items-center gap-1.5"
-              >
-                <SeriesSwatch series={series} />
-                <span className="flex-1">{chartConfig[series].label}</span>
-                <strong className="text-foreground font-semibold tabular-nums">
-                  {activeSlot.recorded
-                    ? formatCount(activeSlot[series], locale)
-                    : "Not recorded"}
-                </strong>
-              </p>
-            ))}
-          </div>
-        )}
       </div>
-
-      <output className="sr-only">{liveText}</output>
     </div>
   );
 }

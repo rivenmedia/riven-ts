@@ -18,11 +18,8 @@ import {
   RETENTION_LABELS,
   THROUGHPUT_RANGES,
 } from "../../_utilities/throughput-ranges.ts";
-import {
-  SeriesSwatch,
-  ThroughputPlot,
-  plotHeight,
-} from "./throughput-plot.tsx";
+import { ThroughputPlot, plotHeight } from "./throughput-plot.tsx";
+import { SeriesSwatch, seriesColourVariables } from "./throughput-series.tsx";
 import { ThroughputTable } from "./throughput-table.tsx";
 
 import type {
@@ -325,6 +322,7 @@ export function ThroughputChart({
     <section
       aria-labelledby={titleId}
       aria-busy={isRangePending}
+      style={seriesColourVariables}
       className={cn(
         "bg-card flex flex-col rounded-lg border px-5",
         isOverview ? "gap-4 py-5" : "gap-3 py-4",
