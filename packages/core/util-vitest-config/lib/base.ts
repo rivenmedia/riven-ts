@@ -34,6 +34,14 @@ export const baseVitestConfig = defineConfig(() => {
         hookTimeout: 30_000,
       },
       plugins: [swc.vite()],
+      resolve: {
+        alias: [
+          // Vite resolves `graphql` to its ESM build, but Node loads the CommonJS `main` for external packages such as
+          // `type-graphql`. Pointing the bare import at the CommonJS entry keeps one graphql instance, so schema objects
+          // built in tested code aren't rejected as coming "from another module or realm".
+          { find: /^graphql$/u, replacement: "graphql/index.js" },
+        ],
+      },
       server: {
         watch: {
           ignored: ignorePatterns,
