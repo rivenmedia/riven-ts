@@ -454,3 +454,22 @@ it("restores the grace period once a connection after a failure closes cleanly",
 
   expect(store.getSnapshot().status).toBe("connecting");
 });
+
+it("ignores every event once disposed", () => {
+  const store = createConnectionStore();
+  const onChange = vi.fn<() => void>();
+
+  recordStatuses(store);
+  store.subscribe(onChange);
+
+  store.on.connecting(false);
+  store.dispose();
+  store.on.closed(closeEvent(1006));
+  store.on.connecting(true);
+  connect(store);
+  store.on.connecting(false);
+
+  expect(onChange).not.toHaveBeenCalled();
+  expect(store.getSnapshot().status).toBe("connected");
+  expect(vi.getTimerCount()).toBe(0);
+});

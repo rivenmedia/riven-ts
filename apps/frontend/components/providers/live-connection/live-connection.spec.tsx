@@ -93,10 +93,17 @@ it("never shows a first connection as connecting when it connects within 5 s", (
 
   const { store, statuses } = renderWithStore();
 
+  // Each event in its own `act`, so a render in between would record a passing "connecting"
   act(() => {
     store.on.connecting(false);
+  });
+  act(() => {
     vi.advanceTimersByTime(4000);
+  });
+  act(() => {
     store.on.connected(undefined, undefined, false);
+  });
+  act(() => {
     vi.advanceTimersByTime(10_000);
   });
 

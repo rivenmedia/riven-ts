@@ -93,7 +93,10 @@ export interface ConnectionStore {
   };
   getSnapshot: () => LiveConnectionState;
   subscribe: (onChange: () => void) => () => void;
-  /** Stops the store's timer. Call it once the client is disposed. */
+  /**
+   * Stops the store for good: it clears its timer, and ignores every event after this, such as the `closed` that the
+   * client sends while it's being disposed. Call it just before disposing the client.
+   */
   dispose: () => void;
 }
 
@@ -104,7 +107,8 @@ export interface ConnectionStore {
  * client created with `retryAttempts: maxReconnectAttempts` and `shouldRetry: shouldRetryConnection`.
  * - A retry's `connecting` event adds one, and a successful connection resets the count.
  * - A close with a fatal code, or after `maxReconnectAttempts` retries, isn't retried.
- * - Once graphql-ws has given up, the next subscription's single attempt reads as a fresh connection.
+ * - Once graphql-ws has given up, the next subscription's single attempt reads as a fresh "Connecting...", with no
+ *   retry count, rather than as a reconnect.
  * - A normal closure (1000) is a lazy client closing its idle socket, so it returns to the idle state.
  *   If something is still subscribed, graphql-ws connects again as a fresh connection.
  *
@@ -124,6 +128,7 @@ export function createConnectionStore(): ConnectionStore {
   let state = idleConnectionState;
   let retries = 0;
   let isConnected = false;
+  let isDisposed = false;
   /** How long the current grace period has left, or `undefined` outside one. */
   let graceRemainingMs: number | undefined = connectGraceMs;
   /** The attempt the grace period is timing, while one is connecting. */
@@ -170,6 +175,10 @@ export function createConnectionStore(): ConnectionStore {
   return {
     on: {
       connecting: (isRetry) => {
+        if (isDisposed) {
+          return;
+        }
+
         if (!isRetry && graceRemainingMs !== undefined) {
           graceTimer ??= {
             timeout: setTimeout(() => {
@@ -203,6 +212,10 @@ export function createConnectionStore(): ConnectionStore {
         dispatch({ type: "connecting" });
       },
       connected: () => {
+        if (isDisposed) {
+          return;
+        }
+
         endGrace();
 
         isConnected = true;
@@ -211,6 +224,10 @@ export function createConnectionStore(): ConnectionStore {
         dispatch({ type: "connected" });
       },
       closed: (event) => {
+        if (isDisposed) {
+          return;
+        }
+
         const code = closeCodeOf(event);
         const wasConnected = isConnected;
 
@@ -248,7 +265,11 @@ export function createConnectionStore(): ConnectionStore {
         listeners.delete(onChange);
       };
     },
-    dispose: pauseGrace,
+    dispose: () => {
+      isDisposed = true;
+
+      pauseGrace();
+    },
   };
 }
 
