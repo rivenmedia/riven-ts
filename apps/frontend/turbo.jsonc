@@ -54,8 +54,8 @@
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        // Ignore unrelated NextJS files. `instrumentation-client.ts` stays in, as it has a spec.
-        "!{proxy,instrumentation}.ts",
+        // Ignore unrelated NextJS files. `proxy.ts` and `instrumentation-client.ts` stay in, as they have specs.
+        "!instrumentation.ts",
         // Ignore the E2E specs. `playwright/` stays in, as the unit project runs its `*.spec.ts` files.
         "!tests/**",
         // Ignore unrelated config files

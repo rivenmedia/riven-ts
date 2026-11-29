@@ -1,4 +1,5 @@
 import { createClient } from "graphql-ws";
+import { DateTime } from "luxon";
 import { expect, it, onTestFinished, vi } from "vitest";
 
 import { maxReconnectAttempts } from "./connection-reducer.ts";
@@ -471,5 +472,20 @@ it("ignores every event once disposed", () => {
 
   expect(onChange).not.toHaveBeenCalled();
   expect(store.getSnapshot().status).toBe("connected");
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("is connecting straight away on a reopen once the grace period's time is all used", () => {
+  const store = createConnectionStore();
+
+  recordStatuses(store);
+
+  store.on.connecting(false);
+  // The clock moves on without the timer firing, as when the socket closes in the same instant
+  vi.setSystemTime(DateTime.now().plus({ seconds: 5 }).toJSDate());
+  store.on.closed(closeEvent(1000));
+  store.on.connecting(false);
+
+  expect(store.getSnapshot().status).toBe("connecting");
   expect(vi.getTimerCount()).toBe(0);
 });

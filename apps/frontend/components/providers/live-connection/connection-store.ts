@@ -180,15 +180,22 @@ export function createConnectionStore(): ConnectionStore {
         }
 
         if (!isRetry && graceRemainingMs !== undefined) {
-          graceTimer ??= {
-            timeout: setTimeout(() => {
-              graceTimer = undefined;
-              graceRemainingMs = undefined;
+          if (graceRemainingMs > 0) {
+            graceTimer ??= {
+              timeout: setTimeout(() => {
+                graceTimer = undefined;
+                graceRemainingMs = undefined;
 
-              dispatch({ type: "connect-grace-expired" });
-            }, graceRemainingMs),
-            startedAt: DateTime.now().toMillis(),
-          };
+                dispatch({ type: "connect-grace-expired" });
+              }, graceRemainingMs),
+              startedAt: DateTime.now().toMillis(),
+            };
+          } else {
+            // Its time is all used, as when a clean close lands just as it runs out, so it has expired
+            graceRemainingMs = undefined;
+
+            dispatch({ type: "connect-grace-expired" });
+          }
 
           return;
         }

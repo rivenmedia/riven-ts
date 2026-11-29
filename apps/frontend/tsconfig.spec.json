@@ -11,6 +11,8 @@
   "include": [
     "instrumentation-client.ts",
     "instrumentation-client.spec.ts",
+    "proxy.ts",
+    "proxy.spec.ts",
     "next-env.d.ts",
     ".next/types/*.d.ts",
     ".next/dev/types/*.d.ts",
