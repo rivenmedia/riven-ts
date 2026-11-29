@@ -107,4 +107,35 @@ describe(buildSectionJsonSchema, () => {
     ).toHaveProperty("default", 7);
     expect(JSON.stringify(jsonSchema)).not.toContain("override-secret");
   });
+
+  it("keeps optionLabels and confirmOnChange on a served leaf", () => {
+    const optionLabels = { low: "Low" };
+    const confirmOnChange = {
+      when: "decrease",
+      title: "t",
+      description: "{from} → {to}",
+      confirmLabel: "c",
+    } as const;
+    const schema = z.object({
+      choice: z
+        .enum(["low", "high"])
+        .default("high")
+        .meta({ optionLabels, confirmOnChange }),
+    });
+
+    const jsonSchema = buildSectionJsonSchema(
+      schema,
+      new Map(),
+    ) as JsonSchemaNode;
+
+    expect(jsonSchema.properties["choice"]).toMatchObject({
+      optionLabels: { low: "Low" },
+      confirmOnChange: {
+        when: "decrease",
+        title: "t",
+        description: "{from} → {to}",
+        confirmLabel: "c",
+      },
+    });
+  });
 });
