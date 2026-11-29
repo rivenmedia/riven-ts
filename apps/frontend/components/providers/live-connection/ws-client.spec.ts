@@ -1,5 +1,6 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 
+import { connectAfter } from "./connect-gate.ts";
 import { getConnectionStore } from "./connection-store.ts";
 import { getWsClient, resetLiveConnection } from "./ws-client.ts";
 
@@ -259,4 +260,145 @@ it("clears the first connection's timer when reset", async () => {
   await vi.advanceTimersByTimeAsync(10_000);
 
   expect(store.getSnapshot().status).toBe("connected");
+});
+
+/** A WebSocket that never opens, and counts how many were constructed. */
+const createPendingSockets = () => {
+  const state = { opened: 0 };
+
+  class PendingSocket {
+    public static readonly CONNECTING = 0;
+
+    public static readonly OPEN = 1;
+
+    public static readonly CLOSING = 2;
+
+    public static readonly CLOSED = 3;
+
+    public readyState = PendingSocket.CONNECTING;
+
+    public protocol = "graphql-transport-ws";
+
+    public onopen: (() => void) | null = null;
+
+    public onclose: ((event: CloseEvent) => void) | null = null;
+
+    public onerror: ((event: Event) => void) | null = null;
+
+    public onmessage: ((event: { data: string }) => void) | null = null;
+
+    public constructor() {
+      state.opened += 1;
+    }
+
+    public send() {
+      return undefined;
+    }
+
+    public close() {
+      this.readyState = PendingSocket.CLOSED;
+    }
+  }
+
+  return { state, PendingSocket };
+};
+
+/** Holds connections back until the test releases them, as the browser's mock worker does while it starts. */
+const holdConnections = () => {
+  const { promise, resolve, reject } = Promise.withResolvers<undefined>();
+
+  connectAfter(promise);
+
+  onTestFinished(() => {
+    connectAfter(Promise.resolve());
+  });
+
+  return {
+    release: () => {
+      resolve(undefined);
+    },
+    fail: reject,
+  };
+};
+
+const useBrowser = () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("location", new URL("http://riven.test/"));
+
+  onTestFinished(() => {
+    resetLiveConnection();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+};
+
+it("opens no WebSocket until connections are released", async () => {
+  useBrowser();
+
+  const { state, PendingSocket } = createPendingSockets();
+
+  vi.stubGlobal("WebSocket", PendingSocket);
+
+  const gate = holdConnections();
+  const client = getWsClient();
+
+  expect.assert(client);
+
+  subscribe(client);
+
+  await vi.advanceTimersByTimeAsync(1000);
+
+  expect(state.opened).toBe(0);
+
+  gate.release();
+
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(state.opened).toBe(1);
+});
+
+it("opens whichever WebSocket is global once connections are released", async () => {
+  useBrowser();
+
+  const before = createPendingSockets();
+
+  vi.stubGlobal("WebSocket", before.PendingSocket);
+
+  const gate = holdConnections();
+  const client = getWsClient();
+
+  expect.assert(client);
+
+  subscribe(client);
+
+  // As the mock worker does once it has started
+  const after = createPendingSockets();
+
+  vi.stubGlobal("WebSocket", after.PendingSocket);
+  gate.release();
+
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(before.state.opened).toBe(0);
+  expect(after.state.opened).toBe(1);
+});
+
+it("still connects when whatever held the connections back fails", async () => {
+  useBrowser();
+
+  const { state, PendingSocket } = createPendingSockets();
+
+  vi.stubGlobal("WebSocket", PendingSocket);
+
+  const gate = holdConnections();
+  const client = getWsClient();
+
+  expect.assert(client);
+
+  subscribe(client);
+  gate.fail(new Error("The mock worker didn't start"));
+
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(state.opened).toBe(1);
 });

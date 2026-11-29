@@ -4,6 +4,8 @@
   "tasks": {
     "build": {
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"],
+      // Inlined into the client code, so it changes the build
+      "env": ["ENABLE_MOCKS"],
       "passThroughEnv": ["ENABLE_TEST_PROXY"]
     },
     "e2e": {
@@ -18,7 +20,7 @@
       "cache": false,
       "with": ["@repo/riven#dev", "codegen:gql:watch"],
       "persistent": true,
-      "passThroughEnv": ["NEXT_RUNTIME", "ENABLE_TEST_PROXY"]
+      "passThroughEnv": ["NEXT_RUNTIME", "ENABLE_TEST_PROXY", "ENABLE_MOCKS"]
     },
     "lint": {
       "dependsOn": [
@@ -52,8 +54,8 @@
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        // Ignore unrelated NextJS files
-        "!{proxy,instrumentation,instrumentation-client}.ts",
+        // Ignore unrelated NextJS files. `instrumentation-client.ts` stays in, as it has a spec.
+        "!{proxy,instrumentation}.ts",
         // Ignore the E2E specs. `playwright/` stays in, as the unit project runs its `*.spec.ts` files.
         "!tests/**",
         // Ignore unrelated config files

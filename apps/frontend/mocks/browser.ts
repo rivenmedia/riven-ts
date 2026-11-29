@@ -1,5 +1,25 @@
 import { setupWorker } from "msw/browser";
 
+import { logger } from "#lib/logger.ts";
+
 import { browserHandlers } from "./handlers.ts";
 
-export const worker = setupWorker(...browserHandlers);
+import type { SetupWorker } from "msw/browser";
+
+/**
+ * Starts the browser's mock worker, which also mocks the live subscriptions. Anything it doesn't mock goes through.
+ *
+ * If the worker can't start, it logs why rather than rejecting, so the live connection still goes ahead.
+ */
+export async function startBrowserMocks(
+  worker: Pick<SetupWorker, "start"> = setupWorker(...browserHandlers),
+) {
+  try {
+    await worker.start({ onUnhandledFrame: "bypass", quiet: true });
+  } catch (error) {
+    logger.error(
+      "The mock service worker didn't start, so the live updates go to Riven",
+      error,
+    );
+  }
+}

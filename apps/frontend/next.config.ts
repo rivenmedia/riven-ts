@@ -10,6 +10,12 @@ const isTestProxyEnabled = z
   .default(false)
   .parse(process.env["ENABLE_TEST_PROXY"]);
 
+/** Read from `.env.development` too, as Next.js loads it before this file. */
+const isMockingEnabled = z
+  .stringbool()
+  .default(false)
+  .parse(process.env["ENABLE_MOCKS"]);
+
 export default {
   output: "standalone",
   // Next.js won't infer the monorepo root when it's also the home directory (e.g. `/app` in Docker)
@@ -22,6 +28,8 @@ export default {
   },
   // The dev tools indicator covers the sidebar's logout button, intercepting clicks in the e2e tests
   ...(isTestProxyEnabled && { devIndicators: false }),
+  // Passes the server's `ENABLE_MOCKS` down to client code, so the browser starts its mock worker too
+  env: { ENABLE_MOCKS: String(isMockingEnabled) },
   cacheComponents: true,
   typedRoutes: true,
   images: {

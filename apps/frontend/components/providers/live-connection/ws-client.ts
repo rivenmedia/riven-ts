@@ -1,5 +1,6 @@
 import { createClient } from "graphql-ws";
 
+import { whenReadyToConnect } from "./connect-gate.ts";
 import { maxReconnectAttempts } from "./connection-reducer.ts";
 import {
   createConnectionStore,
@@ -18,7 +19,8 @@ const browserState: { wsClient: Client | undefined } = {
 /**
  * The browser's graphql-ws client, created on first use. Apollo's link and `LiveConnectionProvider` share it.
  *
- * Its connection events feed the store from the moment it's created, before anything subscribes.
+ * Its connection events feed the store from the moment it's created, before anything subscribes. Each socket waits for
+ * `whenReadyToConnect`, so that in mocks mode the browser's mock worker can take it over.
  * Returns `null` on the server, where subscriptions aren't established.
  */
 export function getWsClient() {
@@ -31,11 +33,23 @@ export function getWsClient() {
 
     wsUrl.protocol = wsUrl.protocol.replace(/^http/u, "ws");
 
+    // graphql-ws keeps the `WebSocket` it's given, but the mock worker replaces the global one once it has started.
+    // This constructs whichever is global when a socket opens, which is after `whenReadyToConnect`.
+    const currentWebSocket = new Proxy(globalThis.WebSocket, {
+      construct: (_target, args: ConstructorParameters<typeof WebSocket>) =>
+        new globalThis.WebSocket(...args),
+    });
+
     const store = createConnectionStore();
 
     browserState.wsClient = registerConnectionStore(
       createClient({
-        url: wsUrl.toString(),
+        url: async () => {
+          await whenReadyToConnect();
+
+          return wsUrl.toString();
+        },
+        webSocketImpl: currentWebSocket,
         retryAttempts: maxReconnectAttempts,
         shouldRetry: shouldRetryConnection,
         retryWait: retryWaitUnlessGivenUp,
