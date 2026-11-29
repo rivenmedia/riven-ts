@@ -3,6 +3,7 @@ export const mockScenarioNames = [
   "e2e-baseline",
   "e2e-library",
   "e2e-movie-request",
+  "e2e-queues",
   "e2e-settings",
 ] as const;
 

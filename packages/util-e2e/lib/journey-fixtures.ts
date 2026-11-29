@@ -37,6 +37,20 @@ const library = {
 
 const { movie: libraryMovie, show: libraryShow } = library;
 
+const movieRequest = {
+  tmdbId: 157_336,
+  imdbId: "tt0816692",
+  title: "Interstellar",
+  releaseDate: "2014-11-05",
+  /** The one torrent the scrapers find, whose title is the file name without its extension */
+  infohash: "5e2e5e2e5e2e5e2e5e2e5e2e5e2e5e2e5e2e5e2e",
+  fileName: "Interstellar.2014.1080p.BluRay.x264-RIVEN.mkv",
+  /** Holds Torrentio's answer to the scrape, so the movie stays indexed until the test releases it */
+  scrapeGateKey: "movie-request.torrentio-streams",
+  /** Holds StremThru's answer to adding the torrent, so the movie stays scraped until the test releases it */
+  downloadGateKey: "movie-request.add-magnet",
+} as const;
+
 /**
  * The data a journey's mock scenario serves and its spec asserts on, keyed by journey.
  * Each journey adds its own entry, so the scenario and the spec share one source.
@@ -124,18 +138,18 @@ export const journeyFixtures = {
     },
   },
   /** The movie a user requests, which Riven scrapes, downloads and completes */
-  movieRequest: {
-    tmdbId: 157_336,
-    imdbId: "tt0816692",
-    title: "Interstellar",
-    releaseDate: "2014-11-05",
-    /** The one torrent the scrapers find, whose title is the file name without its extension */
-    infohash: "5e2e5e2e5e2e5e2e5e2e5e2e5e2e5e2e5e2e5e2e",
-    fileName: "Interstellar.2014.1080p.BluRay.x264-RIVEN.mkv",
-    /** Holds Torrentio's answer to the scrape, so the movie stays indexed until the test releases it */
-    scrapeGateKey: "movie-request.torrentio-streams",
-    /** Holds StremThru's answer to adding the torrent, so the movie stays scraped until the test releases it */
-    downloadGateKey: "movie-request.add-magnet",
+  movieRequest,
+  /** What the queue pages show while an admin watches Riven process a requested movie */
+  queues: {
+    // The requested movie, as the baseline answers TMDB for it, and its details page renders through `"use cache"`
+    movie: {
+      tmdbId: movieRequest.tmdbId,
+      imdbId: movieRequest.imdbId,
+      title: movieRequest.title,
+      releaseDate: movieRequest.releaseDate,
+    },
+    /** Holds Torrentio's answer to the scrape, so its scrape job stays active until the test releases it */
+    scrapeGateKey: "queues.torrentio-streams",
   },
 } as const satisfies {
   library: {
@@ -154,5 +168,9 @@ export const journeyFixtures = {
     fileName: string;
     scrapeGateKey: string;
     downloadGateKey: string;
+  };
+  queues: {
+    movie: JourneyMovie & { imdbId: string };
+    scrapeGateKey: string;
   };
 } & Record<string, unknown>;
