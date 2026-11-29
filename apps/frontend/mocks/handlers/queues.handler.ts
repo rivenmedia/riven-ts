@@ -394,12 +394,21 @@ export type QueueJobsLiveFeed = ReturnType<typeof createQueueJobsLiveFeed>;
 
 export type JobLiveFeed = ReturnType<typeof createJobLiveFeed>;
 
-/** Answers every queue query and live subscription from the fixtures. */
+/** Answers every queue query from the fixtures. */
 export const queueHandlers = [
   createQueuesHandler(),
   createQueueHandler(),
   createQueueJobsHandler(),
   createQueueJobHandler(),
+] as const;
+
+/**
+ * Answers every live queue subscription from the fixtures.
+ *
+ * Only for the browser: in Node, a subscription handler would also match the WebSocket that `proxy.ts` forwards to
+ * Riven, and take it over.
+ */
+export const queueLiveHandlers = [
   createQueuesLiveFeed().handler,
   createQueueJobsLiveFeed().handler,
   createJobLiveFeed().handler,
