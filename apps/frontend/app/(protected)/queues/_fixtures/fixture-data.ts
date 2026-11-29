@@ -1,6 +1,5 @@
 import { JOB_STATES } from "../_utilities/job-states.ts";
 import {
-  FIXTURE_NOW,
   GENERATED_ID_STRIDE,
   buildJobDetail,
   generateJobSummary,
@@ -14,7 +13,6 @@ import type {
   JobDetail,
   JobPage,
   JobSummary,
-  LiveStatus,
   QueueSummary,
 } from "../_types/job-queue.ts";
 import type { JobState } from "../_utilities/job-states.ts";
@@ -123,18 +121,4 @@ export function getJob(
   const summary = queue && findJobSummary(queue, jobId);
 
   return summary ? buildJobDetail(summary) : undefined;
-}
-
-/** ISO 8601. The page's "now", which relative times are measured from. */
-export function getNow() {
-  return FIXTURE_NOW;
-}
-
-export function getLiveStatus(): LiveStatus {
-  return {
-    connectionStatus: "connected",
-    reconnectAttempts: 0,
-    maxReconnectAttempts: 3,
-    lastUpdatedAt: FIXTURE_NOW,
-  };
 }

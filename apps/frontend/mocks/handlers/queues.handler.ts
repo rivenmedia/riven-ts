@@ -6,10 +6,13 @@ import {
   GET_QUEUE,
   GET_QUEUES,
 } from "#app/(protected)/queues/_data/get-queues.query.ts";
+import { JOB_LIVE } from "#app/(protected)/queues/_data/job-live.subscription.ts";
 import {
   toGraphQLJobState,
   toJobState,
 } from "#app/(protected)/queues/_data/map-queue-data.ts";
+import { QUEUE_JOBS_LIVE } from "#app/(protected)/queues/_data/queue-jobs-live.subscription.ts";
+import { QUEUES_LIVE } from "#app/(protected)/queues/_data/queues-live.subscription.ts";
 import {
   getJob,
   getJobs,
@@ -18,6 +21,7 @@ import {
 } from "#app/(protected)/queues/_fixtures/fixture-data.ts";
 import { api } from "#mocks/graphql.ts";
 
+import type { JobLiveSubscription } from "#app/(protected)/queues/_data/job-live.subscription.typegen.ts";
 import type {
   JobFlowEntryFragment,
   JobMediaItemFragment,
@@ -26,6 +30,8 @@ import type {
   QueueJobPageFragment,
   QueueSummaryFragment,
 } from "#app/(protected)/queues/_data/queue-fragments.typegen.ts";
+import type { QueueJobsLiveSubscription } from "#app/(protected)/queues/_data/queue-jobs-live.subscription.typegen.ts";
+import type { QueuesLiveSubscription } from "#app/(protected)/queues/_data/queues-live.subscription.typegen.ts";
 import type {
   FlowNode,
   JobDetail,
@@ -35,6 +41,8 @@ import type {
   JobSummary,
   QueueSummary,
 } from "#app/(protected)/queues/_types/job-queue.ts";
+import type { TypedDocumentNode } from "@apollo/client";
+import type { GraphQLVariables } from "msw/graphql";
 
 const queueKinds = {
   flow: "FLOW",
@@ -247,10 +255,150 @@ export const createQueueJobHandler = () =>
     });
   });
 
-/** Answers every queue query from the fixtures. */
+/** What a live subscription sends while Redis can't be read. */
+export const queueBackendUnavailableResult = {
+  __typename: "QueueBackendUnavailable",
+  reason: "Connection is closed.",
+} as const;
+
+/** Riven's `queuesLive` snapshot of fixture queues. */
+export const toQueuesLiveResult = (
+  queues: readonly QueueSummary[],
+): QueuesLiveSubscription => ({
+  queuesLive: {
+    __typename: "QueuesSnapshot",
+    queues: queues.map(toQueueSummaryResult),
+  },
+});
+
+/** Riven's `queueJobsLive` snapshot of a fixture queue and page of its jobs. */
+export const toQueueJobsLiveResult = (
+  queue: QueueSummary,
+  jobPage: JobPage,
+): QueueJobsLiveSubscription => ({
+  queueJobsLive: {
+    __typename: "QueueJobsSnapshot",
+    queue: toQueueSummaryResult(queue),
+    jobPage: toQueueJobPageResult(jobPage),
+  },
+});
+
+/** Riven's `jobLive` snapshot of a fixture job, or of a deleted job. */
+export const toJobLiveResult = (
+  job: JobDetail | null,
+): JobLiveSubscription => ({
+  jobLive: {
+    __typename: "JobSnapshot",
+    job: job ? toQueueJobDetailResult(job) : null,
+  },
+});
+
+interface LiveFeedOptions {
+  /**
+   * Sends nothing, not even when a client subscribes, as if the socket couldn't reach Riven. Pair it with a
+   * disconnected `useLiveConnection`.
+   */
+  silent?: boolean;
+}
+
+/**
+ * Mocks one of Riven's live subscriptions, which sends the whole view as soon as a client subscribes and again
+ * whenever it changes.
+ *
+ * Until `publish` is called, each subscription gets the fixtures' view for its variables. A `null` view errors the
+ * subscription, as Riven does for an unknown queue.
+ *
+ * @returns The handler, a function that changes the view and sends it to every subscriber, and how many subscribers
+ * are listening
+ */
+function createLiveFeed<
+  Query extends Record<string, unknown>,
+  Variables extends GraphQLVariables,
+>(
+  document: TypedDocumentNode<Query, Variables>,
+  fromFixtures: (variables: Variables) => Query | null,
+  { silent = false }: LiveFeedOptions,
+) {
+  let current: Query | undefined = undefined;
+
+  const subscribers = new Set<(data: Query) => void>();
+
+  return {
+    handler: api.subscription(document, ({ subscription, finalize }) => {
+      const view = current ?? fromFixtures(subscription.variables);
+
+      if (!view) {
+        subscription.error([{ message: "Queue not found" }]);
+
+        return;
+      }
+
+      const send = (data: Query) => {
+        if (!silent) {
+          subscription.publish({ data });
+        }
+      };
+
+      subscribers.add(send);
+
+      finalize(() => {
+        subscribers.delete(send);
+      });
+
+      send(view);
+    }),
+    publish: (data: Query) => {
+      current = data;
+
+      for (const send of subscribers) {
+        send(data);
+      }
+    },
+    get subscriberCount() {
+      return subscribers.size;
+    },
+  };
+}
+
+export const createQueuesLiveFeed = (options: LiveFeedOptions = {}) =>
+  createLiveFeed(QUEUES_LIVE, () => toQueuesLiveResult(getQueues()), options);
+
+export const createQueueJobsLiveFeed = (options: LiveFeedOptions = {}) =>
+  createLiveFeed(
+    QUEUE_JOBS_LIVE,
+    ({ queueName, state, page }) => {
+      const queue = getQueue(queueName);
+
+      return queue
+        ? toQueueJobsLiveResult(
+            queue,
+            getJobs(queueName, toJobState(state), page),
+          )
+        : null;
+    },
+    options,
+  );
+
+export const createJobLiveFeed = (options: LiveFeedOptions = {}) =>
+  createLiveFeed(
+    JOB_LIVE,
+    ({ queueName, jobId }) => toJobLiveResult(getJob(queueName, jobId) ?? null),
+    options,
+  );
+
+export type QueuesLiveFeed = ReturnType<typeof createQueuesLiveFeed>;
+
+export type QueueJobsLiveFeed = ReturnType<typeof createQueueJobsLiveFeed>;
+
+export type JobLiveFeed = ReturnType<typeof createJobLiveFeed>;
+
+/** Answers every queue query and live subscription from the fixtures. */
 export const queueHandlers = [
   createQueuesHandler(),
   createQueueHandler(),
   createQueueJobsHandler(),
   createQueueJobHandler(),
+  createQueuesLiveFeed().handler,
+  createQueueJobsLiveFeed().handler,
+  createJobLiveFeed().handler,
 ] as const;

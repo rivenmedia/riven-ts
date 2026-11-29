@@ -5,11 +5,9 @@ import {
   JOB_PAGE_SIZE,
   getJob,
   getJobs,
-  getLiveStatus,
   getQueue,
   getQueues,
 } from "./fixture-data.ts";
-import { FIXTURE_NOW } from "./jobs.fixture.ts";
 
 import type { FlowNode } from "../_types/job-queue.ts";
 
@@ -185,15 +183,6 @@ it("generates deterministically", () => {
   expect(getJobs("scrape-item", "completed", 3)).toStrictEqual(
     getJobs("scrape-item", "completed", 3),
   );
-});
-
-it("reports a connected live status", () => {
-  expect(getLiveStatus()).toStrictEqual({
-    connectionStatus: "connected",
-    reconnectAttempts: 0,
-    maxReconnectAttempts: 3,
-    lastUpdatedAt: FIXTURE_NOW,
-  });
 });
 
 it("resolves every node in job 48213's flow", () => {

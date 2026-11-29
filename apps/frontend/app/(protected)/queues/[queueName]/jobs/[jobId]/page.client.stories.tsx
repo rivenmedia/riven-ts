@@ -1,18 +1,21 @@
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
-import { expect, spyOn, waitFor, within } from "storybook/test";
+import { expect, mocked, spyOn, waitFor, within } from "storybook/test";
 import { INITIAL_VIEWPORTS } from "storybook/viewport";
 
 import { preview } from "#.storybook/preview.tsx";
-
+import { useLiveConnection } from "#components/providers/live-connection/live-connection.tsx";
 import {
-  getJob,
-  getJobs,
-  getLiveStatus,
-  getQueue,
-} from "../../../_fixtures/fixture-data.ts";
+  createJobLiveFeed,
+  toJobLiveResult,
+} from "#mocks/handlers/queues.handler.ts";
+
+import { getJob, getJobs, getQueue } from "../../../_fixtures/fixture-data.ts";
 import { FIXTURE_NOW } from "../../../_fixtures/jobs.fixture.ts";
+import { useNow } from "../../../_hooks/use-now.ts";
 import { jobHref } from "../../../_utilities/queue-routes.ts";
 import { JobPage } from "./page.client.tsx";
+
+import type { JobLiveFeed } from "#mocks/handlers/queues.handler.ts";
 
 const props = (queueName: string, jobId: string) => {
   const queue = getQueue(queueName);
@@ -31,11 +34,25 @@ if (!activeJobId) {
   throw new Error("Missing a generated active job");
 }
 
-const disconnected = {
-  ...getLiveStatus(),
-  connectionStatus: "disconnected",
-  reconnectAttempts: 3,
-} as const;
+/** The story's live feed. Its loader creates one for each story, so no story shares another's subscribers. */
+const feedOf = (loaded: { feed?: JobLiveFeed }) => {
+  expect.assert(loaded.feed);
+
+  return loaded.feed;
+};
+
+/** Riven can't be reached: the socket has given up and nothing arrives. */
+const mockDisconnected = () => {
+  mocked(useLiveConnection).mockReturnValue({
+    status: "disconnected",
+    reconnectAttempts: 5,
+    maxReconnectAttempts: 5,
+  });
+
+  return () => {
+    mocked(useLiveConnection).mockReset();
+  };
+};
 
 const expectToast = async (root: HTMLElement, text: string) => {
   const toasts = within(
@@ -52,12 +69,28 @@ const meta = preview.meta({
   component: JobPage,
   args: {
     ...props("scrape-item", "48213"),
-    liveStatus: getLiveStatus(),
-    now: FIXTURE_NOW,
+    serverNow: FIXTURE_NOW,
     locale: "en-GB",
     canManage: true,
   },
   parameters: { layout: "fullscreen" },
+  loaders: [() => ({ feed: createJobLiveFeed() })],
+  beforeEach({ loaded, msw }) {
+    mocked(useNow).mockImplementation((serverNow) => serverNow);
+
+    msw.use(feedOf(loaded).handler);
+
+    // Storybook only clears module mocks between stories, so their implementations would carry over
+    return () => {
+      mocked(useNow).mockReset();
+    };
+  },
+  async play({ loaded }) {
+    // Riven sends the view as soon as the page subscribes
+    await waitFor(async () => {
+      await expect(feedOf(loaded).subscriberCount).toBeGreaterThan(0);
+    });
+  },
 });
 
 export const ChildJob = meta.story();
@@ -200,7 +233,9 @@ ActiveJob.test("Has no actions and no failure", async ({ canvas }) => {
 });
 
 export const Disconnected = meta.story({
-  args: { ...props("process-media-item", "49012"), liveStatus: disconnected },
+  args: props("process-media-item", "49012"),
+  loaders: [() => ({ feed: createJobLiveFeed({ silent: true }) })],
+  beforeEach: mockDisconnected,
 });
 
 Disconnected.test("Turns actions off", async ({ canvas }) => {
@@ -210,6 +245,44 @@ Disconnected.test("Turns actions off", async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name })).toBeDisabled();
   }
 });
+
+export const DeletedWhileOpen = meta.story({
+  args: props("process-media-item", "49012"),
+  loaders: [
+    () => {
+      const feed = createJobLiveFeed();
+
+      feed.publish(toJobLiveResult(null));
+
+      return { feed };
+    },
+  ],
+});
+
+DeletedWhileOpen.test(
+  "Keeps the last data, says the job was deleted and turns actions off",
+  async ({ canvas }) => {
+    const notice = await canvas.findByRole("alert");
+
+    await expect(notice).toHaveTextContent(
+      "This job was deleted after you opened this page.",
+    );
+    await expect(notice).toHaveTextContent(
+      "Someone may have removed or cleaned it, or Riven deleted it as part of its automatic clean-up of old jobs.",
+    );
+    await expect(
+      canvas.getByRole("heading", { name: "Job #49012", level: 1 }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("region", { name: "Summary" }).closest(".opacity-45"),
+    ).not.toBeNull();
+    await expect(canvas.queryByText(/^Showing data from/u)).toBeNull();
+
+    for (const name of ["Retry", "Remove", "Copy link"]) {
+      await expect(canvas.getByRole("button", { name })).toBeDisabled();
+    }
+  },
+);
 
 export const ReadOnly = meta.story({
   args: { ...props("process-media-item", "49012"), canManage: false },

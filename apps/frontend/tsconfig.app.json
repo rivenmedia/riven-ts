@@ -27,5 +27,10 @@
     "lib/**/*.tsx",
     "lib/**/*.mts"
   ],
-  "exclude": ["**/*.spec.ts", "**/__tests__/**/*.ts", "**/*.stories.tsx"]
+  "exclude": [
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/__tests__/**/*.ts",
+    "**/*.stories.tsx"
+  ]
 }

@@ -6,8 +6,6 @@ import { authClient } from "#lib/auth/client.ts";
 import { resolveLocale } from "#lib/utils/resolve-locale.ts";
 
 import { getJobs, getQueue } from "../_data/queue-data.ts";
-// The live status and the fixture clock stay until the live views replace them
-import { getLiveStatus } from "../_fixtures/fixture-data.ts";
 import { parseJobStateParam } from "../_utilities/job-states.ts";
 import {
   decodeRouteParam,
@@ -56,9 +54,8 @@ export default async function QueueRoute({
       queue={queue}
       state={state}
       jobPage={jobPage}
-      liveStatus={getLiveStatus()}
       canManage={Boolean(canManage?.success)}
-      now={DateTime.utc().toISO()}
+      serverNow={DateTime.utc().toISO()}
       locale={resolveLocale(headersList.get("accept-language"))}
     />
   );

@@ -42,6 +42,13 @@ sb.mock(import("../lib/enabled-features.ts"));
 
 sb.mock(import("next/cache"));
 
+// Spied so stories can hold a connection state, such as disconnected, that a real socket only reaches after its retries
+sb.mock(import("../components/providers/live-connection/live-connection.tsx"), {
+  spy: true,
+});
+// Spied so stories can keep relative times at the fixtures' clock
+sb.mock(import("../app/(protected)/queues/_hooks/use-now.ts"), { spy: true });
+
 /**
  * Gives the mocked GraphQL client a fresh cache, so data doesn't leak between stories.
  *

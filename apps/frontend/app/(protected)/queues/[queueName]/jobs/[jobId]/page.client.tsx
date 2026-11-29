@@ -1,6 +1,6 @@
 "use client";
 
-import { GitBranch } from "lucide-react";
+import { GitBranch, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -12,6 +12,10 @@ import {
   LiveDataRegion,
   isLive,
 } from "../../../_components/live-data-region/live-data-region.tsx";
+import { JOB_LIVE } from "../../../_data/job-live.subscription.ts";
+import { toJobDetail } from "../../../_data/map-queue-data.ts";
+import { useLiveView } from "../../../_hooks/use-live-view.ts";
+import { useNow } from "../../../_hooks/use-now.ts";
 import { getQueueDisplayName } from "../../../_utilities/queue-display-name.ts";
 import { jobHref, queueHref } from "../../../_utilities/queue-routes.ts";
 import { jobCountLabel } from "../../_utilities/action-copy.ts";
@@ -24,20 +28,15 @@ import { JobLogs } from "./_components/job-logs/job-logs.tsx";
 import { JobSummary } from "./_components/job-summary/job-summary.tsx";
 import { MediaItemCard } from "./_components/media-item-card/media-item-card.tsx";
 
-import type {
-  JobDetail,
-  LiveStatus,
-  QueueSummary,
-} from "../../../_types/job-queue.ts";
+import type { JobDetail, QueueSummary } from "../../../_types/job-queue.ts";
 
 export interface JobPageProps {
   job: JobDetail;
   queue: QueueSummary;
-  liveStatus: LiveStatus;
   /** Whether the reader holds the queue manage permission. */
   canManage: boolean;
-  /** ISO 8601. Running durations are measured from this. */
-  now: string;
+  /** ISO 8601. The server's time when it rendered the page. Relative times and durations start from it. */
+  serverNow: string;
   locale: string;
 }
 
@@ -59,17 +58,43 @@ const copyLink = async () => {
 
 /** One job: its failure, logs, data, summary and flow. */
 export function JobPage({
-  job,
+  job: initialJob,
   queue,
-  liveStatus,
   canManage,
-  now,
+  serverNow,
   locale,
 }: JobPageProps) {
   const router = useRouter();
   const [isUpdatesPaused, setIsUpdatesPaused] = useState(false);
+  const now = useNow(serverNow);
+  // `null` once a snapshot says the job was deleted
+  const initial: JobDetail | null = initialJob;
+  const { value: liveJob, liveStatus } = useLiveView({
+    subscription: JOB_LIVE,
+    // From the route, so a live change never resubscribes
+    variables: { queueName: queue.name, jobId: initialJob.id },
+    initial,
+    serverNow,
+    paused: isUpdatesPaused,
+    select: ({ jobLive }) =>
+      jobLive.__typename === "JobSnapshot"
+        ? {
+            kind: "snapshot",
+            value: jobLive.job ? toJobDetail(jobLive.job) : null,
+          }
+        : { kind: "unavailable" },
+  });
+  // A deleted job keeps showing the last data the page had for it (D30)
+  const [lastJob, setLastJob] = useState(initialJob);
+
+  if (liveJob && liveJob !== lastJob) {
+    setLastJob(liveJob);
+  }
+
+  const job = liveJob ?? lastJob;
+  const isDeleted = liveJob === null;
   const displayName = getQueueDisplayName(queue.name);
-  const isActionable = isLive(liveStatus);
+  const isActionable = isLive(liveStatus) && !isDeleted;
   const isTopLevel = isTopLevelJob(job);
 
   const handleRemove = () => {
@@ -135,6 +160,26 @@ export function JobPage({
           </div>
         </div>
       </header>
+      {isDeleted ? (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-lg border border-amber-700/50 bg-amber-700/10 p-4"
+        >
+          <TriangleAlert
+            aria-hidden="true"
+            className="mt-0.5 size-4.5 shrink-0 text-amber-300"
+          />
+          <div>
+            <p className="font-medium">
+              This job was deleted after you opened this page.
+            </p>
+            <p className="text-muted-foreground text-sm">
+              Someone may have removed or cleaned it, or Riven deleted it as
+              part of its automatic clean-up of old jobs.
+            </p>
+          </div>
+        </div>
+      ) : null}
       {job.parent ? (
         <div
           role="note"
@@ -155,7 +200,7 @@ export function JobPage({
           </Link>
         </div>
       ) : null}
-      <LiveDataRegion status={liveStatus} locale={locale}>
+      <LiveDataRegion status={liveStatus} locale={locale} isDimmed={isDeleted}>
         <div className="flex flex-wrap items-start gap-5">
           <div className="flex min-w-0 flex-[2_1_520px] flex-col gap-5">
             {job.state === "failed" ? (

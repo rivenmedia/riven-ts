@@ -12,6 +12,7 @@ import { OperationTypeNode } from "graphql";
 import { LiveConnectionProvider } from "#components/providers/live-connection/live-connection.tsx";
 import { getWsClient } from "#components/providers/live-connection/ws-client.ts";
 import { privateEnvironment } from "#environment/private-environment.schema.ts";
+import { cacheOptions } from "#lib/graphql/cache-options.ts";
 
 function makeLink() {
   const wsClient = getWsClient();
@@ -36,17 +37,8 @@ function makeLink() {
 
 function makeClient() {
   return new ApolloClient({
-    cache: new InMemoryCache({
-      possibleTypes: {
-        MediaItem: ["Movie", "Show", "Season", "Episode"],
-        ShowLikeMediaItem: ["Show", "Season", "Episode"],
-      },
-      typePolicies: {
-        TmdbIndexerData: {
-          keyFields: ["type", "id"],
-        },
-      },
-    }),
+    // The same options as the server's client, so subscriptions (such as the queues' live views) are cached alike
+    cache: new InMemoryCache(cacheOptions),
     link: makeLink(),
   });
 }

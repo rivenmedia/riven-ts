@@ -13,6 +13,14 @@ import {
   isLive,
 } from "../_components/live-data-region/live-data-region.tsx";
 import { ThroughputPlaceholder } from "../_components/throughput-placeholder/throughput-placeholder.tsx";
+import {
+  toGraphQLJobState,
+  toJobPage,
+  toQueueSummary,
+} from "../_data/map-queue-data.ts";
+import { QUEUE_JOBS_LIVE } from "../_data/queue-jobs-live.subscription.ts";
+import { useLiveView } from "../_hooks/use-live-view.ts";
+import { useNow } from "../_hooks/use-now.ts";
 import { getQueueDisplayName } from "../_utilities/queue-display-name.ts";
 import { ConfirmActionDialog } from "./_components/confirm-action-dialog/confirm-action-dialog.tsx";
 import { GoToJobForm } from "./_components/go-to-job-form/go-to-job-form.tsx";
@@ -28,18 +36,17 @@ import {
 } from "./_utilities/job-columns.ts";
 
 import type { SelectionAction } from "#components/selection-action-bar/selection-action-bar.tsx";
-import type { JobPage, LiveStatus, QueueSummary } from "../_types/job-queue.ts";
+import type { JobPage, QueueSummary } from "../_types/job-queue.ts";
 import type { JobState } from "../_utilities/job-states.ts";
 
 export interface QueuePageProps {
   queue: QueueSummary;
   state: JobState;
   jobPage: JobPage;
-  liveStatus: LiveStatus;
   /** Whether the reader holds the queue manage permission. */
   canManage: boolean;
-  /** ISO 8601. Relative times and durations are measured from this. */
-  now: string;
+  /** ISO 8601. The server's time when it rendered the page. Relative times and durations start from it. */
+  serverNow: string;
   locale: string;
   /** Pre-selects jobs. For stories only. */
   initialSelectedIds?: readonly string[];
@@ -49,18 +56,41 @@ const NO_SELECTION: ReadonlySet<string> = new Set();
 
 /** One queue: its state tabs, jobs and pagination. */
 export function QueuePage({
-  queue,
+  queue: initialQueue,
   state,
-  jobPage,
-  liveStatus,
+  jobPage: initialJobPage,
   canManage,
-  now,
+  serverNow,
   locale,
   initialSelectedIds,
 }: QueuePageProps) {
   const [isUpdatesPaused, setIsUpdatesPaused] = useState(false);
+  const now = useNow(serverNow);
+  // From the route, so a live change never resubscribes
+  const queueName = initialQueue.name;
+  const { page } = initialJobPage;
+  const {
+    value: { queue, jobPage },
+    liveStatus,
+  } = useLiveView({
+    subscription: QUEUE_JOBS_LIVE,
+    variables: { queueName, state: toGraphQLJobState(state), page },
+    initial: { queue: initialQueue, jobPage: initialJobPage },
+    serverNow,
+    paused: isUpdatesPaused,
+    select: ({ queueJobsLive }) =>
+      queueJobsLive.__typename === "QueueJobsSnapshot"
+        ? {
+            kind: "snapshot",
+            value: {
+              queue: toQueueSummary(queueJobsLive.queue),
+              jobPage: toJobPage(queueJobsLive.jobPage),
+            },
+          }
+        : { kind: "unavailable" },
+  });
   // The selection belongs to one page of one state, so it resets on navigation.
-  const scope = `${queue.name}|${state}|${jobPage.page.toString()}`;
+  const scope = `${queueName}|${state}|${page.toString()}`;
   const [selection, setSelection] = useState<{
     scope: string;
     ids: ReadonlySet<string>;
@@ -68,7 +98,11 @@ export function QueuePage({
     scope,
     ids: initialSelectedIds ? new Set(initialSelectedIds) : NO_SELECTION,
   });
-  const [isRemoveOpen, setIsRemoveOpen] = useState(false);
+  // An open confirmation keeps the jobs it asked about, even if they leave the page (D30).
+  const [removeConfirm, setRemoveConfirm] = useState<{
+    ids: readonly string[];
+    open: boolean;
+  }>({ ids: [], open: false });
   const jobsRegionRef = useRef<HTMLElement>(null);
   const selectedIds = selection.scope === scope ? selection.ids : NO_SELECTION;
   const displayName = getQueueDisplayName(queue.name);
@@ -85,7 +119,7 @@ export function QueuePage({
   // The action bar unmounts once the selection clears, so focus moves to the jobs.
   const clearSelectionAndRestoreFocus = () => {
     clearSelection();
-    setIsRemoveOpen(false);
+    setRemoveConfirm((current) => ({ ...current, open: false }));
     // After the dialog's own focus restore, which would land on the removed button.
     requestAnimationFrame(() => {
       jobsRegionRef.current?.focus();
@@ -98,7 +132,7 @@ export function QueuePage({
     clearSelectionAndRestoreFocus();
   };
   const handleRemove = () => {
-    toast.success(`Removed ${jobCountLabel(actionableIds.length)}`);
+    toast.success(`Removed ${jobCountLabel(removeConfirm.ids.length)}`);
     clearSelectionAndRestoreFocus();
   };
   const handlePause = () => {
@@ -112,7 +146,7 @@ export function QueuePage({
     icon: Trash,
     variant: "destructive",
     handleClick: () => {
-      setIsRemoveOpen(true);
+      setRemoveConfirm({ ids: actionableIds, open: true });
     },
   };
   const retryAction: SelectionAction = {
@@ -209,23 +243,23 @@ export function QueuePage({
         </LiveDataRegion>
       </section>
       {actionableIds.length > 0 && isSelectableState(state) ? (
-        <>
-          <SelectionActionBar
-            count={actionableIds.length}
-            disabled={!isActionable}
-            onClear={clearSelection}
-            actions={
-              state === "failed" ? [retryAction, removeAction] : [removeAction]
-            }
-          />
-          <ConfirmActionDialog
-            open={isRemoveOpen}
-            onOpenChange={setIsRemoveOpen}
-            copy={removeConfirmCopy(actionableIds, displayName)}
-            onConfirm={handleRemove}
-          />
-        </>
+        <SelectionActionBar
+          count={actionableIds.length}
+          disabled={!isActionable}
+          onClear={clearSelection}
+          actions={
+            state === "failed" ? [retryAction, removeAction] : [removeAction]
+          }
+        />
       ) : null}
+      <ConfirmActionDialog
+        open={removeConfirm.open}
+        onOpenChange={(open) => {
+          setRemoveConfirm((current) => ({ ...current, open }));
+        }}
+        copy={removeConfirmCopy(removeConfirm.ids, displayName)}
+        onConfirm={handleRemove}
+      />
     </div>
   );
 }

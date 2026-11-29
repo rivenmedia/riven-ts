@@ -8,6 +8,8 @@ import type { ReactNode } from "react";
 export interface LiveDataRegionProps {
   status: LiveStatus;
   locale: string;
+  /** Dims the data even while connected, without the stale caption, as for a job deleted since the page opened. */
+  isDimmed?: boolean;
   children: ReactNode;
 }
 
@@ -23,13 +25,14 @@ export function isLive(status: LiveStatus) {
 export function LiveDataRegion({
   status,
   locale,
+  isDimmed = false,
   children,
 }: LiveDataRegionProps) {
   const live = isLive(status);
 
   return (
     <div>
-      <div className={cn(!live && "opacity-45")}>{children}</div>
+      <div className={cn((!live || isDimmed) && "opacity-45")}>{children}</div>
       {live ? null : (
         <output className="text-muted-foreground mt-2 block text-sm">
           Showing data from{" "}
