@@ -118,3 +118,33 @@ it("shows a first connection as connecting once it has taken 5 s", () => {
 
   expect(result.current.status).toBe("connecting");
 });
+
+it("never shows a lazy socket's reopen after a clean close as connecting", () => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+
+  const { store, statuses } = renderWithStore();
+
+  act(() => {
+    store.on.connecting(false);
+  });
+  act(() => {
+    store.on.connected(undefined, undefined, false);
+  });
+  act(() => {
+    store.on.closed({ code: 1000, reason: "", wasClean: true });
+  });
+  act(() => {
+    store.on.connecting(false);
+  });
+  act(() => {
+    vi.advanceTimersByTime(4000);
+  });
+  act(() => {
+    store.on.connected(undefined, undefined, false);
+  });
+
+  expect(statuses).not.toContain("connecting");
+});

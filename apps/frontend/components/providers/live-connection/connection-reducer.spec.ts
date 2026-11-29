@@ -67,11 +67,11 @@ it("is connecting while the socket waits to retry", () => {
   });
 });
 
-it("is connecting once a first connection has taken too long", () => {
+it("is connecting once a connection's grace period runs out", () => {
   expect(
     connectionReducer(
       { status: "connected", reconnectAttempts: 0, maxReconnectAttempts: 5 },
-      { type: "first-connect-timed-out" },
+      { type: "connect-grace-expired" },
     ),
   ).toStrictEqual({
     status: "connecting",

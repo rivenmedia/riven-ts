@@ -1,3 +1,5 @@
+import { DateTime } from "luxon";
+
 import {
   connectionReducer,
   idleConnectionState,
@@ -79,8 +81,8 @@ export const retryWaitUnlessGivenUp = async (retries: number) => {
   });
 };
 
-/** How long a first connection reads as connected before it reads as "Connecting...". */
-const firstConnectGraceMs = 5000;
+/** How long, in total, a first connection or a reopen after a clean close reads as connected while it connects. */
+const connectGraceMs = 5000;
 
 export interface ConnectionStore {
   /** The graphql-ws `on` listeners that feed the store. */
@@ -106,9 +108,12 @@ export interface ConnectionStore {
  * - A normal closure (1000) is a lazy client closing its idle socket, so it returns to the idle state.
  *   If something is still subscribed, graphql-ws connects again as a fresh connection.
  *
- * A first connection counts as live (D29): until the socket has connected or an attempt has failed, the page shows
- * fresh server data, so the store stays connected. It reads as "Connecting..." once an attempt fails, or once
- * `firstConnectGraceMs` pass without a connection. Any connection after that reads as "Connecting..." straight away.
+ * A first connection, or a reopen after a clean close (such as moving between live pages), counts as live (D29): the
+ * page shows fresh server data, so the store stays connected while it connects. That grace period ends:
+ * - on a connection, and a clean close after it starts a new one;
+ * - on a failed attempt, after which any connection reads as "Connecting..." straight away;
+ * - once its attempts have taken `connectGraceMs` in total. Only time spent connecting counts, so a clean close before
+ *   a connection pauses the clock, and a server that keeps closing cleanly before acknowledging still runs it out.
  *
  * If every subscription ends while graphql-ws waits to retry, it drops the retry without a `closed` event, so the
  * status stays at "Reconnecting" until the next connection. Pages that pause their subscriptions show that state
@@ -118,15 +123,36 @@ export function createConnectionStore(): ConnectionStore {
   const listeners = new Set<() => void>();
   let state = idleConnectionState;
   let retries = 0;
-  /** Nothing has connected or failed yet. */
-  let isFirstConnect = true;
-  let firstConnectTimeout: ReturnType<typeof setTimeout> | undefined =
-    undefined;
+  let isConnected = false;
+  /** How long the current grace period has left, or `undefined` outside one. */
+  let graceRemainingMs: number | undefined = connectGraceMs;
+  /** The attempt the grace period is timing, while one is connecting. */
+  let graceTimer:
+    | { timeout: ReturnType<typeof setTimeout>; startedAt: number }
+    | undefined = undefined;
 
-  const clearFirstConnectTimeout = () => {
-    clearTimeout(firstConnectTimeout);
+  /** Stops timing the grace period, and keeps whatever time it has left. */
+  const pauseGrace = () => {
+    if (!graceTimer) {
+      return;
+    }
 
-    firstConnectTimeout = undefined;
+    clearTimeout(graceTimer.timeout);
+
+    if (graceRemainingMs !== undefined) {
+      graceRemainingMs = Math.max(
+        graceRemainingMs - (DateTime.now().toMillis() - graceTimer.startedAt),
+        0,
+      );
+    }
+
+    graceTimer = undefined;
+  };
+
+  const endGrace = () => {
+    pauseGrace();
+
+    graceRemainingMs = undefined;
   };
 
   const setState = (next: LiveConnectionState) => {
@@ -144,14 +170,16 @@ export function createConnectionStore(): ConnectionStore {
   return {
     on: {
       connecting: (isRetry) => {
-        if (!isRetry && isFirstConnect) {
-          clearFirstConnectTimeout();
+        if (!isRetry && graceRemainingMs !== undefined) {
+          graceTimer ??= {
+            timeout: setTimeout(() => {
+              graceTimer = undefined;
+              graceRemainingMs = undefined;
 
-          firstConnectTimeout = setTimeout(() => {
-            firstConnectTimeout = undefined;
-
-            dispatch({ type: "first-connect-timed-out" });
-          }, firstConnectGraceMs);
+              dispatch({ type: "connect-grace-expired" });
+            }, graceRemainingMs),
+            startedAt: DateTime.now().toMillis(),
+          };
 
           return;
         }
@@ -175,25 +203,33 @@ export function createConnectionStore(): ConnectionStore {
         dispatch({ type: "connecting" });
       },
       connected: () => {
-        clearFirstConnectTimeout();
+        endGrace();
 
-        isFirstConnect = false;
+        isConnected = true;
         retries = 0;
 
         dispatch({ type: "connected" });
       },
       closed: (event) => {
         const code = closeCodeOf(event);
+        const wasConnected = isConnected;
 
-        clearFirstConnectTimeout();
+        isConnected = false;
 
         if (code === normalClosureCode) {
+          pauseGrace();
+
+          // A clean close after a connection starts a new grace period. One before a connection keeps the time left.
+          if (wasConnected) {
+            graceRemainingMs = connectGraceMs;
+          }
+
           setState(idleConnectionState);
 
           return;
         }
 
-        isFirstConnect = false;
+        endGrace();
 
         dispatch({
           type: "closed",
@@ -212,7 +248,7 @@ export function createConnectionStore(): ConnectionStore {
         listeners.delete(onChange);
       };
     },
-    dispose: clearFirstConnectTimeout,
+    dispose: pauseGrace,
   };
 }
 

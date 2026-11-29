@@ -43,9 +43,12 @@ it("starts in the idle state", () => {
 it("doesn't count a fresh connection as a reconnect attempt", () => {
   const store = createConnectionStore();
 
+  recordStatuses(store);
+
   connect(store);
   store.on.closed(closeEvent(1000));
   store.on.connecting(false);
+  vi.advanceTimersByTime(5000);
 
   expect(store.getSnapshot()).toStrictEqual({
     status: "connecting",
@@ -361,4 +364,93 @@ it("clears the first connection's timer when disposed", () => {
   vi.advanceTimersByTime(10_000);
 
   expect(store.getSnapshot().status).toBe("connected");
+});
+
+it("shows no connecting when a lazy socket reopens after a clean close, as between live pages", () => {
+  const store = createConnectionStore();
+  const statuses = recordStatuses(store);
+
+  store.on.connecting(false);
+  connect(store);
+  store.on.closed(closeEvent(1000));
+  vi.advanceTimersByTime(30_000);
+  store.on.connecting(false);
+  vi.advanceTimersByTime(4999);
+  connect(store);
+
+  expect(statuses).not.toContain("connecting");
+});
+
+it("counts the grace period's 5 s in total, across clean closes before a connection", () => {
+  const store = createConnectionStore();
+
+  recordStatuses(store);
+
+  store.on.connecting(false);
+  vi.advanceTimersByTime(3000);
+  store.on.closed(closeEvent(1000));
+
+  // Nothing is connecting while the socket is closed, so this doesn't count
+  vi.advanceTimersByTime(60_000);
+
+  expect(store.getSnapshot().status).toBe("connected");
+
+  store.on.connecting(false);
+  vi.advanceTimersByTime(1999);
+
+  expect(store.getSnapshot().status).toBe("connected");
+
+  vi.advanceTimersByTime(1);
+
+  expect(store.getSnapshot().status).toBe("connecting");
+});
+
+it("stops counting a server's clean closes before a connection as live once 5 s have passed", () => {
+  const store = createConnectionStore();
+
+  recordStatuses(store);
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    store.on.connecting(false);
+    vi.advanceTimersByTime(1000);
+    store.on.closed(closeEvent(1000));
+  }
+
+  store.on.connecting(false);
+
+  expect(store.getSnapshot().status).toBe("connecting");
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("is connecting straight away on a reopen after a failure", () => {
+  const store = createConnectionStore();
+
+  recordStatuses(store);
+
+  store.on.connecting(false);
+  connect(store);
+  store.on.closed(closeEvent(4500));
+  store.on.connecting(false);
+
+  expect(store.getSnapshot().status).toBe("connecting");
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("restores the grace period once a connection after a failure closes cleanly", () => {
+  const store = createConnectionStore();
+
+  recordStatuses(store);
+
+  store.on.connecting(false);
+  store.on.closed(closeEvent(1006));
+  store.on.connecting(true);
+  connect(store);
+  store.on.closed(closeEvent(1000));
+  store.on.connecting(false);
+
+  expect(store.getSnapshot().status).toBe("connected");
+
+  vi.advanceTimersByTime(5000);
+
+  expect(store.getSnapshot().status).toBe("connecting");
 });
