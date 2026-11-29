@@ -48,10 +48,6 @@ const mockDisconnected = () => {
     reconnectAttempts: 5,
     maxReconnectAttempts: 5,
   });
-
-  return () => {
-    mocked(useLiveConnection).mockReset();
-  };
 };
 
 const expectToast = async (root: HTMLElement, text: string) => {
@@ -79,11 +75,6 @@ const meta = preview.meta({
     mocked(useNow).mockImplementation((serverNow) => serverNow);
 
     msw.use(feedOf(loaded).handler);
-
-    // Storybook only clears module mocks between stories, so their implementations would carry over
-    return () => {
-      mocked(useNow).mockReset();
-    };
   },
   async play({ loaded }) {
     // Riven sends the view as soon as the page subscribes

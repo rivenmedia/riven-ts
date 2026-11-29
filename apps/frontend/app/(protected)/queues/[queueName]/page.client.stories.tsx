@@ -47,10 +47,6 @@ const mockDisconnected = () => {
     reconnectAttempts: 5,
     maxReconnectAttempts: 5,
   });
-
-  return () => {
-    mocked(useLiveConnection).mockReset();
-  };
 };
 
 /** Riven's next view of `process-media-item`'s failed jobs, after job 49012 has left them. */
@@ -94,11 +90,6 @@ const meta = preview.meta({
     mocked(useNow).mockImplementation((serverNow) => serverNow);
 
     msw.use(feedOf(loaded).handler);
-
-    // Storybook only clears module mocks between stories, so their implementations would carry over
-    return () => {
-      mocked(useNow).mockReset();
-    };
   },
   async play({ loaded }) {
     // Riven sends the view as soon as the page subscribes
@@ -283,6 +274,19 @@ LiveSelectionDrop.test(
     });
     await expect(canvas.queryByText("Selected")).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Failed 6" })).toBeVisible();
+
+    feedOf(loaded).publish(
+      toQueueJobsLiveResult(
+        getQueue("process-media-item") ?? expect.fail("Missing queue"),
+        getJobs("process-media-item", "failed", 1),
+      ),
+    );
+
+    // Back on the page, it isn't selected again
+    await expect(
+      await canvas.findByRole("checkbox", { name: "Select job 49012" }),
+    ).not.toBeChecked();
+    await expect(canvas.queryByText("Selected")).not.toBeInTheDocument();
   },
 );
 

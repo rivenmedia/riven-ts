@@ -105,6 +105,16 @@ export function QueuePage({
   }>({ ids: [], open: false });
   const jobsRegionRef = useRef<HTMLElement>(null);
   const selectedIds = selection.scope === scope ? selection.ids : NO_SELECTION;
+  const visibleIds = new Set(jobPage.jobs.map(({ id }) => id));
+
+  // A selected job that leaves the page drops out of the selection, so it isn't selected again if it comes back (D30)
+  if ([...selectedIds].some((id) => !visibleIds.has(id))) {
+    setSelection({
+      scope,
+      ids: new Set([...selectedIds].filter((id) => visibleIds.has(id))),
+    });
+  }
+
   const displayName = getQueueDisplayName(queue.name);
   // Actions need a live connection and the manage permission.
   const isActionable = isLive(liveStatus) && canManage;
