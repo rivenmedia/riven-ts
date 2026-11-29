@@ -10,6 +10,7 @@ import { settings } from "#utilities/settings.ts";
 import { telemetry } from "#utilities/telemetry.ts";
 
 import { createQueue } from "./create-queue.ts";
+import { metricsOptions } from "./metrics-options.ts";
 import { normaliseConcurrency } from "./normalise-concurrency.ts";
 import { queueMetadataRegistry } from "./queue-metadata-registry.ts";
 import { workerRegistry } from "./worker-registry.ts";
@@ -110,6 +111,7 @@ export function createFlowWorker<
           age: 60 * 60 * 24,
           count: 5000,
         },
+        metrics: metricsOptions(),
         connection: {
           url: settings.redisUrl,
         },

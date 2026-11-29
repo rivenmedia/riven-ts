@@ -11,6 +11,7 @@ import { settings } from "#utilities/settings.ts";
 import { telemetry } from "#utilities/telemetry.ts";
 
 import { createQueue } from "./create-queue.ts";
+import { metricsOptions } from "./metrics-options.ts";
 import { queueMetadataRegistry } from "./queue-metadata-registry.ts";
 import { workerRegistry } from "./worker-registry.ts";
 
@@ -80,6 +81,7 @@ export function createPluginWorker<
           .catch(reject);
       }),
     {
+      metrics: metricsOptions(),
       ...workerOptions,
       connection: {
         url: settings.redisUrl,
