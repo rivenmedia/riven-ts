@@ -52,3 +52,16 @@ ActiveWithoutProgress.test(
     await expect(canvas.getByText("Not yet")).toBeVisible();
   },
 );
+
+export const SingleAttempt = meta.story({
+  args: { job: { ...active, maxAttempts: 1 } },
+});
+
+SingleAttempt.test(
+  "Shows only the attempts made for a job that can't retry",
+  async ({ canvas }) => {
+    await expect(
+      canvas.getByText("Attempts").nextElementSibling,
+    ).toHaveTextContent(/^1$/u);
+  },
+);

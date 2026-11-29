@@ -14,7 +14,11 @@ import {
 } from "#components/_ui/table.tsx";
 import { EmptyState } from "#components/empty-state/empty-state.tsx";
 
-import { formatRelativeTime, formatSpan } from "../../../_utilities/format.ts";
+import {
+  formatAttempts,
+  formatRelativeTime,
+  formatSpan,
+} from "../../../_utilities/format.ts";
 import { jobHref } from "../../../_utilities/queue-routes.ts";
 import { emptyStateCopy } from "../../_utilities/empty-state-copy.ts";
 import {
@@ -264,7 +268,7 @@ export function JobsTable({
                 )}
               </TableCell>
               <TableCell className="tabular-nums">
-                {`${job.attemptsMade.toString()} / ${job.maxAttempts.toString()}`}
+                {formatAttempts(job, " / ")}
               </TableCell>
               {columns.map((column) => (
                 <TableCell key={column} className="tabular-nums">

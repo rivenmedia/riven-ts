@@ -7,6 +7,7 @@ import { FIXTURE_NOW } from "../../../_fixtures/jobs.fixture.ts";
 import { jobHref } from "../../../_utilities/queue-routes.ts";
 import { JobsTable } from "./jobs-table.tsx";
 
+import type { JobSummary } from "../../../_types/job-queue.ts";
 import type { JobState } from "../../../_utilities/job-states.ts";
 
 const processMediaItemJobs = (state: JobState) =>
@@ -32,6 +33,20 @@ const columnHeaders = (canvas: {
     .getAllByRole("columnheader")
     .map((header) => header.textContent)
     .filter(Boolean);
+
+/** The text of each row's Attempts cell. */
+const attemptsCells = (canvas: {
+  getAllByRole: (role: string) => HTMLElement[];
+}) => {
+  const column = canvas
+    .getAllByRole("columnheader")
+    .findIndex((header) => header.textContent === "Attempts");
+
+  return canvas
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => row.querySelectorAll("td")[column]?.textContent);
+};
 
 export const Waiting = meta.story();
 
@@ -123,6 +138,18 @@ Failed.test("Shows the failure columns", async ({ canvas }) => {
     "Duration",
   ]);
 });
+
+Failed.test(
+  "Shows the attempts made out of the maximum",
+  async ({ canvas }) => {
+    const cells = attemptsCells(canvas);
+
+    await expect(cells.length).toBeGreaterThan(0);
+    await expect(cells.every((text) => /^\d+ \/ 3$/u.test(text ?? ""))).toBe(
+      true,
+    );
+  },
+);
 
 Failed.test("Opens jobs in a new tab", async ({ canvas }) => {
   const link = canvas.getByRole("link", {
@@ -255,5 +282,27 @@ AllSelected.test(
     );
 
     await expect(args.onSelectedIdsChange).toHaveBeenCalledWith(new Set());
+  },
+);
+
+const withOneAttempt = (job: JobSummary): JobSummary => ({
+  ...job,
+  maxAttempts: 1,
+});
+
+export const SingleAttempt = meta.story({
+  args: {
+    jobs: processMediaItemJobs("completed").map(withOneAttempt),
+    state: "completed",
+  },
+});
+
+SingleAttempt.test(
+  "Shows only the attempts made for jobs that can't retry",
+  async ({ canvas }) => {
+    const cells = attemptsCells(canvas);
+
+    await expect(cells.length).toBeGreaterThan(0);
+    await expect(cells.every((text) => text === "1")).toBe(true);
   },
 );
