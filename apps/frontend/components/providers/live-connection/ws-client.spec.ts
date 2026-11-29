@@ -195,3 +195,68 @@ it("makes one attempt straight away when subscribed again after giving up", asyn
     reconnectAttempts: 0,
   });
 });
+
+it("clears the first connection's timer when reset", async () => {
+  vi.useFakeTimers();
+
+  // A socket that never opens, so the first connection is still pending when the client is reset
+  class PendingWebSocket {
+    public static readonly CONNECTING = 0;
+
+    public static readonly OPEN = 1;
+
+    public static readonly CLOSING = 2;
+
+    public static readonly CLOSED = 3;
+
+    public readyState = PendingWebSocket.CONNECTING;
+
+    public protocol = "graphql-transport-ws";
+
+    public onopen: (() => void) | null = null;
+
+    public onclose: ((event: CloseEvent) => void) | null = null;
+
+    public onerror: ((event: Event) => void) | null = null;
+
+    public onmessage: ((event: { data: string }) => void) | null = null;
+
+    public send() {
+      return undefined;
+    }
+
+    public close() {
+      this.readyState = PendingWebSocket.CLOSED;
+    }
+  }
+
+  vi.stubGlobal("location", new URL("http://riven.test/"));
+  vi.stubGlobal("WebSocket", PendingWebSocket);
+
+  onTestFinished(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  const client = getWsClient();
+
+  expect.assert(client);
+
+  const store = getConnectionStore(client);
+
+  expect.assert(store);
+
+  subscribe(client);
+
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(vi.getTimerCount()).toBe(1);
+
+  resetLiveConnection();
+
+  expect(vi.getTimerCount()).toBe(0);
+
+  await vi.advanceTimersByTimeAsync(10_000);
+
+  expect(store.getSnapshot().status).toBe("connected");
+});

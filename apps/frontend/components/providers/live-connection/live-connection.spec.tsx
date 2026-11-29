@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { createClient } from "graphql-ws";
-import { expect, it } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 
 import {
   createConnectionStore,
@@ -33,27 +33,88 @@ it("is connected without a client", () => {
   expect(result.current.status).toBe("connected");
 });
 
-it("follows the client's connection", () => {
+/** Renders `useLiveConnection` with a store, and records the status of every render. */
+const renderWithStore = () => {
   const store = createConnectionStore();
   const client = registerConnectionStore(
-    createClient({ url: "ws://localhost/graphql", on: store.on }),
+    createClient({ url: "ws://localhost/graphql", lazy: true, on: store.on }),
     store,
   );
-  const { result } = renderHook(() => useLiveConnection(), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <LiveConnectionProvider client={client}>
-        {children}
-      </LiveConnectionProvider>
-    ),
+
+  onTestFinished(async () => {
+    store.dispose();
+
+    await client.dispose();
   });
+
+  const statuses: string[] = [];
+  const { result } = renderHook(
+    () => {
+      const connection = useLiveConnection();
+
+      statuses.push(connection.status);
+
+      return connection;
+    },
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <LiveConnectionProvider client={client}>
+          {children}
+        </LiveConnectionProvider>
+      ),
+    },
+  );
+
+  return { store, result, statuses };
+};
+
+it("follows the client's connection", () => {
+  const { store, result } = renderWithStore();
 
   act(() => {
     store.on.connecting(false);
+    store.on.connected(undefined, undefined, false);
+    store.on.closed({ code: 1006, reason: "", wasClean: false });
+    store.on.connecting(true);
   });
 
   expect(result.current).toStrictEqual({
     status: "connecting",
-    reconnectAttempts: 0,
+    reconnectAttempts: 1,
     maxReconnectAttempts: 5,
   });
+});
+
+it("never shows a first connection as connecting when it connects within 5 s", () => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+
+  const { store, statuses } = renderWithStore();
+
+  act(() => {
+    store.on.connecting(false);
+    vi.advanceTimersByTime(4000);
+    store.on.connected(undefined, undefined, false);
+    vi.advanceTimersByTime(10_000);
+  });
+
+  expect(statuses).not.toContain("connecting");
+});
+
+it("shows a first connection as connecting once it has taken 5 s", () => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+
+  const { store, result } = renderWithStore();
+
+  act(() => {
+    store.on.connecting(false);
+    vi.advanceTimersByTime(5000);
+  });
+
+  expect(result.current.status).toBe("connecting");
 });

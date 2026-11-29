@@ -72,6 +72,8 @@ const createLiveHarness = () => {
   );
 
   onTestFinished(async () => {
+    store.dispose();
+
     await wsClient.dispose();
   });
 
@@ -235,6 +237,38 @@ it("follows the socket while subscribed", () => {
   expect(result.current.liveStatus).toMatchObject({
     connectionStatus: "connecting",
     reconnectAttempts: 1,
+  });
+});
+
+it("reports a first connection as connected, until it has taken 5 s", async () => {
+  fakeTimeouts();
+
+  const harness = createLiveHarness();
+  const statuses: string[] = [];
+  const { result } = renderHook(
+    (props: { paused: boolean }) => {
+      const view = useQueuesLiveView(props);
+
+      statuses.push(view.liveStatus.connectionStatus);
+
+      return view;
+    },
+    { wrapper: harness.wrapper, initialProps: { paused: false } },
+  );
+
+  act(() => {
+    harness.socket.connecting(false);
+  });
+
+  await advance(4999);
+
+  expect(statuses).not.toContain("connecting");
+
+  await advance(1);
+
+  expect(result.current.liveStatus).toMatchObject({
+    connectionStatus: "connecting",
+    reconnectAttempts: 0,
   });
 });
 

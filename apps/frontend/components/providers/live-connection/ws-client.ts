@@ -3,6 +3,7 @@ import { createClient } from "graphql-ws";
 import { maxReconnectAttempts } from "./connection-reducer.ts";
 import {
   createConnectionStore,
+  getConnectionStore,
   registerConnectionStore,
   retryWaitUnlessGivenUp,
   shouldRetryConnection,
@@ -57,6 +58,10 @@ export function resetLiveConnection() {
   const { wsClient } = browserState;
 
   browserState.wsClient = undefined;
+
+  if (wsClient) {
+    getConnectionStore(wsClient)?.dispose();
+  }
 
   // `dispose()` waits for any pending connection attempt, and rejects when that attempt fails or is abandoned (as it
   // is when the old story unmounts during a retry's backoff). The old client is being thrown away, so its failure

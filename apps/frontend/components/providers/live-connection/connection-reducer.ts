@@ -11,12 +11,14 @@ export interface LiveConnectionState {
 export type ConnectionEvent =
   | { type: "connecting" }
   | { type: "connected" }
-  | { type: "closed"; willRetry: boolean };
+  | { type: "closed"; willRetry: boolean }
+  | { type: "first-connect-timed-out" };
 
 /**
  * The state while no socket is open, which is also the server render's state.
  *
- * A lazy client only opens a socket while something is subscribed, so having no socket isn't a disconnection.
+ * A lazy client only opens a socket while something is subscribed, so having no socket isn't a disconnection. A first
+ * connection reads as connected too, for a while (see `createConnectionStore`).
  */
 export const idleConnectionState: LiveConnectionState = {
   status: "connected",
@@ -53,6 +55,9 @@ export function connectionReducer(
         ...state,
         status: event.willRetry ? "connecting" : "disconnected",
       };
+    }
+    case "first-connect-timed-out": {
+      return { ...state, status: "connecting" };
     }
   }
 }

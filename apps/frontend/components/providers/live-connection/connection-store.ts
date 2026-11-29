@@ -79,6 +79,9 @@ export const retryWaitUnlessGivenUp = async (retries: number) => {
   });
 };
 
+/** How long a first connection reads as connected before it reads as "Connecting...". */
+const firstConnectGraceMs = 5000;
+
 export interface ConnectionStore {
   /** The graphql-ws `on` listeners that feed the store. */
   on: {
@@ -88,6 +91,8 @@ export interface ConnectionStore {
   };
   getSnapshot: () => LiveConnectionState;
   subscribe: (onChange: () => void) => () => void;
+  /** Stops the store's timer. Call it once the client is disposed. */
+  dispose: () => void;
 }
 
 /**
@@ -101,6 +106,10 @@ export interface ConnectionStore {
  * - A normal closure (1000) is a lazy client closing its idle socket, so it returns to the idle state.
  *   If something is still subscribed, graphql-ws connects again as a fresh connection.
  *
+ * A first connection counts as live (D29): until the socket has connected or an attempt has failed, the page shows
+ * fresh server data, so the store stays connected. It reads as "Connecting..." once an attempt fails, or once
+ * `firstConnectGraceMs` pass without a connection. Any connection after that reads as "Connecting..." straight away.
+ *
  * If every subscription ends while graphql-ws waits to retry, it drops the retry without a `closed` event, so the
  * status stays at "Reconnecting" until the next connection. Pages that pause their subscriptions show that state
  * over this one.
@@ -109,6 +118,16 @@ export function createConnectionStore(): ConnectionStore {
   const listeners = new Set<() => void>();
   let state = idleConnectionState;
   let retries = 0;
+  /** Nothing has connected or failed yet. */
+  let isFirstConnect = true;
+  let firstConnectTimeout: ReturnType<typeof setTimeout> | undefined =
+    undefined;
+
+  const clearFirstConnectTimeout = () => {
+    clearTimeout(firstConnectTimeout);
+
+    firstConnectTimeout = undefined;
+  };
 
   const setState = (next: LiveConnectionState) => {
     state = next;
@@ -125,6 +144,18 @@ export function createConnectionStore(): ConnectionStore {
   return {
     on: {
       connecting: (isRetry) => {
+        if (!isRetry && isFirstConnect) {
+          clearFirstConnectTimeout();
+
+          firstConnectTimeout = setTimeout(() => {
+            firstConnectTimeout = undefined;
+
+            dispatch({ type: "first-connect-timed-out" });
+          }, firstConnectGraceMs);
+
+          return;
+        }
+
         if (!isRetry) {
           setState({ ...idleConnectionState, status: "connecting" });
 
@@ -144,6 +175,9 @@ export function createConnectionStore(): ConnectionStore {
         dispatch({ type: "connecting" });
       },
       connected: () => {
+        clearFirstConnectTimeout();
+
+        isFirstConnect = false;
         retries = 0;
 
         dispatch({ type: "connected" });
@@ -151,11 +185,15 @@ export function createConnectionStore(): ConnectionStore {
       closed: (event) => {
         const code = closeCodeOf(event);
 
+        clearFirstConnectTimeout();
+
         if (code === normalClosureCode) {
           setState(idleConnectionState);
 
           return;
         }
+
+        isFirstConnect = false;
 
         dispatch({
           type: "closed",
@@ -174,6 +212,7 @@ export function createConnectionStore(): ConnectionStore {
         listeners.delete(onChange);
       };
     },
+    dispose: clearFirstConnectTimeout,
   };
 }
 

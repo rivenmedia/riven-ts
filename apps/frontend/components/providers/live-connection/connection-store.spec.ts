@@ -1,5 +1,5 @@
 import { createClient } from "graphql-ws";
-import { expect, it, vi } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 
 import { maxReconnectAttempts } from "./connection-reducer.ts";
 import {
@@ -9,6 +9,23 @@ import {
 } from "./connection-store.ts";
 
 const closeEvent = (code: number) => ({ code, reason: "", wasClean: false });
+
+/** Fakes the timers, and records every status the store goes through. */
+const recordStatuses = (store: ReturnType<typeof createConnectionStore>) => {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    store.dispose();
+    vi.useRealTimers();
+  });
+
+  const statuses: string[] = [store.getSnapshot().status];
+
+  store.subscribe(() => {
+    statuses.push(store.getSnapshot().status);
+  });
+
+  return statuses;
+};
 
 /** The `connected` listener ignores its socket and payload. */
 const connect = (store: ReturnType<typeof createConnectionStore>) => {
@@ -134,7 +151,7 @@ it("notifies subscribers until they unsubscribe", () => {
   const onChange = vi.fn<() => void>();
   const unsubscribe = store.subscribe(onChange);
 
-  store.on.connecting(false);
+  store.on.closed(closeEvent(1006));
   unsubscribe();
   connect(store);
 
@@ -147,7 +164,7 @@ it("keeps the same snapshot until the state changes", () => {
 
   expect(store.getSnapshot()).toBe(snapshot);
 
-  store.on.connecting(false);
+  store.on.closed(closeEvent(1006));
 
   expect(store.getSnapshot()).not.toBe(snapshot);
 });
@@ -245,4 +262,103 @@ it("waits graphql-ws's backoff before a retry, but not once it has given up", as
 
   vi.useRealTimers();
   vi.restoreAllMocks();
+});
+
+it("stays connected through a first connection that connects within 5 s", () => {
+  const store = createConnectionStore();
+  const statuses = recordStatuses(store);
+
+  store.on.connecting(false);
+  vi.advanceTimersByTime(4999);
+  connect(store);
+  vi.advanceTimersByTime(10_000);
+
+  expect(statuses).toStrictEqual(["connected", "connected"]);
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("is connecting once a first connection has taken 5 s", () => {
+  const store = createConnectionStore();
+  const statuses = recordStatuses(store);
+
+  store.on.connecting(false);
+  vi.advanceTimersByTime(4999);
+
+  expect(store.getSnapshot().status).toBe("connected");
+
+  vi.advanceTimersByTime(1);
+
+  expect(statuses).toStrictEqual(["connected", "connecting"]);
+  expect(store.getSnapshot()).toStrictEqual({
+    status: "connecting",
+    reconnectAttempts: 0,
+    maxReconnectAttempts: 5,
+  });
+});
+
+it("is connecting straight away once a first attempt fails", () => {
+  const store = createConnectionStore();
+  const statuses = recordStatuses(store);
+
+  store.on.connecting(false);
+  store.on.closed(closeEvent(1006));
+
+  expect(store.getSnapshot().status).toBe("connecting");
+  expect(vi.getTimerCount()).toBe(0);
+
+  store.on.connecting(true);
+
+  expect(statuses).toStrictEqual(["connected", "connecting", "connecting"]);
+});
+
+it("is connecting straight away on a fresh attempt after a first attempt that failed for good", () => {
+  const store = createConnectionStore();
+
+  recordStatuses(store);
+
+  store.on.connecting(false);
+  store.on.closed(closeEvent(4500));
+
+  expect(store.getSnapshot().status).toBe("disconnected");
+
+  // graphql-ws doesn't count an attempt after a fatal close as a retry
+  store.on.connecting(false);
+
+  expect(store.getSnapshot().status).toBe("connecting");
+  expect(vi.getTimerCount()).toBe(0);
+});
+
+it("is connecting while it reconnects after a successful connection", () => {
+  const store = createConnectionStore();
+  const statuses = recordStatuses(store);
+
+  store.on.connecting(false);
+  connect(store);
+  store.on.closed(closeEvent(1006));
+  store.on.connecting(true);
+
+  expect(statuses).toStrictEqual([
+    "connected",
+    "connected",
+    "connecting",
+    "connecting",
+  ]);
+});
+
+it("clears the first connection's timer when disposed", () => {
+  const store = createConnectionStore();
+
+  recordStatuses(store);
+
+  store.on.connecting(false);
+
+  expect(vi.getTimerCount()).toBe(1);
+
+  store.dispose();
+
+  expect(vi.getTimerCount()).toBe(0);
+
+  vi.advanceTimersByTime(10_000);
+
+  expect(store.getSnapshot().status).toBe("connected");
 });

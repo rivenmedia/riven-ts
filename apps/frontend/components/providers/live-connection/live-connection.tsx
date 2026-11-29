@@ -15,7 +15,7 @@ const LiveConnectionContext =
   createContext<LiveConnectionState>(idleConnectionState);
 
 /** Stands in for a missing client, as on the server, where there's no WebSocket. */
-const idleStore: Omit<ConnectionStore, "on"> = {
+const idleStore: Pick<ConnectionStore, "getSnapshot" | "subscribe"> = {
   getSnapshot: () => idleConnectionState,
   subscribe: () => () => undefined,
 };
