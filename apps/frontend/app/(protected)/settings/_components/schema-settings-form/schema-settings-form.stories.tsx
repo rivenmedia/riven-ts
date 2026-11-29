@@ -379,3 +379,214 @@ WithRevalidation.test(
     ).toBeInTheDocument();
   },
 );
+
+const retentionOptionLabels = {
+  ONE_HOUR: "1 hour",
+  ONE_WEEK: "1 week",
+  TWO_WEEKS: "2 weeks",
+  ONE_MONTH: "8 weeks",
+};
+
+const metricsRetention = z
+  .enum(["ONE_HOUR", "ONE_WEEK", "TWO_WEEKS", "ONE_MONTH"])
+  .default("TWO_WEEKS")
+  .meta({
+    title: "Job metrics retention",
+    optionLabels: retentionOptionLabels,
+    confirmOnChange: {
+      when: "decrease",
+      title: "Delete older job metrics?",
+      description:
+        "Lowering job metrics retention from {from} to {to} deletes metrics older than {to} once Riven restarts and the next job finishes. The throughput charts lose that history. You can't undo this.",
+      confirmLabel: "Lower retention",
+    },
+  });
+
+/** A setting that asks for confirmation before it's lowered. */
+export const ConfirmedSetting = meta.story({
+  args: {
+    title: "General",
+    jsonSchema: z.toJSONSchema(
+      z.object({
+        queues: z.object({ metricsRetention }).meta({ title: "Queues" }),
+      }),
+      { io: "input" },
+    ),
+    values: { queues: { metricsRetention: "TWO_WEEKS" } },
+    submitLabel: "Save",
+  },
+  beforeEach({ args }) {
+    mocked(args.onSubmit).mockResolvedValue({ saved: true });
+  },
+});
+
+/** Chooses a job metrics retention by its label. */
+async function chooseRetention(canvasElement: HTMLElement, label: string) {
+  const body = within(canvasElement.ownerDocument.body);
+
+  await userEvent.click(
+    body.getByRole("combobox", { name: "Job metrics retention" }),
+  );
+  await userEvent.click(await body.findByRole("option", { name: label }));
+}
+
+ConfirmedSetting.test(
+  "Confirms lowered retention",
+  async ({ args, canvas, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await chooseRetention(canvasElement, "1 week");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
+    const dialog = await body.findByRole("alertdialog", {
+      name: "Delete older job metrics?",
+    });
+
+    await expect(dialog).toHaveAccessibleDescription(
+      "Lowering job metrics retention from 2 weeks to 1 week deletes metrics older than 1 week once Riven restarts and the next job finishes. The throughput charts lose that history. You can't undo this.",
+    );
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Lower retention" }),
+    );
+
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith({
+        values: { queues: { metricsRetention: "ONE_WEEK" } },
+        reset: [],
+      }),
+    );
+    await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+  },
+);
+
+ConfirmedSetting.test(
+  "Cancel keeps edits",
+  async ({ args, canvas, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await chooseRetention(canvasElement, "1 hour");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await userEvent.click(
+      within(await body.findByRole("alertdialog")).getByRole("button", {
+        name: "Cancel",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(body.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await expect(
+      canvas.getByRole("combobox", { name: "Job metrics retention" }),
+    ).toHaveTextContent("1 hour");
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled();
+  },
+);
+
+ConfirmedSetting.test(
+  "Raising saves without asking",
+  async ({ args, canvas, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await chooseRetention(canvasElement, "8 weeks");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith({
+        values: { queues: { metricsRetention: "ONE_MONTH" } },
+        reset: [],
+      }),
+    );
+    await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+    await expect(body.queryByRole("alertdialog")).not.toBeInTheDocument();
+  },
+);
+
+/** Two settings that ask for confirmation before they're lowered. */
+export const SeveralConfirmedSettings = ConfirmedSetting.extend({
+  args: {
+    jsonSchema: z.toJSONSchema(
+      z.object({
+        queues: z
+          .object({
+            metricsRetention,
+            completedJobsKept: z
+              .int()
+              .default(1000)
+              .meta({
+                title: "Completed jobs kept",
+                confirmOnChange: {
+                  when: "decrease",
+                  title: "Delete older completed jobs?",
+                  description:
+                    "Lowering the completed jobs kept from {from} to {to} deletes the oldest completed jobs. You can't undo this.",
+                  confirmLabel: "Lower limit",
+                },
+              }),
+          })
+          .meta({ title: "Queues" }),
+      }),
+      { io: "input" },
+    ),
+    values: {
+      queues: { metricsRetention: "TWO_WEEKS", completedJobsKept: 1000 },
+    },
+  },
+});
+
+SeveralConfirmedSettings.test(
+  "Confirms several fields",
+  async ({ args, canvas, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const completedJobsKept = canvas.getByRole("spinbutton", {
+      name: "Completed jobs kept",
+    });
+
+    await chooseRetention(canvasElement, "1 week");
+    await userEvent.clear(completedJobsKept);
+    await userEvent.type(completedJobsKept, "100");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
+    const dialog = await body.findByRole("alertdialog", {
+      name: "Save these changes?",
+    });
+
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("heading", {
+          name: "Delete older job metrics?",
+        }),
+      ).toBeVisible(),
+    );
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("heading", {
+          name: "Delete older completed jobs?",
+        }),
+      ).toBeVisible(),
+    );
+    await waitFor(() =>
+      expect(
+        within(dialog).getByText(
+          "Lowering the completed jobs kept from 1000 to 100 deletes the oldest completed jobs. You can't undo this.",
+        ),
+      ).toBeVisible(),
+    );
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Save changes" }),
+    );
+
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith({
+        values: {
+          queues: { metricsRetention: "ONE_WEEK", completedJobsKept: 100 },
+        },
+        reset: [],
+      }),
+    );
+    await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+  },
+);

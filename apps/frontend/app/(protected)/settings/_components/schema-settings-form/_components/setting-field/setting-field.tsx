@@ -11,6 +11,7 @@ import { SettingsStringArrayField } from "./_components/string-array-field.tsx";
 import { SettingsTextField } from "./_components/text-field.tsx";
 import { SettingsTupleField } from "./_components/tuple-field.tsx";
 
+import type { ConfirmOnChange } from "@repo/util-plugin-sdk/types/extend-zod-global-registry";
 import type { ComponentProps, ComponentType } from "react";
 
 /** The values of a settings form, keyed by each setting's dotted path. */
@@ -21,6 +22,10 @@ export interface CommonSettingFieldProps {
   label: string;
   description?: string;
   locked?: boolean;
+  /** Asks for confirmation before a save changes this setting in the given direction. */
+  confirmOnChange?: ConfirmOnChange;
+  /** The setting's schema default, which an emptied field resets it to. */
+  default?: unknown;
 }
 
 const settingFieldComponents = {

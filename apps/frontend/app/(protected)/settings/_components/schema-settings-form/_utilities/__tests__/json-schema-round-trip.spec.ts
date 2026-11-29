@@ -30,9 +30,11 @@ describe("json schema round-trip", () => {
     });
 
     const rebuilt = z.fromJSONSchema(z.toJSONSchema(schema, { io: "input" }));
+    const built = buildSettingFields(schema);
 
-    expect(buildSettingFields(rebuilt)).toStrictEqual(
-      buildSettingFields(schema),
-    );
+    // Parity alone would pass if neither build copied these keys
+    expect(built.get("level")?.config).toHaveProperty("confirmOnChange");
+    expect(built.get("port")?.config).toHaveProperty("default", 3000);
+    expect(buildSettingFields(rebuilt)).toStrictEqual(built);
   });
 });

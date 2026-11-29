@@ -10,9 +10,11 @@ import { z } from "zod";
 import { Button } from "#components/_ui/button.tsx";
 import { FieldError } from "#components/_ui/field.tsx";
 
+import { ConfirmChangesDialog } from "./_components/confirm-changes-dialog/confirm-changes-dialog.tsx";
 import { SettingField } from "./_components/setting-field/setting-field.tsx";
 import { useStableValue } from "./_hooks/use-stable-value.ts";
 import { buildSettingFields } from "./_utilities/build-setting-fields.ts";
+import { findConfirmations } from "./_utilities/find-confirmations.ts";
 import { toSectionSubmission } from "./_utilities/to-section-submission.ts";
 
 import type {
@@ -24,11 +26,19 @@ import type {
   SettingValues,
 } from "./_components/setting-field/setting-field.tsx";
 import type { BuildSettingFieldsContext } from "./_utilities/build-setting-fields.ts";
+import type { Confirmation } from "./_utilities/find-confirmations.ts";
 import type { SectionSubmission } from "./_utilities/to-section-submission.ts";
 
 export type { SectionSubmission } from "./_utilities/to-section-submission.ts";
 
 type FormIssue = Pick<SettingsIssue, "path" | "message">;
+
+/** A submission held back until its marked changes are confirmed. */
+interface PendingConfirmation {
+  open: boolean;
+  submission: SectionSubmission;
+  confirmations: Confirmation[];
+}
 
 /** What became of a submission: saved, or refused with the issues it has. */
 export type SchemaSettingsSubmitResult =
@@ -148,20 +158,22 @@ export function SchemaSettingsForm({
       .toArray();
   }, [schema, stableLockedFields, stableSecretStates, onResetSecret]);
 
-  const [fieldNames, secretFieldNames, resettableFieldNames] = useMemo(() => {
-    const leafFields = getFields(fields);
+  const leafFields = useMemo(() => getFields(fields), [fields]);
 
-    return [
-      leafFields.map(({ config }) => config.name),
-      leafFields
-        .filter(({ type }) => type === "secret")
-        .map(({ config }) => config.name),
-      // A blank secret is left unchanged, and a locked field can't be edited
-      leafFields
-        .filter(({ type, config }) => type !== "secret" && !config.locked)
-        .map(({ config }) => config.name),
-    ] as const;
-  }, [fields]);
+  const [fieldNames, secretFieldNames, resettableFieldNames] = useMemo(
+    () =>
+      [
+        leafFields.map(({ config }) => config.name),
+        leafFields
+          .filter(({ type }) => type === "secret")
+          .map(({ config }) => config.name),
+        // A blank secret is left unchanged, and a locked field can't be edited
+        leafFields
+          .filter(({ type, config }) => type !== "secret" && !config.locked)
+          .map(({ config }) => config.name),
+      ] as const,
+    [leafFields],
+  );
 
   // Only rendered fields are submitted, so values for fields that can't be
   // rendered (e.g. unions) are never sent back
@@ -186,6 +198,8 @@ export function SchemaSettingsForm({
     [stableIssues, fieldNames],
   );
   const [savedSectionIssues, setSavedSectionIssues] = useState<FormIssue[]>([]);
+  const [pendingConfirmation, setPendingConfirmation] =
+    useState<PendingConfirmation>();
 
   const form = useForm({
     defaultValues,
@@ -256,14 +270,9 @@ export function SchemaSettingsForm({
     );
   };
 
-  const handleSubmit = form.handleSubmit(async (formValues) => {
+  const save = async (submission: SectionSubmission) => {
     setSavedSectionIssues([]);
 
-    const submission = toSectionSubmission(
-      formValues,
-      form.formState.defaultValues ?? {},
-      resettableFieldNames,
-    );
     const result = await onSubmit(submission);
 
     if (result.saved) {
@@ -271,7 +280,36 @@ export function SchemaSettingsForm({
     } else {
       showSavedIssues(result.issues);
     }
+  };
+
+  const handleSubmit = form.handleSubmit(async (formValues) => {
+    const savedValues = form.formState.defaultValues ?? {};
+    const submission = toSectionSubmission(
+      formValues,
+      savedValues,
+      resettableFieldNames,
+    );
+    const confirmations = findConfirmations(
+      leafFields,
+      savedValues,
+      submission,
+    );
+
+    // Marked changes wait for the user to confirm them before anything is saved
+    if (confirmations.length > 0) {
+      setPendingConfirmation({ open: true, submission, confirmations });
+
+      return;
+    }
+
+    await save(submission);
   });
+
+  // The confirmations stay set while the dialog closes, so its copy doesn't
+  // empty out during the closing animation
+  const closeConfirmation = () => {
+    setPendingConfirmation((pending) => pending && { ...pending, open: false });
+  };
 
   useEffect(() => {
     form.reset(defaultValues, {
@@ -289,26 +327,43 @@ export function SchemaSettingsForm({
   const sectionIssues = [...storedSectionIssues, ...savedSectionIssues];
 
   return (
-    <form
-      onSubmit={(event) => {
-        void handleSubmit(event);
-      }}
-    >
-      <FormProvider {...form}>
-        <div className="space-y-8">
-          <SettingField type="group" config={{ name: title, schema: fields }} />
-          {sectionIssues.length > 0 && (
-            <FieldError
-              errors={sectionIssues.map((issue) => ({
-                message: formatSectionIssue(issue),
-              }))}
+    <>
+      <form
+        onSubmit={(event) => {
+          void handleSubmit(event);
+        }}
+      >
+        <FormProvider {...form}>
+          <div className="space-y-8">
+            <SettingField
+              type="group"
+              config={{ name: title, schema: fields }}
             />
-          )}
-          <Button disabled={!isDirty || isPending} type="submit">
-            {submitLabel}
-          </Button>
-        </div>
-      </FormProvider>
-    </form>
+            {sectionIssues.length > 0 && (
+              <FieldError
+                errors={sectionIssues.map((issue) => ({
+                  message: formatSectionIssue(issue),
+                }))}
+              />
+            )}
+            <Button disabled={!isDirty || isPending} type="submit">
+              {submitLabel}
+            </Button>
+          </div>
+        </FormProvider>
+      </form>
+      <ConfirmChangesDialog
+        confirmations={pendingConfirmation?.confirmations ?? []}
+        open={pendingConfirmation?.open ?? false}
+        onConfirm={() => {
+          if (pendingConfirmation) {
+            closeConfirmation();
+
+            void save(pendingConfirmation.submission);
+          }
+        }}
+        onCancel={closeConfirmation}
+      />
+    </>
   );
 }
