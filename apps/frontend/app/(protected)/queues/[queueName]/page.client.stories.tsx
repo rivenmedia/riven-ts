@@ -721,6 +721,23 @@ Failed.test(
 );
 
 Failed.test(
+  "Says when an action throws",
+  async ({ canvas, canvasElement, userEvent }) => {
+    mocked(retryJobs).mockRejectedValue(new Error("Riven can't be reached"));
+
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+
+    await expectToast(canvasElement, "Riven can't be reached");
+    await expect(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    ).toBeChecked();
+  },
+);
+
+Failed.test(
   "Turns an open confirmation off when Riven can't be reached",
   async ({ canvas, canvasElement, loaded, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);

@@ -285,6 +285,38 @@ TopLevelFailedJob.test(
 );
 
 TopLevelFailedJob.test(
+  "Says when Remove throws, and stays on the page",
+  async ({ canvas, canvasElement, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    mocked(removeJobs).mockRejectedValue(new Error("Riven can't be reached"));
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+    await userEvent.click(
+      await body.findByRole("button", { name: "Remove 1 job" }),
+    );
+
+    await expectToast(canvasElement, "Riven can't be reached");
+    await waitFor(async () => {
+      await expect(body.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+    await expect(getRouter().push).not.toHaveBeenCalled();
+  },
+);
+
+TopLevelFailedJob.test(
+  "Says when Retry throws",
+  async ({ canvas, canvasElement, userEvent }) => {
+    mocked(retryJobs).mockRejectedValue(new Error("Riven can't be reached"));
+
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+
+    await expectToast(canvasElement, "Riven can't be reached");
+    await expect(canvas.getByRole("button", { name: "Retry" })).toBeEnabled();
+  },
+);
+
+TopLevelFailedJob.test(
   "Says why Riven couldn't retry the job",
   async ({ canvas, canvasElement, userEvent }) => {
     mocked(retryJobs).mockResolvedValue(

@@ -22,6 +22,7 @@ import { jobHref, queueHref } from "../../../_utilities/queue-routes.ts";
 import { removeJobs } from "../../_actions/remove-jobs.action.ts";
 import { retryJobs } from "../../_actions/retry-jobs.action.ts";
 import {
+  catchThrownErrors,
   showActionError,
   showBatchResult,
 } from "../../_utilities/action-toasts.ts";
@@ -97,22 +98,28 @@ export function JobPage({
   const isActionable = isLive(liveStatus) && !isDeleted;
   const isTopLevel = isTopLevelJob(job);
 
-  const { executeAsync: executeRetry } = useAction(retryJobs, {
-    onSuccess({ data }) {
-      showBatchResult("retry", data);
+  const { executeAsync: executeRetry } = useAction(
+    catchThrownErrors(retryJobs),
+    {
+      onSuccess({ data }) {
+        showBatchResult("retry", data);
+      },
+      onError: showActionError,
     },
-    onError: showActionError,
-  });
-  const { executeAsync: executeRemove } = useAction(removeJobs, {
-    onSuccess({ data }) {
-      showBatchResult("remove", data);
+  );
+  const { executeAsync: executeRemove } = useAction(
+    catchThrownErrors(removeJobs),
+    {
+      onSuccess({ data }) {
+        showBatchResult("remove", data);
 
-      if (data.failed.length === 0) {
-        router.push(queueHref(queue.name));
-      }
+        if (data.failed.length === 0) {
+          router.push(queueHref(queue.name));
+        }
+      },
+      onError: showActionError,
     },
-    onError: showActionError,
-  });
+  );
   // The job's ID and queue come from the route, so they never change while an action runs
   const actionInput = { queueName: queue.name, jobIds: [initialJob.id] };
 

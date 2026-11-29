@@ -37,6 +37,7 @@ import { PausedQueueBanner } from "./_components/paused-queue-banner/paused-queu
 import { QueueHeaderActions } from "./_components/queue-header-actions/queue-header-actions.tsx";
 import { removeConfirmCopy } from "./_utilities/action-copy.ts";
 import {
+  catchThrownErrors,
   showActionError,
   showBatchResult,
 } from "./_utilities/action-toasts.ts";
@@ -170,7 +171,7 @@ export function QueuePage({
     );
   };
   const { execute: executeRetry, isExecuting: isRetrying } = useAction(
-    retryJobs,
+    catchThrownErrors(retryJobs),
     {
       onSuccess({ data }) {
         showBatchResult("retry", data);
@@ -180,7 +181,7 @@ export function QueuePage({
     },
   );
   const { execute: executeRemove, isExecuting: isRemoving } = useAction(
-    removeJobs,
+    catchThrownErrors(removeJobs),
     {
       onSuccess({ data }) {
         showBatchResult("remove", data);
@@ -194,7 +195,7 @@ export function QueuePage({
     },
   );
   const { execute: executePause, isExecuting: isPausing } = useAction(
-    pauseQueue,
+    catchThrownErrors(pauseQueue),
     {
       onSuccess() {
         toast.success(`Paused ${displayName}`);
@@ -203,7 +204,7 @@ export function QueuePage({
     },
   );
   const { execute: executeResume, isExecuting: isResuming } = useAction(
-    resumeQueue,
+    catchThrownErrors(resumeQueue),
     {
       onSuccess() {
         toast.success(`Resumed ${displayName}`);
@@ -212,7 +213,7 @@ export function QueuePage({
     },
   );
   const { execute: executeClean, isExecuting: isCleaning } = useAction(
-    cleanQueue,
+    catchThrownErrors(cleanQueue),
     {
       onSuccess({ data, input }) {
         const noun = data === 1 ? "job" : "jobs";
