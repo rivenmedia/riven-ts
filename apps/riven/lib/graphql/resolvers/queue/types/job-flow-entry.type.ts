@@ -32,4 +32,10 @@ export class JobFlowEntry {
     description: "The number of children left out of the flow.",
   })
   public hiddenChildCount!: number;
+
+  @Field({
+    description:
+      "Whether Riven knows the job's queue. A job in an unknown queue can't be opened.",
+  })
+  public queueKnown!: boolean;
 }

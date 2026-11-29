@@ -373,6 +373,7 @@ async function flattenFlow(
       parentQueueName: parent?.queueName,
       failureIgnoredByParent: mapJob(job, state).failureIgnoredByParent,
       hiddenChildCount: Math.max(0, childCounts.total - shownChildren.length),
+      queueKnown: findQueue(job.queueName) !== undefined,
     },
     ...descendants.flat(),
   ];

@@ -29,6 +29,36 @@ function flowNodeKey(node: FlowNode) {
   return `${node.queueName}:${node.id}`;
 }
 
+/** The node's queue and ID, linked to its job unless Riven doesn't know its queue. */
+function FlowNodeLabel({
+  node,
+  isCurrent,
+}: {
+  node: FlowNode;
+  isCurrent: boolean;
+}) {
+  const label = (
+    <>
+      {node.queueName} <span className="text-muted-foreground">#{node.id}</span>
+    </>
+  );
+
+  // Riven can't open a job in a queue it doesn't know
+  if (node.queueKnown === false) {
+    return <span className="font-mono text-xs break-words">{label}</span>;
+  }
+
+  return (
+    <Link
+      href={jobHref(node.queueName, node.id)}
+      aria-current={isCurrent ? "page" : undefined}
+      className="font-mono text-xs break-words hover:underline"
+    >
+      {label}
+    </Link>
+  );
+}
+
 function FlowTreeNode({
   node,
   currentJobId,
@@ -75,14 +105,7 @@ function FlowTreeNode({
           <JobStateDot state={node.state} />
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <Link
-            href={jobHref(node.queueName, node.id)}
-            aria-current={isCurrent ? "page" : undefined}
-            className="font-mono text-xs break-words hover:underline"
-          >
-            {node.queueName}{" "}
-            <span className="text-muted-foreground">#{node.id}</span>
-          </Link>
+          <FlowNodeLabel node={node} isCurrent={isCurrent} />
           <span className="text-muted-foreground text-xs">
             {jobStateLabels[node.state]}
             {isCurrent ? " · this job" : ""}

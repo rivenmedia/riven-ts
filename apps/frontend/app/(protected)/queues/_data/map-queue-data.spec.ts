@@ -62,6 +62,7 @@ const flowEntry = (
     __typename: "JobFlowEntry",
     failureIgnoredByParent,
     hiddenChildCount: 0,
+    queueKnown: true,
     ...entry,
   }) satisfies JobFlowEntryFragment;
 
@@ -164,6 +165,34 @@ it("links each job to its parent by queue and id, in any order", () => {
       },
       { id: "5", queueName: "parse-scrape-results", children: [] },
     ],
+  });
+});
+
+it("marks a flow job whose queue Riven doesn't know", () => {
+  const tree = toFlowTree([
+    flowEntry({
+      id: "1",
+      queueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+      state: "COMPLETED",
+      parentId: null,
+      parentQueueName: null,
+    }),
+    {
+      ...flowEntry({
+        id: "2",
+        queueName: "some-unknown-queue",
+        state: "COMPLETED",
+        parentId: "1",
+        parentQueueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+      }),
+      queueKnown: false,
+    },
+  ]);
+
+  expect(tree).not.toHaveProperty("queueKnown");
+  expect(tree.children[0]).toMatchObject({
+    queueName: "some-unknown-queue",
+    queueKnown: false,
   });
 });
 

@@ -103,6 +103,7 @@ const QUEUE_JOB: TypedDocumentNode<
         parentId
         parentQueueName
         hiddenChildCount
+        queueKnown
       }
       logs {
         lines
@@ -700,10 +701,49 @@ it("lists a plugin's fetch queue and resolves its jobs in a flow", async ({
   });
   expect(queueJob?.id).toBe(fetchJob.id);
   expect(
-    queueJob?.flow.map(({ id, queueName }) => ({ id, queueName })),
+    queueJob?.flow.map(({ id, queueName, queueKnown }) => ({
+      id,
+      queueName,
+      queueKnown,
+    })),
   ).toStrictEqual([
-    { id: root.id, queueName: pluginQueue.name },
-    { id: fetchJob.id, queueName: fetchQueueName },
+    { id: root.id, queueName: pluginQueue.name, queueKnown: true },
+    { id: fetchJob.id, queueName: fetchQueueName, queueKnown: true },
+  ]);
+});
+
+it("flags a flow job whose queue Riven doesn't know", async ({
+  execute,
+  idleFlowQueue,
+  task,
+}) => {
+  const unknownQueueName = `unregistered-${task.id}`;
+
+  const { job: root, children = [] } = await flow.add({
+    name: "root",
+    queueName: idleFlowQueue.name,
+    children: [{ name: "child", queueName: unknownQueueName }],
+  });
+
+  const child = children[0]?.job;
+
+  expect.assert(root.id);
+  expect.assert(child?.id);
+
+  const { queueJob } = await execute(QUEUE_JOB, {
+    queueName: idleFlowQueue.name,
+    jobId: root.id,
+  });
+
+  expect(
+    queueJob?.flow.map(({ id, queueName, queueKnown }) => ({
+      id,
+      queueName,
+      queueKnown,
+    })),
+  ).toStrictEqual([
+    { id: root.id, queueName: idleFlowQueue.name, queueKnown: true },
+    { id: child.id, queueName: unknownQueueName, queueKnown: false },
   ]);
 });
 

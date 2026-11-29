@@ -186,3 +186,70 @@ ManyChildren.test(
     await expect(canvas.queryByText("+10 more")).toBeNull();
   },
 );
+
+const fetchQueueName = "@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue";
+
+export const WithFetchQueue = meta.story({
+  args: {
+    root: {
+      id: "51002",
+      queueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+      state: "completed",
+      hiddenChildCount: 0,
+      children: [
+        {
+          id: "GET https://stremthru.example/v0/torz/search",
+          queueName: fetchQueueName,
+          state: "completed",
+          hiddenChildCount: 0,
+          children: [],
+        },
+      ],
+    },
+    currentJobId: "51002",
+    currentQueueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+  },
+});
+
+WithFetchQueue.test("Links a fetch job to its job page", async ({ canvas }) => {
+  await expect(
+    canvas.getByRole("link", { name: new RegExp(`^${fetchQueueName}`, "u") }),
+  ).toHaveAttribute(
+    "href",
+    jobHref(fetchQueueName, "GET https://stremthru.example/v0/torz/search"),
+  );
+});
+
+export const WithUnknownQueue = meta.story({
+  args: {
+    root: {
+      id: "51002",
+      queueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+      state: "completed",
+      hiddenChildCount: 0,
+      children: [
+        {
+          id: "7",
+          queueName: "some-unknown-queue",
+          state: "completed",
+          queueKnown: false,
+          hiddenChildCount: 0,
+          children: [],
+        },
+      ],
+    },
+    currentJobId: "51002",
+    currentQueueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+  },
+});
+
+WithUnknownQueue.test(
+  "Shows a job in an unknown queue without a link",
+  async ({ canvas }) => {
+    await expect(canvas.getByText("some-unknown-queue")).toBeVisible();
+    await expect(canvas.getAllByRole("link")).toHaveLength(1);
+    await expect(
+      canvas.queryByRole("link", { name: /some-unknown-queue/u }),
+    ).toBeNull();
+  },
+);

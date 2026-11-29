@@ -193,6 +193,7 @@ function toFlowEntries(
       parentQueueName: parent?.queueName ?? null,
       failureIgnoredByParent: node.failureIgnoredByParent ?? false,
       hiddenChildCount: node.hiddenChildCount,
+      queueKnown: node.queueKnown ?? true,
     },
     ...node.children.flatMap((child) => toFlowEntries(child, node)),
   ];

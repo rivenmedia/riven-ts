@@ -75,6 +75,8 @@ export interface FlowNode {
   queueName: string;
   state: JobState;
   failureIgnoredByParent?: boolean;
+  /** Set to `false` when Riven doesn't know the job's queue, so the job can't be opened. */
+  queueKnown?: boolean;
   /** The number of children left out of the flow. */
   hiddenChildCount: number;
   children: readonly FlowNode[];

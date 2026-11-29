@@ -197,6 +197,7 @@ const toFlowNode = (entry: JobFlowEntryFragment): FlowNodeDraft => ({
   queueName: entry.queueName,
   state: toJobState(entry.state),
   ...(entry.failureIgnoredByParent ? { failureIgnoredByParent: true } : {}),
+  ...(entry.queueKnown ? {} : { queueKnown: false }),
   hiddenChildCount: entry.hiddenChildCount,
   children: [],
 });
