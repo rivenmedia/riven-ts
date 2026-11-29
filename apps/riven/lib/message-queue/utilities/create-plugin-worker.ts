@@ -11,6 +11,7 @@ import { settings } from "#utilities/settings.ts";
 import { telemetry } from "#utilities/telemetry.ts";
 
 import { createQueue } from "./create-queue.ts";
+import { workerRegistry } from "./worker-registry.ts";
 
 import type { ParamsFor } from "@repo/util-plugin-sdk";
 import type {
@@ -88,6 +89,8 @@ export function createPluginWorker<
       },
     },
   );
+
+  workerRegistry.set(worker.name, worker);
 
   queue.on("error", (error) => {
     logger.error(`${queueName} queue error`, { err: error });

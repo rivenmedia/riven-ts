@@ -4,6 +4,7 @@ import assert from "node:assert";
 import { existsSync } from "node:fs";
 
 import { createQueue } from "#message-queue/utilities/create-queue.ts";
+import { workerRegistry } from "#message-queue/utilities/worker-registry.ts";
 import { logger } from "#utilities/logger/logger.ts";
 import { settings } from "#utilities/settings.ts";
 import { telemetry } from "#utilities/telemetry.ts";
@@ -67,6 +68,8 @@ export function createSandboxedWorker(
       workerOptions,
     ),
   );
+
+  workerRegistry.set(worker.name, worker);
 
   worker.on("error", (error) => {
     logger.error(`${sandboxedJobName} worker error`, { err: error });
