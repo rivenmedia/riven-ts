@@ -51,8 +51,8 @@ const fetchThroughput = async (
 /**
  * Starts from the server's throughput, then refetches it every 60 seconds while updates aren't paused (D38, P6).
  *
- * Resuming refetches straight away. A new `initial`, such as the server's result for another range, replaces
- * whatever the refetches found, and a refetch that answers after it is dropped.
+ * Resuming refetches straight away. A new `initial`, queue or range, such as after a range change, replaces whatever
+ * the refetches found, and a refetch that answers after it is dropped.
  */
 export function useThroughput({
   initial,
@@ -61,8 +61,11 @@ export function useThroughput({
   paused,
 }: ThroughputOptions) {
   const client = useApolloClient();
+  // What the refetch was for, as `initial` alone can't tell two failed server renders apart
   const [refetched, setRefetched] = useState<{
     initial: ThroughputResult;
+    queueName: string | undefined;
+    range: ThroughputRange;
     result: ThroughputResult;
   }>();
   // Mounting doesn't refetch, as the server's result is new, but resuming does
@@ -80,7 +83,7 @@ export function useThroughput({
       const result = await fetchThroughput(client, queueName, range);
 
       if (isCurrent) {
-        setRefetched({ initial, result });
+        setRefetched({ initial, queueName, range, result });
       }
     };
 
@@ -101,5 +104,10 @@ export function useThroughput({
     };
   }, [client, initial, queueName, range, paused]);
 
-  return refetched?.initial === initial ? refetched.result : initial;
+  const isForCurrentView =
+    refetched?.initial === initial &&
+    refetched.queueName === queueName &&
+    refetched.range === range;
+
+  return isForCurrentView ? refetched.result : initial;
 }

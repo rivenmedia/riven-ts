@@ -281,3 +281,24 @@ it("shows unavailable when a refetch fails, and the data again once one succeeds
 
   expect(result.current).toBe("unavailable");
 });
+
+it("shows unavailable when the server fails again for a new range", async () => {
+  fakeIntervals();
+
+  const harness = createThroughputHarness();
+  const { result, rerender } = renderThroughput(harness, {
+    initial: "unavailable",
+    range: "24h",
+    paused: false,
+  });
+
+  advance(60_000);
+
+  await harness.answer(0, { kind: "data", range: "24h" });
+
+  expect(result.current).toStrictEqual(sampleThroughput({ range: "24h" }));
+
+  rerender({ initial: "unavailable", range: "7d", paused: false });
+
+  expect(result.current).toBe("unavailable");
+});

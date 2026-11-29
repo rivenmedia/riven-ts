@@ -1,7 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useOptimistic, useState, useTransition } from "react";
+import { useState } from "react";
 
 import { LiveControls } from "./_components/live-controls/live-controls.tsx";
 import { LiveDataRegion } from "./_components/live-data-region/live-data-region.tsx";
@@ -11,18 +10,9 @@ import { ThroughputChart } from "./_components/throughput-chart/throughput-chart
 import { toQueueSummary } from "./_data/map-queue-data.ts";
 import { QUEUES_LIVE } from "./_data/queues-live.subscription.ts";
 import { useLiveView } from "./_hooks/use-live-view.ts";
-import { useThroughput } from "./_hooks/use-throughput.ts";
-import {
-  DEFAULT_RANGE,
-  parseRangeParam,
-} from "./_utilities/throughput-ranges.ts";
+import { useThroughputRange } from "./_hooks/use-throughput-range.ts";
 
-import type {
-  QueueSummary,
-  ThroughputRange,
-  ThroughputResult,
-} from "./_types/job-queue.ts";
-import type { Route } from "next";
+import type { QueueSummary, ThroughputResult } from "./_types/job-queue.ts";
 
 export interface QueuesOverviewPageProps {
   queues: readonly QueueSummary[];
@@ -43,25 +33,12 @@ export function QueuesOverviewPage({
   locale,
 }: QueuesOverviewPageProps) {
   const [isUpdatesPaused, setIsUpdatesPaused] = useState(false);
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [isRangePending, startRangeTransition] = useTransition();
-  // Riven's pick when it answered, or else the one the URL asks for
-  const initialRange =
-    initialThroughput === "unavailable"
-      ? (parseRangeParam(searchParams.get("range") ?? undefined) ??
-        DEFAULT_RANGE)
-      : initialThroughput.range;
-  const throughput = useThroughput({
-    initial: initialThroughput,
-    queueName: undefined,
-    range: initialRange,
-    paused: isUpdatesPaused,
-  });
-  const [shownRange, setPendingRange] = useOptimistic(
-    throughput === "unavailable" ? initialRange : throughput.range,
-  );
+  const { throughput, shownRange, isRangePending, changeRange } =
+    useThroughputRange({
+      initial: initialThroughput,
+      queueName: undefined,
+      paused: isUpdatesPaused,
+    });
   const { value: queues, liveStatus } = useLiveView({
     subscription: QUEUES_LIVE,
     variables: NO_VARIABLES,
@@ -73,19 +50,6 @@ export function QueuesOverviewPage({
         ? { kind: "snapshot", value: queuesLive.queues.map(toQueueSummary) }
         : { kind: "unavailable" },
   });
-
-  // The server page renders the new range
-  const handleRangeChange = (nextRange: ThroughputRange) => {
-    startRangeTransition(() => {
-      const search = new URLSearchParams(searchParams);
-
-      search.set("range", nextRange);
-      setPendingRange(nextRange);
-      router.replace(`${pathname}?${search.toString()}` as Route, {
-        scroll: false,
-      });
-    });
-  };
 
   return (
     <div
@@ -115,7 +79,7 @@ export function QueuesOverviewPage({
             variant="overview"
             result={throughput}
             range={shownRange}
-            onRangeChange={handleRangeChange}
+            onRangeChange={changeRange}
             isRangePending={isRangePending}
             locale={locale}
           />
