@@ -35,10 +35,16 @@ export function JobStateTabs({
                 href={queueHref(queueName, { state })}
                 aria-current={isCurrent ? "page" : undefined}
                 className={cn(
-                  "-mb-px flex items-center gap-2 border-b-2 px-3 py-2 text-sm whitespace-nowrap",
+                  `
+                    -mb-px flex items-center gap-2 border-b-2 px-3 py-2 text-sm
+                    whitespace-nowrap
+                  `,
                   isCurrent
                     ? "border-primary font-medium"
-                    : "text-muted-foreground hover:text-foreground border-transparent",
+                    : `
+                      border-transparent text-muted-foreground
+                      hover:text-foreground
+                    `,
                 )}
               >
                 <JobStateDot state={state} />

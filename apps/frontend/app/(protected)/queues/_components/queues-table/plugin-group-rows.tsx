@@ -26,7 +26,10 @@ export function PluginGroupRows({ group, locale }: PluginGroupRowsProps) {
           <button
             type="button"
             aria-expanded={isExpanded}
-            className="hover:text-foreground flex items-center gap-2 font-medium"
+            className="
+              flex items-center gap-2 font-medium
+              hover:text-foreground
+            "
             onClick={() => {
               setIsExpanded((current) => !current);
             }}
@@ -42,7 +45,7 @@ export function PluginGroupRows({ group, locale }: PluginGroupRowsProps) {
               {isExpanded ? "Collapse" : "Expand"}
             </span>
             <span>{displayName}</span>
-            <span className="text-muted-foreground text-xs font-normal">
+            <span className="text-xs font-normal text-muted-foreground">
               {queueCount === 1 ? "1 queue" : `${queueCount.toString()} queues`}
             </span>
           </button>

@@ -173,7 +173,7 @@ export function JobsTable({
 
   return (
     <div className="rounded-lg border">
-      <Table className="min-w-[48rem]">
+      <Table className="min-w-3xl">
         <TableHeader>
           <TableRow>
             {hasSelectColumn ? (
@@ -225,7 +225,10 @@ export function JobsTable({
                   href={jobHref(job.queueName, job.id)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono hover:underline"
+                  className="
+                    inline-flex items-center gap-1 font-mono
+                    hover:underline
+                  "
                 >
                   <span aria-hidden="true">#</span>
                   <span className="sr-only">Job </span>
@@ -234,7 +237,12 @@ export function JobsTable({
                   <ExternalLinkIcon className="size-3" aria-hidden="true" />
                 </Link>
                 {job.parent ? (
-                  <div className="text-muted-foreground group-data-[state=selected]:text-foreground/80 text-xs">
+                  <div
+                    className="
+                      text-xs text-muted-foreground
+                      group-data-[state=selected]:text-foreground/80
+                    "
+                  >
                     In flow under{" "}
                     <Link
                       href={jobHref(job.parent.queueName, job.parent.id)}
@@ -258,7 +266,12 @@ export function JobsTable({
                       {job.mediaItem.title}
                     </Link>
                     {job.mediaItem.subtitle ? (
-                      <div className="text-muted-foreground group-data-[state=selected]:text-foreground/80 text-xs">
+                      <div
+                        className="
+                          text-xs text-muted-foreground
+                          group-data-[state=selected]:text-foreground/80
+                        "
+                      >
                         {job.mediaItem.subtitle}
                       </div>
                     ) : null}

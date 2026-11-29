@@ -23,7 +23,7 @@ function JobJsonBlock({ json, label }: { json: JobJson; label: string }) {
   return (
     <div className="flex flex-col gap-2">
       {json.truncated ? (
-        <p className="text-muted-foreground text-xs">
+        <p className="text-xs text-muted-foreground">
           Truncated, showing the first 100 KB
         </p>
       ) : null}
@@ -45,7 +45,7 @@ export function JobDataTabs({ data, returnValue, state }: JobDataTabsProps) {
       </TabsContent>
       <TabsContent value="return">
         {returnValue === undefined ? (
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             {state === "failed"
               ? "No return value. The job failed before it finished."
               : "No return value."}

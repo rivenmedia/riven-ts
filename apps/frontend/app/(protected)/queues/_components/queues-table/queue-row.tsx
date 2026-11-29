@@ -67,7 +67,10 @@ export function QueueRow({ queue, locale, indented = false }: QueueRowProps) {
         <div className="flex items-center gap-2">
           <Link
             href={queueHref(queue.name)}
-            className="font-medium hover:underline"
+            className="
+              font-medium
+              hover:underline
+            "
           >
             {getQueueDisplayName(queue.name)}
           </Link>

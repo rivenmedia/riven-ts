@@ -37,7 +37,7 @@ export function ThroughputPlaceholder({ variant }: ThroughputPlaceholderProps) {
           ))}
         </div>
       </div>
-      <p className="text-muted-foreground mt-2 text-sm">
+      <p className="mt-2 text-sm text-muted-foreground">
         {isOverview
           ? "Completed and failed jobs over time. Parked until BullMQ metrics are switched on in the workers."
           : "Parked until BullMQ metrics are switched on."}

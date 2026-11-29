@@ -42,11 +42,16 @@ export function QueuesOverviewPage({
   });
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-8">
+    <div
+      className="
+        flex flex-col gap-6 p-4
+        md:p-8
+      "
+    >
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Queues</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="mt-1 text-sm text-muted-foreground">
             Background jobs that request, scrape, download and post-process your
             media.
           </p>

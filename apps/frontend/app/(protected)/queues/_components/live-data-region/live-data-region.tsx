@@ -34,7 +34,7 @@ export function LiveDataRegion({
     <div>
       <div className={cn((!live || isDimmed) && "opacity-45")}>{children}</div>
       {live ? null : (
-        <output className="text-muted-foreground mt-2 block text-sm">
+        <output className="mt-2 block text-sm text-muted-foreground">
           Showing data from{" "}
           <LocalTime
             iso={status.lastUpdatedAt}

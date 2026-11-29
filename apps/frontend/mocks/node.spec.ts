@@ -2,7 +2,6 @@ import { WebSocketHandler } from "msw";
 import { it as baseIt, expect } from "vitest";
 
 import { GET_INSTANCE_SETUP_REQUIRED } from "#app/_queries/get-instance-setup-required.query.ts";
-import { privateEnvironment } from "#environment/private-environment.schema.ts";
 import { createClient } from "#lib/graphql/create-client.ts";
 
 import { getSessionHandler } from "./handlers/get-session.handler.ts";
@@ -37,7 +36,7 @@ it("answers the session check that `proxy.ts` makes", async ({
   mockServer: _,
 }) => {
   const response = await fetch(
-    new URL("/api/auth/get-session", privateEnvironment.ORIGIN),
+    new URL("/api/auth/get-session", "http://localhost"),
   );
 
   await expect(response.json()).resolves.toMatchObject({
@@ -59,7 +58,7 @@ it.for([["read"], ["manage"]] as const)(
   "lets the mocked user %s the queues",
   async ([permission], { mockServer: _ }) => {
     const response = await fetch(
-      new URL("/api/auth/admin/has-permission", privateEnvironment.ORIGIN),
+      new URL("/api/auth/admin/has-permission", "http://localhost"),
       {
         method: "POST",
         headers: { "content-type": "application/json" },

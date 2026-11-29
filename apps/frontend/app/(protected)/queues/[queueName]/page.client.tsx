@@ -282,9 +282,14 @@ export function QueuePage({
   };
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-8">
+    <div
+      className="
+        flex flex-col gap-6 p-4
+        md:p-8
+      "
+    >
       <header className="flex flex-col gap-3">
-        <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <ol className="flex items-center gap-2">
             <li>
               <Link href="/queues" className="hover:underline">
@@ -300,7 +305,7 @@ export function QueuePage({
             <h1 className="text-2xl font-semibold tracking-tight">
               {displayName}
             </h1>
-            <p className="text-muted-foreground mt-1 font-mono text-xs">
+            <p className="mt-1 font-mono text-xs text-muted-foreground">
               {`${queue.name} · ${queue.kind}`}
             </p>
           </div>

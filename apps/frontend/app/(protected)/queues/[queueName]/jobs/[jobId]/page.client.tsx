@@ -122,9 +122,14 @@ export function JobPage({
   const actionInput = { queueName: queue.name, jobIds: [initialJob.id] };
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-8">
+    <div
+      className="
+        flex flex-col gap-6 p-4
+        md:p-8
+      "
+    >
       <header className="flex flex-col gap-3">
-        <nav aria-label="Breadcrumb" className="text-muted-foreground text-sm">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
               <Link href="/queues" className="hover:underline">
@@ -182,7 +187,10 @@ export function JobPage({
       {isDeleted ? (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-lg border border-amber-700/50 bg-amber-700/10 p-4"
+          className="
+            flex items-start gap-3 rounded-lg border border-amber-700/50
+            bg-amber-700/10 p-4
+          "
         >
           <TriangleAlert
             aria-hidden="true"
@@ -192,7 +200,7 @@ export function JobPage({
             <p className="font-medium">
               This job was deleted after you opened this page.
             </p>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               Someone may have removed or cleaned it, or Riven deleted it as
               part of its automatic clean-up of old jobs.
             </p>
@@ -202,18 +210,24 @@ export function JobPage({
       {job.parent ? (
         <div
           role="note"
-          className="bg-card flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3"
+          className="
+            flex flex-wrap items-center gap-3 rounded-lg border bg-card px-4
+            py-3
+          "
         >
           <GitBranch
             aria-hidden="true"
-            className="text-muted-foreground size-4.5"
+            className="size-4.5 text-muted-foreground"
           />
           <p className="min-w-60 flex-1 text-sm">
             Part of a flow. Act on its top-level job instead.
           </p>
           <Link
             href={jobHref(job.flow.queueName, job.flow.id)}
-            className="font-mono text-xs hover:underline"
+            className="
+              font-mono text-xs
+              hover:underline
+            "
           >
             {job.flow.queueName} #{job.flow.id}
           </Link>
@@ -231,7 +245,7 @@ export function JobPage({
             <JobLogs logs={job.logs} locale={locale} />
             <section
               aria-label="Job data"
-              className="bg-card min-w-0 rounded-xl border p-5"
+              className="min-w-0 rounded-xl border bg-card p-5"
             >
               <JobDataTabs
                 data={job.data}
@@ -245,7 +259,9 @@ export function JobPage({
             {job.mediaItem ? <MediaItemCard mediaItem={job.mediaItem} /> : null}
             <section
               aria-labelledby="job-flow-heading"
-              className="bg-card flex min-w-0 flex-col gap-3 rounded-xl border p-5"
+              className="
+                flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-5
+              "
             >
               <h2 id="job-flow-heading" className="text-base font-semibold">
                 Flow
