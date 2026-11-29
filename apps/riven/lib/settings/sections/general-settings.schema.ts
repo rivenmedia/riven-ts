@@ -4,6 +4,11 @@ import dedent from "dedent";
 import { Duration } from "luxon";
 import z from "zod";
 
+import {
+  METRICS_RETENTION_LABELS,
+  MetricsRetention,
+} from "./metrics-retention.schema.ts";
+
 export const GeneralSettings = z
   .object({
     scraping: z
@@ -123,6 +128,23 @@ export const GeneralSettings = z
           ),
       })
       .meta({ title: "Logging" }),
+    queues: z
+      .object({
+        metricsRetention: MetricsRetention.default("TWO_WEEKS").meta({
+          title: "Job metrics retention",
+          description:
+            "How long Riven keeps the completed and failed counts behind the throughput charts. Changes apply after a restart.",
+          optionLabels: METRICS_RETENTION_LABELS,
+          confirmOnChange: {
+            when: "decrease",
+            title: "Delete older job metrics?",
+            description:
+              "Lowering job metrics retention from {from} to {to} deletes metrics older than {to} once Riven restarts and the next job finishes. The throughput charts lose that history. You can't undo this.",
+            confirmLabel: "Lower retention",
+          },
+        }),
+      })
+      .meta({ title: "Queues" }),
   })
   .meta({ title: "General" });
 
