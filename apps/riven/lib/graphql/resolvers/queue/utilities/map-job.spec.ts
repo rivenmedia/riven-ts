@@ -55,6 +55,12 @@ it("allows one attempt when no attempts are set", () => {
   expect(mapJob(createJob(), "waiting").maxAttempts).toBe(1);
 });
 
+it("allows one attempt when attempts is BullMQ's default of 0", () => {
+  expect(
+    mapJob(createJob({ opts: { attempts: 0 } }), "waiting").maxAttempts,
+  ).toBe(1);
+});
+
 it("uses the attempts option as the maximum attempts", () => {
   expect(
     mapJob(createJob({ opts: { attempts: 3 } }), "waiting").maxAttempts,

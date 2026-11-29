@@ -52,7 +52,8 @@ export function mapJob(
     state,
     mediaItemId: contextOf(job).mediaItemId,
     attemptsMade: job.attemptsMade,
-    maxAttempts: opts.attempts ?? 1,
+    // BullMQ defaults attempts to 0, which still runs the job once.
+    maxAttempts: Math.max(opts.attempts ?? 1, 1),
     createdAt: toDate(job.timestamp),
     processedAt: toOptionalDate(job.processedOn),
     finishedAt: toOptionalDate(job.finishedOn),
