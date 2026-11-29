@@ -49,6 +49,8 @@ interface SeededMetrics {
   current: number;
   /** Jobs per minute before the current one, newest first. */
   previous: readonly number[];
+  /** How many minutes before the current one the newest point was recorded. Defaults to 0. */
+  quietFor?: number;
 }
 
 const it = baseIt
@@ -86,7 +88,7 @@ const it = baseIt
       async (
         queue: Queue,
         type: "completed" | "failed",
-        { current, previous }: SeededMetrics,
+        { current, previous, quietFor = 0 }: SeededMetrics,
       ) => {
         const client = await queue.client;
         const key = queue.toKey(`metrics:${type}`);
@@ -94,7 +96,7 @@ const it = baseIt
 
         await client.hset(key, {
           count: total,
-          prevTS: NOW.toMillis(),
+          prevTS: NOW.minus({ minutes: quietFor }).toMillis(),
           prevCount: total - current,
         });
 
@@ -276,6 +278,75 @@ it("caps an untrimmed list at the retention", async ({
   });
   expect(queueThroughput.slots[0]?.start).toBe(minutesAgo(59));
   expect(queueThroughput.slots.every((slot) => slot.recorded)).toBe(true);
+});
+
+it("fills the quiet minutes since the newest point with zeros", async ({
+  execute,
+  idleFlowQueue,
+  pinNow,
+  seedMetrics,
+}) => {
+  pinNow();
+
+  // prevTS is 90 minutes back, so its own minute holds `current`, and the list continues from the minute before
+  await seedMetrics(idleFlowQueue, "completed", {
+    current: 2,
+    previous: [4, 6],
+    quietFor: 90,
+  });
+
+  const { queueThroughput } = await execute({
+    queueName: idleFlowQueue.name,
+    range: "ONE_DAY",
+  });
+
+  expect(queueThroughput.recordingSince).toBe(minutesAgo(92));
+
+  // NOW is 12:30, so prevTS is in the 11:00 slot (90 minutes back), and the 6 and 4 fall in the 10:45 slot (105 back).
+  const completedBySlot = queueThroughput.slots
+    .filter((slot) => slot.recorded)
+    .map(({ start, completed }) => ({ start, completed }));
+
+  expect(completedBySlot[0]).toStrictEqual({
+    start: minutesAgo(105),
+    completed: 10,
+  });
+  expect(completedBySlot[1]).toStrictEqual({
+    start: minutesAgo(90),
+    completed: 2,
+  });
+  // Every slot from there to now is recorded, with no jobs
+  expect(completedBySlot.slice(2).every((slot) => slot.completed === 0)).toBe(
+    true,
+  );
+  expect(completedBySlot.at(-1)?.start).toBe(minutesAgo(0));
+});
+
+it("reads only the range's points but keeps recordingSince at the list's oldest minute", async ({
+  execute,
+  idleFlowQueue,
+  pinNow,
+  seedMetrics,
+}) => {
+  pinNow();
+
+  await seedMetrics(idleFlowQueue, "completed", {
+    current: 1,
+    previous: Array.from({ length: 500 }, () => 1),
+  });
+
+  const { queueThroughput } = await execute({
+    queueName: idleFlowQueue.name,
+    range: "ONE_HOUR",
+  });
+
+  expect(queueThroughput.recordingSince).toBe(minutesAgo(500));
+  expect(queueThroughput.slots).toHaveLength(60);
+  expect(
+    queueThroughput.slots.every(
+      (slot) => slot.recorded && slot.completed === 1,
+    ),
+  ).toBe(true);
 });
 
 it("falls back to the longest allowed range", async ({

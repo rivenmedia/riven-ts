@@ -1,4 +1,4 @@
-import { THROUGHPUT_RANGES } from "./throughput-ranges.ts";
+import { THROUGHPUT_RANGES, rangeStart } from "./throughput-ranges.ts";
 
 import type { ThroughputRange } from "../../types/enums/throughput-range.enum.ts";
 import type { MinuteSeries } from "./rebuild-minutes.ts";
@@ -20,7 +20,7 @@ export interface Slot {
 }
 
 const countAt = (series: MinuteSeries | undefined, minute: number) =>
-  series?.counts[minute - series.since] ?? 0;
+  series?.counts[minute - series.from] ?? 0;
 
 /**
  * Sums the queues' minutes into the range's slots.
@@ -37,8 +37,7 @@ export function sumIntoSlots(
   nowMinute: number,
 ) {
   const { slotMinutes, slots: slotCount } = THROUGHPUT_RANGES[range];
-  const lastStart = Math.floor(nowMinute / slotMinutes) * slotMinutes;
-  const firstStart = lastStart - (slotCount - 1) * slotMinutes;
+  const firstStart = rangeStart(range, nowMinute);
 
   const slots: Slot[] = Array.from({ length: slotCount }, (_, index) => {
     const start = firstStart + index * slotMinutes;

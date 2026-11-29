@@ -14,6 +14,7 @@ const currentSlotStart = nowMinute - 7;
  */
 const minutes = (since: number, counts: Record<number, number> = {}) => ({
   since,
+  from: since,
   counts: Array.from(
     { length: nowMinute - since + 1 },
     (_, index) => counts[since + index] ?? 0,
@@ -137,4 +138,47 @@ it("has no recordingSince when nothing is recorded", () => {
 
   expect(slots.every((slot) => !slot.recorded)).toBe(true);
   expect(recordingSince).toBeUndefined();
+});
+
+it("starts a queue's window at the earlier of its two types", () => {
+  const since = nowMinute - 30;
+
+  const { slots, recordingSince } = sumIntoSlots(
+    [
+      {
+        completed: minutes(since + 10, { [since + 10]: 3 }),
+        failed: minutes(since, { [since]: 1 }),
+      },
+    ],
+    "1h",
+    nowMinute,
+  );
+
+  // The completed series starts later, but its queue is recorded from the failed series' start
+  expect(slots.find((slot) => slot.start === since)).toStrictEqual({
+    start: since,
+    end: since + 1,
+    completed: 0,
+    failed: 1,
+    recorded: true,
+  });
+  expect(slots.find((slot) => slot.start === since - 1)?.recorded).toBe(false);
+  expect(recordingSince).toBe(since);
+});
+
+it("records since the earliest start across queues", () => {
+  const since = nowMinute - 30;
+
+  const { slots, recordingSince } = sumIntoSlots(
+    [
+      { completed: minutes(since + 10), failed: undefined },
+      { completed: minutes(since), failed: undefined },
+    ],
+    "1h",
+    nowMinute,
+  );
+
+  expect(recordingSince).toBe(since);
+  expect(slots.find((slot) => slot.start === since)?.recorded).toBe(true);
+  expect(slots.find((slot) => slot.start === since - 1)?.recorded).toBe(false);
 });

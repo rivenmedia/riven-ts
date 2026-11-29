@@ -5,7 +5,12 @@ import { getRuntimeSettings } from "#utilities/runtime-settings.ts";
 
 import { rebuildMinutes } from "./rebuild-minutes.ts";
 import { sumIntoSlots } from "./sum-into-slots.ts";
-import { availableRanges, resolveRange } from "./throughput-ranges.ts";
+import {
+  availableRanges,
+  rangeStart,
+  resolveRange,
+  spanMinutes,
+} from "./throughput-ranges.ts";
 
 import type { ThroughputRange } from "../../types/enums/throughput-range.enum.ts";
 import type { Queue } from "bullmq";
@@ -25,12 +30,15 @@ export async function loadThroughput(
 ) {
   const { metricsRetention: retention } = getRuntimeSettings().general.queues;
   const retentionMinutes = METRICS_RETENTION_MINUTES[retention];
+  const range = resolveRange(requested, retention);
+  // The range's points only. The list head is never later than now, so they are enough.
+  const points = Math.min(retentionMinutes, spanMinutes(range));
 
   const metrics = await Promise.all(
     queues.map(async (queue) =>
       Promise.all([
-        queue.getMetrics("completed", 0, retentionMinutes - 1),
-        queue.getMetrics("failed", 0, retentionMinutes - 1),
+        queue.getMetrics("completed", 0, points - 1),
+        queue.getMetrics("failed", 0, points - 1),
       ]),
     ),
   );
@@ -38,12 +46,16 @@ export async function loadThroughput(
   // Taken after the reads, so that a job finishing during them lands in a minute
   // no later than now.
   const nowMinute = Math.floor(DateTime.now().toMillis() / 60_000);
+  const window = {
+    nowMinute,
+    retentionMinutes,
+    rangeStart: rangeStart(range, nowMinute),
+  };
 
-  const range = resolveRange(requested, retention);
   const { slots, recordingSince } = sumIntoSlots(
     metrics.map(([completed, failed]) => ({
-      completed: rebuildMinutes(completed, nowMinute, retentionMinutes),
-      failed: rebuildMinutes(failed, nowMinute, retentionMinutes),
+      completed: rebuildMinutes(completed, window),
+      failed: rebuildMinutes(failed, window),
     })),
     range,
     nowMinute,

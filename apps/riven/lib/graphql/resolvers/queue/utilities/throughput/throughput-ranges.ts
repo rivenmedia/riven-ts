@@ -16,15 +16,31 @@ export const THROUGHPUT_RANGES: Record<
 };
 
 /**
+ * How many minutes a range's slots cover.
+ */
+export function spanMinutes(range: ThroughputRange) {
+  const { slotMinutes, slots } = THROUGHPUT_RANGES[range];
+
+  return slotMinutes * slots;
+}
+
+/**
+ * The epoch minute the range's first slot starts at, when its last slot holds `nowMinute` (P4).
+ */
+export function rangeStart(range: ThroughputRange, nowMinute: number) {
+  const { slotMinutes, slots } = THROUGHPUT_RANGES[range];
+
+  return (Math.floor(nowMinute / slotMinutes) - slots + 1) * slotMinutes;
+}
+
+/**
  * The ranges the retention covers, shortest first. A range is covered when its
  * span is no longer than the retention.
  */
 export function availableRanges(retention: MetricsRetention) {
-  return Object.values(ThroughputRange).filter((range) => {
-    const { slotMinutes, slots } = THROUGHPUT_RANGES[range];
-
-    return slotMinutes * slots <= METRICS_RETENTION_MINUTES[retention];
-  });
+  return Object.values(ThroughputRange).filter(
+    (range) => spanMinutes(range) <= METRICS_RETENTION_MINUTES[retention],
+  );
 }
 
 /**
