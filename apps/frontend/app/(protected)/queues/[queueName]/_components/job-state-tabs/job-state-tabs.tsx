@@ -6,13 +6,15 @@ import { formatCount } from "../../../_utilities/format.ts";
 import { JOB_STATES, jobStateLabels } from "../../../_utilities/job-states.ts";
 import { queueHref } from "../../../_utilities/queue-routes.ts";
 
-import type { JobCounts } from "../../../_types/job-queue.ts";
+import type { JobCounts, ThroughputRange } from "../../../_types/job-queue.ts";
 import type { JobState } from "../../../_utilities/job-states.ts";
 
 export interface JobStateTabsProps {
   queueName: string;
   counts: JobCounts;
   currentState: JobState;
+  /** The throughput range in use, which the links keep. */
+  throughputRange: ThroughputRange;
   locale: string;
 }
 
@@ -21,6 +23,7 @@ export function JobStateTabs({
   queueName,
   counts,
   currentState,
+  throughputRange,
   locale,
 }: JobStateTabsProps) {
   return (
@@ -32,7 +35,7 @@ export function JobStateTabs({
           return (
             <li key={state}>
               <Link
-                href={queueHref(queueName, { state })}
+                href={queueHref(queueName, { state, range: throughputRange })}
                 aria-current={isCurrent ? "page" : undefined}
                 className={cn(
                   `

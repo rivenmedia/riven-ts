@@ -6,13 +6,15 @@ import { Button } from "#components/_ui/button.tsx";
 import { formatCount } from "../../../_utilities/format.ts";
 import { queueHref } from "../../../_utilities/queue-routes.ts";
 
-import type { JobPage } from "../../../_types/job-queue.ts";
+import type { JobPage, ThroughputRange } from "../../../_types/job-queue.ts";
 import type { JobState } from "../../../_utilities/job-states.ts";
 
 export interface JobPaginationProps {
   queueName: string;
   state: JobState;
   jobPage: JobPage;
+  /** The throughput range in use, which the links keep. */
+  throughputRange: ThroughputRange;
   locale: string;
 }
 
@@ -21,6 +23,7 @@ export function JobPagination({
   queueName,
   state,
   jobPage,
+  throughputRange,
   locale,
 }: JobPaginationProps) {
   const { page, pageCount, pageSize, total } = jobPage;
@@ -39,7 +42,13 @@ export function JobPagination({
       <div className="flex gap-2">
         {page > 1 ? (
           <Button variant="outline" size="sm" asChild>
-            <Link href={queueHref(queueName, { state, page: page - 1 })}>
+            <Link
+              href={queueHref(queueName, {
+                state,
+                page: page - 1,
+                range: throughputRange,
+              })}
+            >
               <ChevronLeftIcon data-icon="inline-start" />
               Previous
             </Link>
@@ -52,7 +61,13 @@ export function JobPagination({
         )}
         {page < pageCount ? (
           <Button variant="outline" size="sm" asChild>
-            <Link href={queueHref(queueName, { state, page: page + 1 })}>
+            <Link
+              href={queueHref(queueName, {
+                state,
+                page: page + 1,
+                range: throughputRange,
+              })}
+            >
               Next
               <ChevronRightIcon data-icon="inline-end" />
             </Link>

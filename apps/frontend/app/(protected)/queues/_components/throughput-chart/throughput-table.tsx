@@ -44,7 +44,11 @@ export function ThroughputTable({
       role="region"
       aria-labelledby={captionId}
       // The table's own container would hold the sticky header, so it's left to this wrapper to scroll
-      className="focus-visible:ring-ring/50 overflow-auto rounded-md border outline-none focus-visible:ring-[3px] *:data-[slot=table-container]:overflow-visible"
+      className="
+        overflow-auto rounded-md border outline-none
+        focus-visible:ring-[3px] focus-visible:ring-ring/50
+        *:data-[slot=table-container]:overflow-visible
+      "
       style={{ height }}
     >
       <Table className="tabular-nums">
@@ -53,11 +57,11 @@ export function ThroughputTable({
         </TableCaption>
         <TableHeader>
           <TableRow>
-            <TableHead className="bg-muted sticky top-0 px-3">Time</TableHead>
-            <TableHead className="bg-muted sticky top-0 px-3 text-right">
+            <TableHead className="sticky top-0 bg-muted px-3">Time</TableHead>
+            <TableHead className="sticky top-0 bg-muted px-3 text-right">
               Completed
             </TableHead>
-            <TableHead className="bg-muted sticky top-0 px-3 text-right">
+            <TableHead className="sticky top-0 bg-muted px-3 text-right">
               Failed
             </TableHead>
           </TableRow>

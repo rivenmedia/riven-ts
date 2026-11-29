@@ -104,13 +104,16 @@ export function ThroughputCursor({
         <>
           <span
             aria-hidden="true"
-            className="bg-foreground/50 absolute inset-y-0 w-px"
+            className="absolute inset-y-0 w-px bg-foreground/50"
             style={{ left: percent(centre) }}
           />
           {dot !== undefined && (
             <span
               aria-hidden="true"
-              className="border-card absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-(--color-completed)"
+              className="
+                absolute size-3 -translate-1/2 rounded-full border-2 border-card
+                bg-(--color-completed)
+              "
               style={{ left: percent(centre), top: dot }}
             />
           )}
@@ -129,7 +132,10 @@ export function ThroughputCursor({
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         aria-label="Throughput chart. Use the left and right arrow keys to read each time slot."
-        className="focus-visible:ring-ring absolute inset-0 cursor-crosshair rounded-xs outline-none focus-visible:ring-2"
+        className="
+          absolute inset-0 cursor-crosshair rounded-xs outline-none
+          focus-visible:ring-2 focus-visible:ring-ring
+        "
         onKeyDown={handleKeyDown}
         onFocus={() => {
           if (activeIndex === null) {
@@ -146,7 +152,11 @@ export function ThroughputCursor({
       {activeSlot && (
         <div
           aria-hidden="true"
-          className="bg-popover text-popover-foreground pointer-events-none absolute top-1 z-10 flex w-47 flex-col gap-1.5 rounded-md border px-2.5 py-2 text-xs shadow-lg"
+          className="
+            pointer-events-none absolute top-1 z-10 flex w-47 flex-col gap-1.5
+            rounded-md border bg-popover px-2.5 py-2 text-xs
+            text-popover-foreground shadow-lg
+          "
           style={
             // Past the middle, the tooltip sits to the left of the crosshair
             centre > 0.5
@@ -162,11 +172,11 @@ export function ThroughputCursor({
           {(["completed", "failed"] as const).map((series) => (
             <p
               key={series}
-              className="text-muted-foreground flex items-center gap-1.5"
+              className="flex items-center gap-1.5 text-muted-foreground"
             >
               <SeriesSwatch series={series} />
               <span className="flex-1">{seriesConfig[series].label}</span>
-              <strong className="text-foreground font-semibold tabular-nums">
+              <strong className="font-semibold text-foreground tabular-nums">
                 {activeSlot.recorded
                   ? formatCount(activeSlot[series], locale)
                   : "Not recorded"}

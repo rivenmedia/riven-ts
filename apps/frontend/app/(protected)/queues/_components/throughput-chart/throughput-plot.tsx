@@ -144,18 +144,22 @@ export function ThroughputPlot({
   return (
     <div className="relative" style={{ height: plotHeight(variant) }}>
       <p
-        className="text-muted-foreground absolute flex h-6 items-center gap-1.5 text-xs"
+        className="
+          absolute flex h-6 items-center gap-1.5 text-xs text-muted-foreground
+        "
         style={{ left: Y_AXIS_WIDTH, top: 0 }}
       >
         <SeriesSwatch series="completed" />
-        <span className="text-foreground font-medium">Completed</span> {per}
+        <span className="font-medium text-foreground">Completed</span> {per}
       </p>
       <p
-        className="text-muted-foreground absolute flex h-6 items-center gap-1.5 text-xs"
+        className="
+          absolute flex h-6 items-center gap-1.5 text-xs text-muted-foreground
+        "
         style={{ left: Y_AXIS_WIDTH, top: failedTitleTop }}
       >
         <SeriesSwatch series="failed" />
-        <span className="text-foreground font-medium">Failed</span> {per} · Jobs
+        <span className="font-medium text-foreground">Failed</span> {per} · Jobs
         that ran out of attempts
       </p>
 
@@ -284,7 +288,10 @@ export function ThroughputPlot({
               slot && (
                 <span
                   key={slot.start}
-                  className="text-muted-foreground absolute -ml-10 w-20 text-center text-[11px] leading-4 tabular-nums"
+                  className="
+                    absolute -ml-10 w-20 text-center text-[11px]/4
+                    text-muted-foreground tabular-nums
+                  "
                   style={{ left: percent(index / count) }}
                 >
                   {formatTickLabel(slot, range, zone, locale)}
@@ -308,7 +315,10 @@ export function ThroughputPlot({
           <div
             key={start}
             className={cn(
-              "text-muted-foreground absolute inset-y-0 flex items-center justify-center overflow-hidden text-xs whitespace-nowrap",
+              `
+                absolute inset-y-0 flex items-center justify-center
+                overflow-hidden text-xs whitespace-nowrap text-muted-foreground
+              `,
               end < count && "border-r border-dashed",
             )}
             style={{

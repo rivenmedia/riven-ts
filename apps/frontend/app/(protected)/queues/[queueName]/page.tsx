@@ -5,12 +5,13 @@ import { notFound, unauthorized } from "next/navigation";
 import { authClient } from "#lib/auth/client.ts";
 import { resolveLocale } from "#lib/utils/resolve-locale.ts";
 
-import { getJobs, getQueue } from "../_data/queue-data.ts";
+import { getJobs, getQueue, getThroughput } from "../_data/queue-data.ts";
 import { parseJobStateParam } from "../_utilities/job-states.ts";
 import {
   decodeRouteParam,
   parsePageParam,
 } from "../_utilities/queue-routes.ts";
+import { parseRangeParam } from "../_utilities/throughput-ranges.ts";
 import { QueuePage } from "./page.client";
 
 export default async function QueueRoute({
@@ -45,15 +46,19 @@ export default async function QueueRoute({
     notFound();
   }
 
-  const { state: stateParam, page: pageParam } = search;
+  const { state: stateParam, page: pageParam, range: rangeParam } = search;
   const state = parseJobStateParam(stateParam);
-  const jobPage = await getJobs(queue.name, state, parsePageParam(pageParam));
+  const [jobPage, throughput] = await Promise.all([
+    getJobs(queue.name, state, parsePageParam(pageParam)),
+    getThroughput(queue.name, parseRangeParam(rangeParam)),
+  ]);
 
   return (
     <QueuePage
       queue={queue}
       state={state}
       jobPage={jobPage}
+      throughput={throughput}
       canManage={Boolean(canManage?.success)}
       serverNow={DateTime.utc().toISO()}
       locale={resolveLocale(headersList.get("accept-language"))}

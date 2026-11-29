@@ -3,7 +3,8 @@
 import { RotateCcw, Trash } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { SelectionActionBar } from "#components/selection-action-bar/selection-action-bar.tsx";
@@ -13,7 +14,7 @@ import {
   LiveDataRegion,
   isLive,
 } from "../_components/live-data-region/live-data-region.tsx";
-import { ThroughputPlaceholder } from "../_components/throughput-placeholder/throughput-placeholder.tsx";
+import { ThroughputChart } from "../_components/throughput-chart/throughput-chart.tsx";
 import {
   toGraphQLJobState,
   toJobPage,
@@ -22,7 +23,12 @@ import {
 import { QUEUE_JOBS_LIVE } from "../_data/queue-jobs-live.subscription.ts";
 import { useLiveView } from "../_hooks/use-live-view.ts";
 import { useNow } from "../_hooks/use-now.ts";
+import { useThroughput } from "../_hooks/use-throughput.ts";
 import { getQueueDisplayName } from "../_utilities/queue-display-name.ts";
+import {
+  DEFAULT_RANGE,
+  parseRangeParam,
+} from "../_utilities/throughput-ranges.ts";
 import { cleanQueue } from "./_actions/clean-queue.action.ts";
 import { pauseQueue } from "./_actions/pause-queue.action.ts";
 import { removeJobs } from "./_actions/remove-jobs.action.ts";
@@ -47,14 +53,22 @@ import {
 } from "./_utilities/job-columns.ts";
 
 import type { SelectionAction } from "#components/selection-action-bar/selection-action-bar.tsx";
-import type { JobPage, QueueSummary } from "../_types/job-queue.ts";
+import type {
+  JobPage,
+  QueueSummary,
+  ThroughputRange,
+  ThroughputResult,
+} from "../_types/job-queue.ts";
 import type { JobState } from "../_utilities/job-states.ts";
 import type { BatchResult } from "./_utilities/action-copy.ts";
+import type { Route } from "next";
 
 export interface QueuePageProps {
   queue: QueueSummary;
   state: JobState;
   jobPage: JobPage;
+  /** This queue's throughput. */
+  throughput: ThroughputResult;
   /** Whether the reader holds the queue manage permission. */
   canManage: boolean;
   /** ISO 8601. The server's time when it rendered the page. Relative times and durations start from it. */
@@ -73,11 +87,12 @@ const cleanQueueSafely = catchThrownErrors(cleanQueue);
 
 const NO_SELECTION: ReadonlySet<string> = new Set();
 
-/** One queue: its state tabs, jobs and pagination. */
+/** One queue: its throughput, state tabs, jobs and pagination. */
 export function QueuePage({
   queue: initialQueue,
   state,
   jobPage: initialJobPage,
+  throughput: initialThroughput,
   canManage,
   serverNow,
   locale,
@@ -88,6 +103,25 @@ export function QueuePage({
   // From the route, so a live change never resubscribes
   const queueName = initialQueue.name;
   const { page } = initialJobPage;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [isRangePending, startRangeTransition] = useTransition();
+  // Riven's pick when it answered, or else the one the URL asks for
+  const initialRange =
+    initialThroughput === "unavailable"
+      ? (parseRangeParam(searchParams.get("range") ?? undefined) ??
+        DEFAULT_RANGE)
+      : initialThroughput.range;
+  const throughput = useThroughput({
+    initial: initialThroughput,
+    queueName,
+    range: initialRange,
+    paused: isUpdatesPaused,
+  });
+  const rangeInUse =
+    throughput === "unavailable" ? initialRange : throughput.range;
+  const [shownRange, setPendingRange] = useOptimistic(rangeInUse);
   const {
     value: { queue, jobPage },
     liveStatus,
@@ -275,6 +309,18 @@ export function QueuePage({
     icon: RotateCcw,
     handleClick: handleRetry,
   };
+  // The server page renders the new range, and keeps the state and page
+  const handleRangeChange = (nextRange: ThroughputRange) => {
+    startRangeTransition(() => {
+      const search = new URLSearchParams(searchParams);
+
+      search.set("range", nextRange);
+      setPendingRange(nextRange);
+      router.replace(`${pathname}?${search.toString()}` as Route, {
+        scroll: false,
+      });
+    });
+  };
   const handleClean = (cleanState: "completed" | "failed") => {
     if (!isQueueActionPending) {
       executeClean({ queueName, state: cleanState });
@@ -332,7 +378,14 @@ export function QueuePage({
           onResume={handleResume}
         />
       ) : null}
-      <ThroughputPlaceholder variant="queue" />
+      <ThroughputChart
+        variant="queue"
+        result={throughput}
+        range={shownRange}
+        onRangeChange={handleRangeChange}
+        isRangePending={isRangePending}
+        locale={locale}
+      />
       <section
         ref={jobsRegionRef}
         aria-label="Jobs"
@@ -345,6 +398,7 @@ export function QueuePage({
               queueName={queue.name}
               counts={queue.counts}
               currentState={state}
+              throughputRange={rangeInUse}
               locale={locale}
             />
             <GoToJobForm queueName={queue.name} />
@@ -362,6 +416,7 @@ export function QueuePage({
               queueName={queue.name}
               state={state}
               jobPage={jobPage}
+              throughputRange={rangeInUse}
               locale={locale}
             />
           </div>

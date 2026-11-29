@@ -27,7 +27,8 @@ export const RETENTION_LABELS = {
   ONE_MONTH: "8 weeks",
 } as const satisfies Record<MetricsRetention, string>;
 
-const DEFAULT_RANGE = "24h" satisfies ThroughputRange;
+/** The range when the URL names none. */
+export const DEFAULT_RANGE = "24h" satisfies ThroughputRange;
 
 const isThroughputRange = (value: string): value is ThroughputRange =>
   (THROUGHPUT_RANGES as readonly string[]).includes(value);

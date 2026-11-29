@@ -174,7 +174,12 @@ function RangeButtons({
               <Button
                 variant="outline"
                 size="sm"
-                className="text-muted-foreground hover:text-muted-foreground min-w-11 cursor-not-allowed border-dashed hover:bg-transparent dark:hover:bg-transparent"
+                className="
+                  min-w-11 cursor-not-allowed border-dashed
+                  text-muted-foreground
+                  hover:bg-transparent hover:text-muted-foreground
+                  dark:hover:bg-transparent
+                "
                 aria-pressed={false}
                 aria-disabled="true"
               >
@@ -208,11 +213,13 @@ function Totals({
     return items.map(({ label, series, value }) => (
       <span
         key={label}
-        className="text-muted-foreground inline-flex items-center gap-1.5 text-sm"
+        className="
+          inline-flex items-center gap-1.5 text-sm text-muted-foreground
+        "
       >
         {series && <SeriesSwatch series={series} />}
         {label}
-        <strong className="text-foreground font-semibold tabular-nums">
+        <strong className="font-semibold text-foreground tabular-nums">
           {value}
         </strong>
       </span>
@@ -224,13 +231,17 @@ function Totals({
       {items.map(({ label, series, value }) => (
         <div
           key={label}
-          className="bg-muted/40 flex flex-col gap-1 rounded-md px-3 py-2"
+          className="flex flex-col gap-1 rounded-md bg-muted/40 px-3 py-2"
         >
-          <dt className="text-muted-foreground flex items-center gap-1.5 text-xs">
+          <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
             {series && <SeriesSwatch series={series} />}
             {label}
           </dt>
-          <dd className="text-foreground text-[22px] leading-[26px] font-semibold tabular-nums">
+          <dd
+            className="
+              text-[22px]/6.5 font-semibold text-foreground tabular-nums
+            "
+          >
             {value}
           </dd>
         </div>
@@ -268,13 +279,15 @@ export function ThroughputChart({
     if (message || !throughput) {
       return (
         <div
-          className="flex flex-col items-center justify-center gap-1 text-center"
+          className="
+            flex flex-col items-center justify-center gap-1 text-center
+          "
           style={{ height }}
         >
-          <p className="text-foreground text-sm font-semibold">
+          <p className="text-sm font-semibold text-foreground">
             {message?.title}
           </p>
-          <p className="text-muted-foreground max-w-130 text-sm">
+          <p className="max-w-130 text-sm text-muted-foreground">
             {message?.body}
           </p>
         </div>
@@ -305,13 +318,13 @@ export function ThroughputChart({
       <h2 id={titleId} className="text-base font-semibold">
         Throughput
       </h2>
-      <p className="text-muted-foreground text-sm">
+      <p className="text-sm text-muted-foreground">
         Jobs that completed or failed, across every queue
       </p>
     </div>
   ) : (
     <div className="flex flex-wrap items-baseline gap-4">
-      <h2 id={titleId} className="text-sm leading-7 font-semibold">
+      <h2 id={titleId} className="text-sm/7 font-semibold">
         Throughput for this queue
       </h2>
       <Totals variant="queue" totals={totals} />
@@ -324,7 +337,7 @@ export function ThroughputChart({
       aria-busy={isRangePending}
       style={seriesColourVariables}
       className={cn(
-        "bg-card flex flex-col rounded-lg border px-5",
+        "flex flex-col rounded-lg border bg-card px-5",
         isOverview ? "gap-4 py-5" : "gap-3 py-4",
       )}
     >
@@ -347,7 +360,11 @@ export function ThroughputChart({
           <div className="flex flex-col gap-3">
             {renderView(zone)}
 
-            <div className="flex min-h-8 flex-wrap items-center justify-between gap-3">
+            <div
+              className="
+                flex min-h-8 flex-wrap items-center justify-between gap-3
+              "
+            >
               {!message && (
                 <Button
                   variant="outline"
@@ -360,7 +377,7 @@ export function ThroughputChart({
                 </Button>
               )}
               {throughput && (
-                <p className="text-muted-foreground ml-auto text-xs">
+                <p className="ml-auto text-xs text-muted-foreground">
                   {footnoteOf(throughput, zone, locale)}
                 </p>
               )}

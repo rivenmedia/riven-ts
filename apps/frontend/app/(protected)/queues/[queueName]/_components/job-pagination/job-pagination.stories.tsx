@@ -8,7 +8,12 @@ import { JobPagination } from "./job-pagination.tsx";
 const meta = preview.meta({
   title: "Pages / Queues / Components / JobPagination",
   component: JobPagination,
-  args: { queueName: "scrape-item", state: "completed", locale: "en-GB" },
+  args: {
+    queueName: "scrape-item",
+    state: "completed",
+    throughputRange: "24h",
+    locale: "en-GB",
+  },
 });
 
 export const MiddlePage = meta.story({
@@ -26,6 +31,26 @@ MiddlePage.test("Shows the range and links both ways", async ({ canvas }) => {
     "/queues/scrape-item?state=completed&page=3",
   );
 });
+
+export const MiddlePageWithRange = meta.story({
+  args: {
+    jobPage: getJobs("scrape-item", "completed", 2),
+    throughputRange: "7d",
+  },
+});
+
+MiddlePageWithRange.test(
+  "Keeps the throughput range in both links",
+  async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: /Previous/u }),
+    ).toHaveAttribute("href", "/queues/scrape-item?state=completed&range=7d");
+    await expect(canvas.getByRole("link", { name: /Next/u })).toHaveAttribute(
+      "href",
+      "/queues/scrape-item?state=completed&page=3&range=7d",
+    );
+  },
+);
 
 export const OnlyPage = meta.story({
   args: { state: "active", jobPage: getJobs("scrape-item", "active", 1) },

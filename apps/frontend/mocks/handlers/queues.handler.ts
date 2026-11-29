@@ -267,7 +267,7 @@ export const createQueueJobHandler = () =>
   });
 
 /** Riven's answer for a fixture throughput. */
-const toQueueThroughputResult = (
+export const toQueueThroughputResult = (
   throughput: Throughput,
 ): QueueThroughputFragment => ({
   __typename: "QueueThroughput",
