@@ -4,7 +4,10 @@ import chalk from "chalk";
 import { assign, enqueueActions, setup } from "xstate";
 import { ZodError } from "zod";
 
-import { registerExternalQueue } from "#message-queue/utilities/register-external-queue.ts";
+import {
+  registerExternalQueue,
+  unregisterExternalQueue,
+} from "#message-queue/utilities/register-external-queue.ts";
 import packageJson from "#package.json" with { type: "json" };
 import { getLeafPaths } from "#settings/utilities/leaf-paths.ts";
 import { resolveSettings } from "#settings/utilities/resolve-settings.ts";
@@ -269,6 +272,11 @@ export const pluginRegistrarMachine = setup({
           );
 
           return {};
+        }
+
+        // The plugin's data sources won't be used, so their fetch queues leave the job queue page
+        for (const dataSource of existingPendingItem.dataSources.values()) {
+          unregisterExternalQueue(dataSource.queue.name);
         }
 
         const newPendingPlugins = new Map(pendingPlugins);
