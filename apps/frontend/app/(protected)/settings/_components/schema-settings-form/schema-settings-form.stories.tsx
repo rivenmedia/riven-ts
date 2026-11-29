@@ -482,6 +482,29 @@ ConfirmedSetting.test(
       canvas.getByRole("combobox", { name: "Job metrics retention" }),
     ).toHaveTextContent("1 hour");
     await expect(canvas.getByRole("button", { name: "Save" })).toBeEnabled();
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Save" })).toHaveFocus(),
+    );
+  },
+);
+
+ConfirmedSetting.test(
+  "Saves once when confirmed twice",
+  async ({ args, canvas, canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await chooseRetention(canvasElement, "1 week");
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await userEvent.dblClick(
+      within(await body.findByRole("alertdialog")).getByRole("button", {
+        name: "Lower retention",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(body.queryByRole("alertdialog")).not.toBeInTheDocument(),
+    );
+    await expect(args.onSubmit).toHaveBeenCalledTimes(1);
   },
 );
 

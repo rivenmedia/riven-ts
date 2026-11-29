@@ -10,6 +10,7 @@ import {
 } from "#components/_ui/alert-dialog.tsx";
 
 import type { Confirmation } from "../../_utilities/find-confirmations.ts";
+import type { RefObject } from "react";
 
 export interface ConfirmChangesDialogProps {
   /** The marked changes the save makes. */
@@ -19,6 +20,11 @@ export interface ConfirmChangesDialogProps {
   onConfirm: () => void;
   /** Called when the user cancels, so nothing is saved. */
   onCancel: () => void;
+  /**
+   * What gets focus once the dialog closes, such as the button that submitted
+   * the save. Without it, focus goes back to the page.
+   */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -30,6 +36,7 @@ export function ConfirmChangesDialog({
   open,
   onConfirm,
   onCancel,
+  returnFocusRef,
 }: ConfirmChangesDialogProps) {
   const [onlyConfirmation] = confirmations;
   const single = confirmations.length === 1 ? onlyConfirmation : undefined;
@@ -43,7 +50,18 @@ export function ConfirmChangesDialog({
         }
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent
+        // It opens without a trigger, so there's nothing for Radix to return
+        // focus to
+        onCloseAutoFocus={(event) => {
+          const target = returnFocusRef?.current;
+
+          if (target) {
+            event.preventDefault();
+            target.focus();
+          }
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>
             {single ? single.title : "Save these changes?"}

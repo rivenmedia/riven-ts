@@ -200,6 +200,7 @@ export function SchemaSettingsForm({
   const [savedSectionIssues, setSavedSectionIssues] = useState<FormIssue[]>([]);
   const [pendingConfirmation, setPendingConfirmation] =
     useState<PendingConfirmation>();
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
 
   const form = useForm({
     defaultValues,
@@ -346,7 +347,11 @@ export function SchemaSettingsForm({
                 }))}
               />
             )}
-            <Button disabled={!isDirty || isPending} type="submit">
+            <Button
+              ref={submitButtonRef}
+              disabled={!isDirty || isPending}
+              type="submit"
+            >
               {submitLabel}
             </Button>
           </div>
@@ -356,13 +361,15 @@ export function SchemaSettingsForm({
         confirmations={pendingConfirmation?.confirmations ?? []}
         open={pendingConfirmation?.open ?? false}
         onConfirm={() => {
-          if (pendingConfirmation) {
+          // The closing dialog can still be clicked, which mustn't save again
+          if (pendingConfirmation?.open) {
             closeConfirmation();
 
             void save(pendingConfirmation.submission);
           }
         }}
         onCancel={closeConfirmation}
+        returnFocusRef={submitButtonRef}
       />
     </>
   );

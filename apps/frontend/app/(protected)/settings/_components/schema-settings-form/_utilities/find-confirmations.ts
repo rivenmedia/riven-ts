@@ -93,12 +93,13 @@ export function findConfirmations(
 
     const { name, confirmOnChange, default: defaultValue } = field.config;
 
-    // A nullable setting saved as `null` keeps it, so only `undefined` falls back
-    const savedValue: unknown = get(saved, name);
-    const from = savedValue === undefined ? defaultValue : savedValue;
-    const to: unknown = submitted.reset.includes(name)
+    // A nullable setting set to `null` keeps it, so only `undefined` falls back
+    const orDefault = (value: unknown) =>
+      value === undefined ? defaultValue : value;
+    const from = orDefault(get(saved, name));
+    const to = submitted.reset.includes(name)
       ? defaultValue
-      : get(submitted.values, name);
+      : orDefault(get(submitted.values, name));
 
     if (
       isEqual(from, to) ||

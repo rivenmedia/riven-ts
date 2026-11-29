@@ -172,3 +172,28 @@ it("lists every marked field the save changes", () => {
     "queues.concurrency",
   ]);
 });
+
+it("doesn't ask when an emptied field's default is higher", () => {
+  expect(
+    findConfirmations([createRetentionField()], retention("ONE_WEEK"), {
+      values: { queues: {} },
+      reset: ["queues.metricsRetention"],
+    }),
+  ).toStrictEqual([]);
+});
+
+it("compares a field missing from both values as its default", () => {
+  const anyField = createNumberField("queues.concurrency", "any");
+
+  expect.assert(anyField.type === "number");
+
+  anyField.config.default = 4;
+
+  expect(
+    findConfirmations(
+      [createRetentionField(), anyField],
+      retention("TWO_WEEKS"),
+      { values: retention("ONE_MONTH"), reset: [] },
+    ),
+  ).toStrictEqual([]);
+});
