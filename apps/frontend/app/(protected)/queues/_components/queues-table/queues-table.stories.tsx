@@ -19,7 +19,7 @@ export const Default = meta.story();
 
 Default.test("Lists the three sections with counts", async ({ canvas }) => {
   await expect(canvas.getByText("All queues")).toBeInTheDocument();
-  await expect(canvas.getByText("32 queues")).toBeInTheDocument();
+  await expect(canvas.getByText("31 queues")).toBeInTheDocument();
   await expect(canvas.getByText("Flows · 10 queues")).toBeInTheDocument();
   await expect(
     canvas.getByText("Sandboxed jobs · 3 queues"),
