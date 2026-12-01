@@ -147,7 +147,7 @@ ChildJob.test("Summarises the job", async ({ canvas }) => {
 
   await expect(summary.getByText("Severance S02E07")).toBeVisible();
   await expect(summary.getByText("3 of 3")).toBeVisible();
-  await expect(summary.getByText("32.4 s")).toBeVisible();
+  await expect(summary.getByText("32.4s")).toBeVisible();
   await expect(
     summary.getByRole("link", { name: "process-media-item #48190" }),
   ).toHaveAttribute("href", jobHref("process-media-item", "48190"));

@@ -4,7 +4,7 @@ export function formatCount(value: number, locale: string) {
   return new Intl.NumberFormat(locale).format(value);
 }
 
-/** 0.2 s, 32.4 s, 4 min 12 s, 2 h 5 min. Always one decimal under a minute. */
+/** 0.2s, 32.4s, 4m 12s, 2h, 5m. Always one decimal under a minute. */
 export function formatDuration(milliseconds: number) {
   if (milliseconds <= 0) {
     return "-";
