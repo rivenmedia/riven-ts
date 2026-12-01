@@ -13,10 +13,15 @@ export function PausedQueueBanner({
   onResume,
 }: PausedQueueBannerProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-700/50 bg-amber-700/10 p-4">
+    <div
+      className="
+        flex flex-wrap items-center justify-between gap-3 rounded-lg border
+        border-amber-700/50 bg-amber-700/10 p-4
+      "
+    >
       <div>
         <p className="font-medium">{`${queueLabel} is paused`}</p>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           New jobs wait here until you resume it.
         </p>
       </div>

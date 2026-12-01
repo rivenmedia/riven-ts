@@ -65,6 +65,7 @@ ChildJob.test("Shows the job and its state", async ({ canvas }) => {
   const heading = canvas.getByRole("heading", { name: "Job #48213", level: 1 });
 
   expect.assert(heading.parentElement);
+
   await expect(heading).toBeVisible();
   await expect(within(heading.parentElement).getByText("Failed")).toBeVisible();
   await expect(

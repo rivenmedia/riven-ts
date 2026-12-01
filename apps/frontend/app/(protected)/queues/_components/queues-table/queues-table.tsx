@@ -33,11 +33,18 @@ const pluralise = (count: number, noun: string) =>
 
 function SectionHeading({ children }: { children: string }) {
   return (
-    <TableRow className="bg-muted/30 hover:bg-muted/30">
+    <TableRow
+      className="
+        bg-muted/30
+        hover:bg-muted/30
+      "
+    >
       <TableHead
         scope="colgroup"
         colSpan={COUNT_COLUMNS.length + 1}
-        className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+        className="
+          text-xs font-medium tracking-wide text-muted-foreground uppercase
+        "
       >
         <span className="sticky left-2">{children}</span>
       </TableHead>
@@ -66,7 +73,7 @@ export function QueuesTable({ queues, locale }: QueuesTableProps) {
         <h2 id="all-queues-heading" className="text-base font-medium">
           All queues
         </h2>
-        <span className="text-muted-foreground text-sm">
+        <span className="text-sm text-muted-foreground">
           {pluralise(visibleQueues.length, "queue")}
         </span>
       </div>
@@ -82,7 +89,7 @@ export function QueuesTable({ queues, locale }: QueuesTableProps) {
         </Label>
       </div>
       <div className="rounded-lg border">
-        <Table className="min-w-[66rem] table-fixed">
+        <Table className="min-w-264 table-fixed">
           <colgroup>
             <col />
             {COUNT_COLUMNS.map(({ state }) => (
@@ -107,7 +114,7 @@ export function QueuesTable({ queues, locale }: QueuesTableProps) {
               <TableRow>
                 <TableCell
                   colSpan={COUNT_COLUMNS.length + 1}
-                  className="text-muted-foreground text-center"
+                  className="text-center text-muted-foreground"
                 >
                   No queues have any jobs
                 </TableCell>

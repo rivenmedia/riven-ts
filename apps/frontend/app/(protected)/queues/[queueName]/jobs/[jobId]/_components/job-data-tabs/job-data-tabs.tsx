@@ -32,7 +32,7 @@ export function JobDataTabs({ data, returnValue, state }: JobDataTabsProps) {
       </TabsContent>
       <TabsContent value="return">
         {returnValue === undefined ? (
-          <p className="text-muted-foreground text-sm">
+          <p className="text-sm text-muted-foreground">
             {state === "failed"
               ? "No return value. The job failed before it finished."
               : "No return value."}

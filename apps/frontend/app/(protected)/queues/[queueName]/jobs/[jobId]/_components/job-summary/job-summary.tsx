@@ -25,7 +25,7 @@ function Row({
 }) {
   return (
     <div className={wide ? "col-span-2" : undefined}>
-      <dt className="text-muted-foreground text-xs">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 text-sm">{children}</dd>
     </div>
   );
@@ -62,7 +62,7 @@ export function JobSummary({ job, now, locale }: JobSummaryProps) {
   return (
     <section
       aria-labelledby="job-summary-heading"
-      className="bg-card flex min-w-0 flex-col gap-3 rounded-xl border p-5"
+      className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-5"
     >
       <h2 id="job-summary-heading" className="text-base font-semibold">
         Summary
@@ -100,7 +100,10 @@ export function JobSummary({ job, now, locale }: JobSummaryProps) {
         <Row label="Queue">
           <Link
             href={queueHref(job.queueName)}
-            className="font-mono text-xs break-words hover:underline"
+            className="
+              font-mono text-xs wrap-break-word
+              hover:underline
+            "
           >
             {job.queueName}
           </Link>
@@ -109,7 +112,10 @@ export function JobSummary({ job, now, locale }: JobSummaryProps) {
           <Row label="Parent job" wide>
             <Link
               href={jobHref(job.parent.queueName, job.parent.id)}
-              className="font-mono text-xs break-words hover:underline"
+              className="
+                font-mono text-xs wrap-break-word
+                hover:underline
+              "
             >
               {job.parent.queueName} #{job.parent.id}
             </Link>

@@ -15,7 +15,12 @@ export function QueueTotals({ queues, locale }: QueueTotalsProps) {
   const totals = sumJobCounts(queues.map((queue) => queue.counts));
 
   return (
-    <div className="grid grid-cols-2 gap-x-6 sm:grid-cols-4">
+    <div
+      className="
+        grid grid-cols-2 gap-x-6
+        sm:grid-cols-4
+      "
+    >
       <KpiStatTile title="Active" value={formatCount(totals.active, locale)} />
       <KpiStatTile
         title="Waiting"

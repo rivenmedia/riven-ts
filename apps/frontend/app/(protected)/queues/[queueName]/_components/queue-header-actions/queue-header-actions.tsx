@@ -122,6 +122,7 @@ export function QueueHeaderActions({
             } else if (pending) {
               onClean(pending);
             }
+
             setPending(null);
           }}
         />

@@ -15,7 +15,12 @@ export function CodeBlock({ label, children }: CodeBlockProps) {
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="region"
       aria-label={label}
-      className="bg-background focus-visible:ring-ring/50 focus-visible:border-ring overflow-x-auto rounded-lg border p-3 font-mono text-xs leading-relaxed outline-none focus-visible:ring-[3px]"
+      className="
+        overflow-x-auto rounded-lg border bg-background p-3 font-mono
+        text-xs/relaxed outline-none
+        focus-visible:border-ring focus-visible:ring-[3px]
+        focus-visible:ring-ring/50
+      "
     >
       {children}
     </pre>

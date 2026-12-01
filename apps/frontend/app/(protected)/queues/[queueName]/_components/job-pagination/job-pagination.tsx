@@ -33,7 +33,7 @@ export function JobPagination({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-muted-foreground text-sm">
+      <p className="text-sm text-muted-foreground">
         {`Showing ${range} of ${formatCount(total, locale)}`}
       </p>
       <div className="flex gap-2">

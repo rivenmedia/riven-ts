@@ -124,6 +124,7 @@ PausedQueue.test(
     });
 
     expect.assert(headerButton);
+
     await userEvent.click(headerButton);
 
     await expect(canvas.queryByRole("alertdialog")).not.toBeInTheDocument();
@@ -138,6 +139,7 @@ PausedQueue.test(
       ?.parentElement;
 
     expect.assert(banner);
+
     await userEvent.click(
       within(banner).getByRole("button", { name: "Resume queue" }),
     );
@@ -209,6 +211,7 @@ Failed.test(
         canvas.getByRole("checkbox", { name: `Select job ${id}` }),
       );
     }
+
     await expect(
       canvas.getByText("Selected").previousElementSibling,
     ).toHaveTextContent("2");
@@ -234,6 +237,7 @@ Failed.test(
         canvas.getByRole("checkbox", { name: `Select job ${id}` }),
       );
     }
+
     await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
 
     await waitFor(async () => {
@@ -328,6 +332,7 @@ Waiting.test("Offers Remove but not Retry", async ({ canvas, userEvent }) => {
   const [firstJob] = canvas.getAllByRole("checkbox", { name: /^Select job /u });
 
   expect.assert(firstJob);
+
   await userEvent.click(firstJob);
 
   await expect(canvas.getByRole("button", { name: "Remove" })).toBeVisible();
