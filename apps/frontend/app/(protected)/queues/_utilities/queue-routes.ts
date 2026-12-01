@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import type { JobState } from "./job-states.ts";
 import type { Route } from "next";
 
@@ -37,9 +39,5 @@ export function decodeRouteParam(param: string): string {
 
 /** Parses a `page` search param into a positive integer, defaulting to 1. */
 export function parsePageParam(value: string | string[] | undefined): number {
-  if (typeof value !== "string" || !/^[1-9]\d*$/u.test(value)) {
-    return 1;
-  }
-
-  return Number(value);
+  return z.coerce.number().int().min(1).catch(1).parse(value);
 }

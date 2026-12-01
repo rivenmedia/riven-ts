@@ -100,7 +100,7 @@ function findJobSummary(queue: QueueSummary, jobId: string) {
     return undefined;
   }
 
-  const state = JOB_STATES[offset % GENERATED_ID_STRIDE];
+  const state = JOB_STATES.options[offset % GENERATED_ID_STRIDE];
   const index = Math.floor(offset / GENERATED_ID_STRIDE);
 
   if (

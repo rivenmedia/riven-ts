@@ -19,7 +19,7 @@ const MAX_ATTEMPTS = 3;
 
 /** Distinguishes generated IDs (above this floor) from the hand-written ones. */
 const GENERATED_ID_SEED = 150_000;
-const STATE_COUNT = JOB_STATES.length;
+const STATE_COUNT = JOB_STATES.options.length;
 
 interface MediaFixture {
   /** The job name, and the title in the media card. */
@@ -161,7 +161,7 @@ const shiftIso = (iso: string, seconds: number) =>
 
 const ago = (seconds: number) => shiftIso(FIXTURE_NOW, -seconds);
 
-const stateIndex = (state: JobState) => JOB_STATES.indexOf(state);
+const stateIndex = (state: JobState) => JOB_STATES.options.indexOf(state);
 
 const queueIndex = (queueName: string) =>
   queueSummaries.findIndex((queue) => queue.name === queueName);

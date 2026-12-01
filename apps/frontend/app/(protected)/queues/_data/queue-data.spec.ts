@@ -169,7 +169,7 @@ it("gives every generated job in a child queue a parent", () => {
       continue;
     }
 
-    for (const state of JOB_STATES) {
+    for (const state of JOB_STATES.options) {
       for (const job of getJobs(queue.name, state, 1).jobs) {
         if (queue.name === "process-media-item" && state === "failed") {
           continue;
@@ -200,7 +200,7 @@ it.fails("resolves every parent link on page 1 of every queue and state", () => 
   const unresolved: string[] = [];
 
   for (const queue of getQueues()) {
-    for (const state of JOB_STATES) {
+    for (const state of JOB_STATES.options) {
       for (const job of getJobs(queue.name, state, 1).jobs) {
         const { parent } = job;
 

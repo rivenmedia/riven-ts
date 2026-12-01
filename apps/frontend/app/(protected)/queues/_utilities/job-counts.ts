@@ -19,7 +19,7 @@ export function sumJobCounts(counts: readonly JobCounts[]): JobCounts {
   const total = { ...emptyJobCounts() };
 
   for (const count of counts) {
-    for (const state of JOB_STATES) {
+    for (const state of JOB_STATES.options) {
       total[state] += count[state];
     }
   }
@@ -29,5 +29,5 @@ export function sumJobCounts(counts: readonly JobCounts[]): JobCounts {
 
 /** Whether any job, in any state, is counted. */
 export function hasJobs(counts: JobCounts): boolean {
-  return JOB_STATES.some((state) => counts[state] > 0);
+  return JOB_STATES.options.some((state) => counts[state] > 0);
 }
