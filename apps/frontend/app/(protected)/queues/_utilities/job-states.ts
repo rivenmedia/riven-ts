@@ -1,4 +1,6 @@
-export const JOB_STATES = [
+import { z } from "zod";
+
+export const JOB_STATES = z.enum([
   "waiting",
   "prioritized",
   "waiting-children",
@@ -7,9 +9,9 @@ export const JOB_STATES = [
   "failed",
   "completed",
   "paused",
-] as const;
+]);
 
-export type JobState = (typeof JOB_STATES)[number];
+export type JobState = z.infer<typeof JOB_STATES>;
 
 export const jobStateLabels: Readonly<Record<JobState, string>> = {
   waiting: "Waiting",
@@ -33,12 +35,9 @@ export const jobStateColourClasses: Readonly<Record<JobState, string>> = {
   paused: "bg-zinc-700",
 };
 
-const isJobState = (value: string): value is JobState =>
-  (JOB_STATES as readonly string[]).includes(value);
-
 /** Parses a `state` search param, falling back to `waiting`. */
 export function parseJobStateParam(
   value: string | string[] | undefined,
 ): JobState {
-  return typeof value === "string" && isJobState(value) ? value : "waiting";
+  return JOB_STATES.catch("waiting").parse(value);
 }

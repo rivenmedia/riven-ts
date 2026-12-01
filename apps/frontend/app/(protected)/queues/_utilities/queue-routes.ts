@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import type { JobState } from "./job-states.ts";
 import type { Route } from "next";
 
@@ -43,9 +45,8 @@ const MAX_PAGE = 2 ** 31 - 1;
  * Values above the GraphQL `Int` range are capped, so the query still runs.
  */
 export function parsePageParam(value: string | string[] | undefined): number {
-  if (typeof value !== "string" || !/^[1-9]\d*$/u.test(value)) {
-    return 1;
-  }
-
-  return Math.min(Number(value), MAX_PAGE);
+  return Math.min(
+    MAX_PAGE,
+    z.coerce.number().int().min(1).catch(1).parse(value),
+  );
 }
