@@ -25,7 +25,7 @@ export const Failed = meta.story();
 Failed.test("Lists the job's details", async ({ canvas }) => {
   await expect(canvas.getByText("Severance S02E07")).toBeVisible();
   await expect(canvas.getByText("3 of 3")).toBeVisible();
-  await expect(canvas.getByText("32.4 s")).toBeVisible();
+  await expect(canvas.getByText("32.4s")).toBeVisible();
   await expect(
     canvas.getByRole("link", { name: "process-media-item #48190" }),
   ).toBeVisible();

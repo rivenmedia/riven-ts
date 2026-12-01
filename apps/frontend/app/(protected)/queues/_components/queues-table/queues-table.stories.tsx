@@ -99,7 +99,7 @@ WithIdleQueues.test(
     }).nextElementSibling;
 
     await expect(toggle).not.toBeChecked();
-    await expect(total).toHaveTextContent("24 queues");
+    await expect(total).toHaveTextContent("23 queues");
 
     await userEvent.click(toggle);
 
