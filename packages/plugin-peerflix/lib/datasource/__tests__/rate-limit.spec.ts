@@ -1,3 +1,5 @@
+import { Movie } from "@repo/util-plugin-sdk/dto/entities";
+
 import { expect, vi } from "vitest";
 
 import { it } from "../../__tests__/peerflix.test-context.ts";
@@ -21,6 +23,7 @@ it("pauses the queue when the addon answers 429 without Retry-After", async ({
   const rateLimit = vi
     .spyOn(api.queue, "rateLimit")
     .mockResolvedValue(undefined);
+  const get = vi.spyOn(api, "get");
 
   const didEncounterRateLimit = (
     api as unknown as {
@@ -41,4 +44,12 @@ it("pauses the queue when the addon answers 429 without Retry-After", async ({
   ).resolves.toBeUndefined();
 
   expect(rateLimit).toHaveBeenCalledWith(60_000);
+
+  const movie = new Movie();
+
+  movie.imdbId = "tt0133093";
+  movie.fullTitle = "The Matrix";
+
+  await expect(api.scrape({ item: movie } as never)).resolves.toStrictEqual({});
+  expect(get).not.toHaveBeenCalled();
 });

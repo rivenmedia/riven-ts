@@ -48,6 +48,8 @@ export class PeerflixAPI extends BaseDataSource<PeerflixSettings> {
     duration: 3_000,
   };
 
+  #rateLimitedUntil = 0;
+
   /**
    * The base implementation throws BullMQ's `RateLimitError`, which moves the
    * job back to the queue without consuming an attempt. When the addon sends a
@@ -62,10 +64,12 @@ export class PeerflixAPI extends BaseDataSource<PeerflixSettings> {
   ) {
     const [, response] = args;
 
+    this.#rateLimitedUntil = Date.now() + 30 * 60_000;
+
     await this.queue.rateLimit(60_000);
 
     this.logger.warn(
-      `[${this.serviceName}] Rate limited by the addon for ${response.url}; pausing requests for 60 seconds.`,
+      `[${this.serviceName}] Rate limited by the addon for ${response.url}; skipping Peerflix scrapes for 30 minutes.`,
     );
   }
 
@@ -85,6 +89,14 @@ export class PeerflixAPI extends BaseDataSource<PeerflixSettings> {
   }: ParamsFor<MediaItemScrapeRequestedEvent>): Promise<
     Record<string, string>
   > {
+    if (this.#rateLimitedUntil > Date.now()) {
+      this.logger.debug(
+        `Skipping Peerflix scrape for ${item.fullTitle}: the addon is rate limited`,
+      );
+
+      return {};
+    }
+
     try {
       if (!item.imdbId) {
         throw new PeerflixAPIError("IMDB ID is required for Peerflix scraping");
