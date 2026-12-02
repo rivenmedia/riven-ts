@@ -131,6 +131,7 @@ describe("numeric schemas", () => {
               label: "Number Field",
               description: "A number field with a default",
               name: "numberField",
+              default: 1,
               step: 0.01,
             },
           },
@@ -265,6 +266,7 @@ describe("boolean schemas", () => {
             config: {
               label: "Boolean Field",
               name: "booleanField",
+              default: false,
             },
           },
         ],
@@ -564,6 +566,19 @@ describe("enum schemas", () => {
         ],
       ]),
     );
+  });
+
+  it("labels enum options from optionLabels", () => {
+    const schema = z
+      .enum(["ONE_HOUR", "TWO_WEEKS"])
+      .meta({ optionLabels: { ONE_HOUR: "1 hour" } });
+
+    const field = buildSettingFields(schema, "enumField").get("enumField");
+
+    expect(field).toHaveProperty("config.options", [
+      { value: "ONE_HOUR", label: "1 hour" },
+      { value: "TWO_WEEKS", label: "TWO_WEEKS" },
+    ]);
   });
 
   it("unwraps optional schemas correctly", () => {
@@ -988,6 +1003,7 @@ describe("default schemas", () => {
               label: "Default String Field",
               description: "A default string field",
               name: "defaultStringField",
+              default: "default value",
             },
           },
         ],
@@ -1013,6 +1029,7 @@ describe("default schemas", () => {
               label: "Number Field",
               description: "An optional number field",
               name: "numberField",
+              default: 10,
               step: 0.01,
             },
           },

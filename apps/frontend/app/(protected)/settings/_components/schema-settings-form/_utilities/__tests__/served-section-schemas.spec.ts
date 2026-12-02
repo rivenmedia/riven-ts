@@ -15,7 +15,7 @@ import type { SettingFieldProps } from "../../_components/setting-field/setting-
  *   node --input-type=module-typescript -e '
  *     import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
  *     const r = process.cwd(), out = "apps/frontend/app/(protected)/settings/_components/schema-settings-form/_utilities/__tests__/__fixtures__/served-section-schemas";
- *     const { buildSectionJsonSchema } = await import(`${r}/apps/riven/lib/settings/build-section-json-schema.ts`);
+ *     const { buildSectionJsonSchema } = await import(`${r}/apps/riven/lib/settings/utilities/build-section-json-schema.ts`);
  *     const { GeneralSettings } = await import(`${r}/apps/riven/lib/settings/sections/general-settings.schema.ts`);
  *     const sections = [["general", GeneralSettings]];
  *     for (const dir of readdirSync("packages").filter((d) => d.startsWith("plugin-") && d !== "plugin-test")) {

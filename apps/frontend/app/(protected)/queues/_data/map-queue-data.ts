@@ -1,3 +1,5 @@
+import { fromGraphQLRange } from "../_utilities/throughput-ranges.ts";
+
 import type {
   JobState as GraphQLJobState,
   JobDelayReason,
@@ -9,6 +11,7 @@ import type {
   JobPage,
   JobSummary,
   QueueSummary,
+  Throughput,
 } from "../_types/job-queue.ts";
 import type { JobState } from "../_utilities/job-states.ts";
 import type {
@@ -18,6 +21,7 @@ import type {
   QueueJobFragment,
   QueueJobPageFragment,
   QueueSummaryFragment,
+  QueueThroughputFragment,
 } from "./queue-fragments.typegen.ts";
 import type { Route } from "next";
 
@@ -286,5 +290,21 @@ export function toJobPage(page: QueueJobPageFragment): JobPage {
     pageCount: page.pageCount,
     total: page.total,
     pageSize: page.pageSize,
+  };
+}
+
+export function toThroughput(result: QueueThroughputFragment): Throughput {
+  return {
+    range: fromGraphQLRange(result.range),
+    availableRanges: result.availableRanges.map(fromGraphQLRange),
+    retention: result.retention,
+    recordingSince: result.recordingSince,
+    slots: result.slots.map((slot) => ({
+      start: slot.start,
+      end: slot.end,
+      completed: slot.completed,
+      failed: slot.failed,
+      recorded: slot.recorded,
+    })),
   };
 }

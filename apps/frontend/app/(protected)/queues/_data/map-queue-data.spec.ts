@@ -6,6 +6,7 @@ import {
   toFlowTree,
   toJobSummary,
   toQueueSummary,
+  toThroughput,
 } from "./map-queue-data.ts";
 
 import type {
@@ -13,6 +14,7 @@ import type {
   JobMediaItemFragment,
   QueueJobFragment,
   QueueSummaryFragment,
+  QueueThroughputFragment,
 } from "./queue-fragments.typegen.ts";
 
 const severanceEpisode = () =>
@@ -281,4 +283,55 @@ it("refuses a fetch queue without its plugin", () => {
   expect(() => toQueueSummary(fetchQueueSummary({ plugin: null }))).toThrow(
     "Fetch queue @repo/plugin-stremthru-StremThruTorzAPI-fetch-queue has no plugin",
   );
+});
+
+it("maps a throughput result field for field", () => {
+  const result = {
+    __typename: "QueueThroughput",
+    range: "TWO_WEEKS",
+    availableRanges: ["ONE_HOUR", "ONE_DAY", "ONE_WEEK", "TWO_WEEKS"],
+    retention: "TWO_WEEKS",
+    recordingSince: "2026-11-20T09:13:00.000Z",
+    slots: [
+      {
+        __typename: "ThroughputSlot",
+        start: "2026-11-26T10:00:00.000Z",
+        end: "2026-11-26T12:00:00.000Z",
+        completed: 0,
+        failed: 0,
+        recorded: false,
+      },
+      {
+        __typename: "ThroughputSlot",
+        start: "2026-11-26T12:00:00.000Z",
+        end: "2026-11-26T14:00:00.000Z",
+        completed: 812,
+        failed: 9,
+        recorded: true,
+      },
+    ],
+  } satisfies QueueThroughputFragment;
+
+  expect(toThroughput(result)).toStrictEqual({
+    range: "14d",
+    availableRanges: ["1h", "24h", "7d", "14d"],
+    retention: "TWO_WEEKS",
+    recordingSince: "2026-11-20T09:13:00.000Z",
+    slots: [
+      {
+        start: "2026-11-26T10:00:00.000Z",
+        end: "2026-11-26T12:00:00.000Z",
+        completed: 0,
+        failed: 0,
+        recorded: false,
+      },
+      {
+        start: "2026-11-26T12:00:00.000Z",
+        end: "2026-11-26T14:00:00.000Z",
+        completed: 812,
+        failed: 9,
+        recorded: true,
+      },
+    ],
+  });
 });

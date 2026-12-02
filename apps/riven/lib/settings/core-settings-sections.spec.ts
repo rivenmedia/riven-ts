@@ -13,6 +13,7 @@ it("defaults the general settings to the previous core defaults", () => {
     scraping: {},
     scheduling: {},
     logging: {},
+    queues: {},
   });
 
   expect(general).toStrictEqual({
@@ -35,6 +36,9 @@ it("defaults the general settings to the previous core defaults", () => {
       enabledLogTransports: ["console", "file"],
       logShowStackTraces: true,
     },
+    queues: {
+      metricsRetention: "TWO_WEEKS",
+    },
   });
 });
 
@@ -43,6 +47,7 @@ it("treats 0 maximum failed attempts as unlimited", () => {
     scraping: { maximumFailedAttempts: 0 },
     scheduling: {},
     logging: {},
+    queues: {},
   });
 
   expect(general.scraping.maximumFailedAttempts).toBe(Number.MAX_SAFE_INTEGER);

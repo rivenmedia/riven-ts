@@ -143,8 +143,33 @@
         }
       },
       "title": "Logging"
+    },
+    "queues": {
+      "type": "object",
+      "properties": {
+        "metricsRetention": {
+          "default": "TWO_WEEKS",
+          "title": "Job metrics retention",
+          "description": "How long Riven keeps the completed and failed counts behind the throughput charts. Changes apply after a restart.",
+          "optionLabels": {
+            "ONE_HOUR": "1 hour",
+            "ONE_WEEK": "1 week",
+            "TWO_WEEKS": "2 weeks",
+            "ONE_MONTH": "8 weeks"
+          },
+          "confirmOnChange": {
+            "when": "decrease",
+            "title": "Delete older job metrics?",
+            "description": "Lowering job metrics retention from {from} to {to} deletes metrics older than {to} once Riven restarts and the next job finishes. The throughput charts lose that history. You can't undo this.",
+            "confirmLabel": "Lower retention"
+          },
+          "type": "string",
+          "enum": ["ONE_HOUR", "ONE_WEEK", "TWO_WEEKS", "ONE_MONTH"]
+        }
+      },
+      "title": "Queues"
     }
   },
-  "required": ["scraping", "scheduling", "logging"],
+  "required": ["scraping", "scheduling", "logging", "queues"],
   "title": "General"
 }

@@ -6,15 +6,18 @@ import { LiveControls } from "./_components/live-controls/live-controls.tsx";
 import { LiveDataRegion } from "./_components/live-data-region/live-data-region.tsx";
 import { QueueTotals } from "./_components/queue-totals/queue-totals.tsx";
 import { QueuesTable } from "./_components/queues-table/queues-table.tsx";
-import { ThroughputPlaceholder } from "./_components/throughput-placeholder/throughput-placeholder.tsx";
+import { ThroughputChart } from "./_components/throughput-chart/throughput-chart.tsx";
 import { toQueueSummary } from "./_data/map-queue-data.ts";
 import { QUEUES_LIVE } from "./_data/queues-live.subscription.ts";
 import { useLiveView } from "./_hooks/use-live-view.ts";
+import { useThroughputRange } from "./_hooks/use-throughput-range.ts";
 
-import type { QueueSummary } from "./_types/job-queue.ts";
+import type { QueueSummary, ThroughputResult } from "./_types/job-queue.ts";
 
 export interface QueuesOverviewPageProps {
   queues: readonly QueueSummary[];
+  /** Every queue's throughput, summed. */
+  throughput: ThroughputResult;
   /** ISO 8601. The server's time when it rendered the page. */
   serverNow: string;
   locale: string;
@@ -22,13 +25,20 @@ export interface QueuesOverviewPageProps {
 
 const NO_VARIABLES = {};
 
-/** Every queue's counts, kept live. */
+/** Every queue's counts, kept live, and their throughput. */
 export function QueuesOverviewPage({
   queues: initialQueues,
+  throughput: initialThroughput,
   serverNow,
   locale,
 }: QueuesOverviewPageProps) {
   const [isUpdatesPaused, setIsUpdatesPaused] = useState(false);
+  const { throughput, shownRange, isRangePending, changeRange } =
+    useThroughputRange({
+      initial: initialThroughput,
+      queueName: undefined,
+      paused: isUpdatesPaused,
+    });
   const { value: queues, liveStatus } = useLiveView({
     subscription: QUEUES_LIVE,
     variables: NO_VARIABLES,
@@ -62,10 +72,20 @@ export function QueuesOverviewPage({
           onUpdatesPausedChange={setIsUpdatesPaused}
         />
       </header>
+      {/* Outside the live region: it refetches over HTTP, so a socket outage doesn't make it stale */}
+      {throughput === undefined ? null : (
+        <ThroughputChart
+          variant="overview"
+          result={throughput}
+          range={shownRange}
+          onRangeChange={changeRange}
+          isRangePending={isRangePending}
+          locale={locale}
+        />
+      )}
       <LiveDataRegion status={liveStatus} locale={locale}>
         <div className="flex flex-col gap-6">
           <QueueTotals queues={queues} locale={locale} />
-          <ThroughputPlaceholder variant="overview" />
           <QueuesTable queues={queues} locale={locale} />
         </div>
       </LiveDataRegion>

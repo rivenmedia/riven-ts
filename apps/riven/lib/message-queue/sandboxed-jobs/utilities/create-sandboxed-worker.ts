@@ -4,6 +4,7 @@ import assert from "node:assert";
 import { existsSync } from "node:fs";
 
 import { createQueue } from "#message-queue/utilities/create-queue.ts";
+import { metricsOptions } from "#message-queue/utilities/metrics-options.ts";
 import { queueMetadataRegistry } from "#message-queue/utilities/queue-metadata-registry.ts";
 import { workerRegistry } from "#message-queue/utilities/worker-registry.ts";
 import { logger } from "#utilities/logger/logger.ts";
@@ -58,6 +59,7 @@ export function createSandboxedWorker(
       {
         removeOnComplete: { count: 5000 },
         removeOnFail: { count: 5000 },
+        metrics: metricsOptions(),
         useWorkerThreads: true,
         workerThreadsOptions: {
           execArgv: ["--enable-source-maps"],

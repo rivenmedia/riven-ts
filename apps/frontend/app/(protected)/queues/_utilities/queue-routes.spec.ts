@@ -18,6 +18,17 @@ it("encodes the queue name in the queue href", () => {
 it.for([
   [{ state: "failed", page: 2 }, "/queues/scrape-item?state=failed&page=2"],
   [{ state: "failed", page: 1 }, "/queues/scrape-item?state=failed"],
+  [
+    { state: "failed", range: "7d" },
+    "/queues/scrape-item?state=failed&range=7d",
+  ],
+  [
+    { state: "failed", page: 2, range: "1h" },
+    "/queues/scrape-item?state=failed&page=2&range=1h",
+  ],
+  // The default range stays out of the URL
+  [{ state: "failed", range: "24h" }, "/queues/scrape-item?state=failed"],
+  [{ range: "24h" }, "/queues/scrape-item"],
 ] as const)("builds the queue href for %j as %s", ([options, expected]) => {
   expect(queueHref("scrape-item", options)).toBe(expected);
 });

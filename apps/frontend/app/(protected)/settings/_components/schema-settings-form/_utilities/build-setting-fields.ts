@@ -53,10 +53,14 @@ function humaniseKey(key: string) {
   );
 }
 
+/**
+ * @param defaultValue The value of a `.default()` wrapper unwrapped on the way to this schema.
+ */
 function buildCommonConfig(
   meta: GlobalMeta,
   key?: string,
   context?: BuildSettingFieldsContext,
+  defaultValue?: unknown,
 ): CommonSettingFieldProps {
   if (!key) {
     throw new Error("A key must be provided for non-object schemas");
@@ -67,6 +71,8 @@ function buildCommonConfig(
     name: key,
     ...(meta.description && { description: meta.description }),
     ...(context?.lockedFields?.has(key) && { locked: true }),
+    ...(meta.confirmOnChange && { confirmOnChange: meta.confirmOnChange }),
+    ...(defaultValue !== undefined && { default: defaultValue }),
   };
 }
 
@@ -88,8 +94,9 @@ function buildStringSetting(
   nullable: boolean,
   meta: GlobalMeta,
   context?: BuildSettingFieldsContext,
+  defaultValue?: unknown,
 ): SettingEntry {
-  const commonConfig = buildCommonConfig(meta, key, context);
+  const commonConfig = buildCommonConfig(meta, key, context, defaultValue);
 
   if (meta.secret) {
     const secretState = context?.secretStates?.get(commonConfig.name);
@@ -129,8 +136,9 @@ function buildBooleanSetting(
   nullable: boolean,
   meta: GlobalMeta,
   context?: BuildSettingFieldsContext,
+  defaultValue?: unknown,
 ): SettingEntry {
-  const commonConfig = buildCommonConfig(meta, key, context);
+  const commonConfig = buildCommonConfig(meta, key, context, defaultValue);
 
   return [
     commonConfig.name,
@@ -145,8 +153,9 @@ function buildEnumSetting(
   key: string | undefined,
   meta: GlobalMeta,
   context?: BuildSettingFieldsContext,
+  defaultValue?: unknown,
 ): SettingEntry {
-  const commonConfig = buildCommonConfig(meta, key, context);
+  const commonConfig = buildCommonConfig(meta, key, context, defaultValue);
   const { enum: enumValues } = schema;
 
   return [
@@ -155,10 +164,11 @@ function buildEnumSetting(
       type: "select",
       config: {
         ...commonConfig,
-        options: Object.entries(enumValues).map(([enumKey, enumValue]) => ({
-          value: enumValue.toString(),
-          label: enumKey,
-        })),
+        options: Object.entries(enumValues).map(([enumKey, enumValue]) => {
+          const value = enumValue.toString();
+
+          return { value, label: meta.optionLabels?.[value] ?? enumKey };
+        }),
       },
     },
   ];
@@ -170,6 +180,7 @@ function buildArraySetting(
   key: string | undefined,
   meta: GlobalMeta,
   context?: BuildSettingFieldsContext,
+  defaultValue?: unknown,
 ): SettingEntry | undefined {
   const { element } = schema;
 
@@ -177,7 +188,7 @@ function buildArraySetting(
     return undefined;
   }
 
-  const commonConfig = buildCommonConfig(meta, key, context);
+  const commonConfig = buildCommonConfig(meta, key, context, defaultValue);
 
   return [
     commonConfig.name,
@@ -202,8 +213,9 @@ function buildNumberSetting(
   nullable: boolean,
   meta: GlobalMeta,
   context?: BuildSettingFieldsContext,
+  defaultValue?: unknown,
 ): SettingEntry {
-  const commonConfig = buildCommonConfig(meta, key, context);
+  const commonConfig = buildCommonConfig(meta, key, context, defaultValue);
 
   const { multipleOf, type } = z.toJSONSchema(schema);
 
@@ -223,6 +235,7 @@ function buildNumberSetting(
 /**
  * @param nullable Whether a `.nullable()` wrapper was unwrapped on the way to this schema, so `null` is a valid value.
  *   A default or optional wrapper doesn't set it.
+ * @param defaultValue The value of a `.default()` wrapper unwrapped on the way to this schema.
  */
 export function buildSettingFields(
   schema: $ZodType,
@@ -230,6 +243,7 @@ export function buildSettingFields(
   wrapperMeta: GlobalMeta = {},
   context?: BuildSettingFieldsContext,
   nullable = false,
+  defaultValue?: unknown,
 ): Map<string, SettingFieldProps> {
   const settings = new Map<string, SettingFieldProps>();
   const meta = { ...getSchemaMetadata(schema), ...wrapperMeta };
@@ -238,14 +252,26 @@ export function buildSettingFields(
     case "string": {
       assertSchemaType(schema, ZodString);
 
-      const [name, setting] = buildStringSetting(key, nullable, meta, context);
+      const [name, setting] = buildStringSetting(
+        key,
+        nullable,
+        meta,
+        context,
+        defaultValue,
+      );
 
       return settings.set(name, setting);
     }
     case "boolean": {
       assertSchemaType(schema, ZodBoolean);
 
-      const [name, setting] = buildBooleanSetting(key, nullable, meta, context);
+      const [name, setting] = buildBooleanSetting(
+        key,
+        nullable,
+        meta,
+        context,
+        defaultValue,
+      );
 
       return settings.set(name, setting);
     }
@@ -259,6 +285,7 @@ export function buildSettingFields(
         nullable,
         meta,
         context,
+        defaultValue,
       );
 
       return settings.set(name, setting);
@@ -266,14 +293,20 @@ export function buildSettingFields(
     case "enum": {
       assertSchemaType(schema, ZodEnum);
 
-      const [name, setting] = buildEnumSetting(schema, key, meta, context);
+      const [name, setting] = buildEnumSetting(
+        schema,
+        key,
+        meta,
+        context,
+        defaultValue,
+      );
 
       return settings.set(name, setting);
     }
     case "array": {
       assertSchemaType(schema, ZodArray);
 
-      const entry = buildArraySetting(schema, key, meta, context);
+      const entry = buildArraySetting(schema, key, meta, context, defaultValue);
 
       return entry ? settings.set(...entry) : settings;
     }
@@ -285,7 +318,7 @@ export function buildSettingFields(
         return settings;
       }
 
-      const commonConfig = buildCommonConfig(meta, key, context);
+      const commonConfig = buildCommonConfig(meta, key, context, defaultValue);
 
       const itemFields = schema.def.items.flatMap((element, index) => {
         const itemName = `${commonConfig.name}.${index.toString()}`;
@@ -317,7 +350,12 @@ export function buildSettingFields(
 
       // A served `{ fetch, rank }` rank renders as one custom rank input
       if (meta["widget"] === "custom_rank") {
-        const commonConfig = buildCommonConfig(meta, key, context);
+        const commonConfig = buildCommonConfig(
+          meta,
+          key,
+          context,
+          defaultValue,
+        );
 
         return settings.set(commonConfig.name, {
           type: "custom_rank",
@@ -360,21 +398,42 @@ export function buildSettingFields(
 
       const innerSchema = schema.unwrap();
 
-      return buildSettingFields(innerSchema, key, meta, context, nullable);
+      return buildSettingFields(
+        innerSchema,
+        key,
+        meta,
+        context,
+        nullable,
+        schema.def.defaultValue,
+      );
     }
     case "optional": {
       assertSchemaType(schema, ZodOptional);
 
       const innerSchema = schema.unwrap();
 
-      return buildSettingFields(innerSchema, key, meta, context, nullable);
+      return buildSettingFields(
+        innerSchema,
+        key,
+        meta,
+        context,
+        nullable,
+        defaultValue,
+      );
     }
     case "nullable": {
       assertSchemaType(schema, ZodNullable);
 
       const innerSchema = schema.unwrap();
 
-      return buildSettingFields(innerSchema, key, meta, context, true);
+      return buildSettingFields(
+        innerSchema,
+        key,
+        meta,
+        context,
+        true,
+        defaultValue,
+      );
     }
     case "union": {
       assertSchemaType(schema, ZodUnion);
@@ -391,7 +450,14 @@ export function buildSettingFields(
         return settings;
       }
 
-      return buildSettingFields(innerSchema, key, meta, context, true);
+      return buildSettingFields(
+        innerSchema,
+        key,
+        meta,
+        context,
+        true,
+        defaultValue,
+      );
     }
     case "any":
     case "bigint":
