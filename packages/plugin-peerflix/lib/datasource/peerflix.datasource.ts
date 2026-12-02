@@ -38,10 +38,36 @@ export class PeerflixAPI extends BaseDataSource<PeerflixSettings> {
 
   public override serviceName = "Peerflix";
 
+  // Peerflix answers 429 without a Retry-After header. A per-minute bucket lets
+  // a whole window's quota be sent at once, which is what triggers the 429s, so
+  // space requests out instead (1 every 3 seconds) and keep one in flight.
+  protected override readonly concurrency = 1;
+
   protected override rateLimiterOptions: RateLimiterOptions = {
-    max: 150,
-    duration: 60 * 1000,
+    max: 1,
+    duration: 3_000,
   };
+
+  /**
+   * The base implementation throws BullMQ's `RateLimitError`, which moves the
+   * job back to the queue without consuming an attempt. When the addon sends a
+   * 429 without `Retry-After`, that retries the same request forever every 10
+   * seconds. Pause the queue and return instead, so the request fails through
+   * the normal attempt/backoff path and Riven retries it on the next scrape.
+   */
+  protected override async didEncounterRateLimit(
+    ...args: Parameters<
+      BaseDataSource<PeerflixSettings>["didEncounterRateLimit"]
+    >
+  ) {
+    const [, response] = args;
+
+    await this.queue.rateLimit(60_000);
+
+    this.logger.warn(
+      `[${this.serviceName}] Rate limited by the addon for ${response.url}; pausing requests for 60 seconds.`,
+    );
+  }
 
   public override async validate() {
     try {
