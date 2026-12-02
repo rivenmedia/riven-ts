@@ -2,7 +2,7 @@ import { expect, fn, waitFor, within } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getQueue } from "../../../_data/queue-data.ts";
+import { getQueue } from "../../../_fixtures/fixture-data.ts";
 import { QueueHeaderActions } from "./queue-header-actions.tsx";
 
 const fixtureQueue = (name: string) => {

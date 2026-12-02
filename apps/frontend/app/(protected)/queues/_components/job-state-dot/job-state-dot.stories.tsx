@@ -14,7 +14,7 @@ export const Default = meta.story();
 export const AllStates = meta.story({
   render: () => (
     <div className="flex gap-3">
-      {JOB_STATES.options.map((state) => (
+      {JOB_STATES.map((state) => (
         <JobStateDot key={state} state={state} />
       ))}
     </div>

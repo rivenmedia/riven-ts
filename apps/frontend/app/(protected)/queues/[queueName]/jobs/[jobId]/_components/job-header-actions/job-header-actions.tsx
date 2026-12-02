@@ -13,9 +13,13 @@ export interface JobHeaderActionsProps {
   queueLabel: string;
   canRetry: boolean;
   canRemove: boolean;
+  /** Whether the reader may change jobs. Copy link needs no permission. */
+  canManage: boolean;
   disabled: boolean;
-  onRetry: () => void;
-  onRemove: () => void;
+  /** Settles once Riven has answered. Retry does nothing again until then. */
+  onRetry: () => Promise<unknown>;
+  /** Settles once Riven has answered. The confirmation stays open, pending, until then. */
+  onRemove: () => Promise<unknown>;
   onCopyLink: () => void;
 }
 
@@ -25,12 +29,49 @@ export function JobHeaderActions({
   queueLabel,
   canRetry,
   canRemove,
+  canManage,
   disabled,
   onRetry,
   onRemove,
   onCopyLink,
 }: JobHeaderActionsProps) {
   const [isRemoveOpen, setIsRemoveOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<"retry" | "remove" | null>(
+    null,
+  );
+  const isMutationDisabled = disabled || !canManage;
+
+  const handleRetry = async () => {
+    // Ignored rather than disabled, so focus stays on the button
+    if (pendingAction) {
+      return;
+    }
+
+    setPendingAction("retry");
+
+    try {
+      await onRetry();
+    } finally {
+      // Only its own, so a Remove that started meanwhile stays pending
+      setPendingAction((current) => (current === "retry" ? null : current));
+    }
+  };
+
+  const handleRemove = async () => {
+    // One action at a time: the confirmation shows pending until a Retry settles
+    if (pendingAction) {
+      return;
+    }
+
+    setPendingAction("remove");
+
+    try {
+      await onRemove();
+    } finally {
+      setPendingAction((current) => (current === "remove" ? null : current));
+      setIsRemoveOpen(false);
+    }
+  };
 
   return (
     <>
@@ -39,8 +80,10 @@ export function JobHeaderActions({
           type="button"
           variant="outline"
           size="sm"
-          disabled={disabled}
-          onClick={onRetry}
+          disabled={isMutationDisabled}
+          onClick={() => {
+            void handleRetry();
+          }}
         >
           <RotateCcw aria-hidden="true" />
           Retry
@@ -51,7 +94,7 @@ export function JobHeaderActions({
           type="button"
           variant="outline"
           size="sm"
-          disabled={disabled}
+          disabled={isMutationDisabled}
           onClick={() => {
             setIsRemoveOpen(true);
           }}
@@ -70,14 +113,17 @@ export function JobHeaderActions({
         <Link2 aria-hidden="true" />
         Copy link
       </Button>
-      {canRemove ? (
-        <ConfirmActionDialog
-          open={isRemoveOpen}
-          onOpenChange={setIsRemoveOpen}
-          copy={removeConfirmCopy([jobId], queueLabel)}
-          onConfirm={onRemove}
-        />
-      ) : null}
+      {/* Mounted even once Remove stops applying, so an open confirmation stays open (D30) */}
+      <ConfirmActionDialog
+        open={isRemoveOpen}
+        onOpenChange={setIsRemoveOpen}
+        copy={removeConfirmCopy([jobId], queueLabel)}
+        pending={pendingAction !== null}
+        confirmDisabled={isMutationDisabled}
+        onConfirm={() => {
+          void handleRemove();
+        }}
+      />
     </>
   );
 }

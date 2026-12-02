@@ -102,3 +102,32 @@ it("database SSL settings read the certificates from their files", async () => {
     await rm(directory, { recursive: true });
   }
 });
+
+it("queueLivePollIntervalSeconds setting defaults to 2", () => {
+  expect(
+    RivenSettings.parse(requiredSettings).queueLivePollIntervalSeconds,
+  ).toBe(2);
+});
+
+it("queueLivePollIntervalSeconds setting parses a number of seconds", () => {
+  expect(
+    RivenSettings.parse({
+      ...requiredSettings,
+      queueLivePollIntervalSeconds: "5",
+    }).queueLivePollIntervalSeconds,
+  ).toBe(5);
+});
+
+it.for(["0", "-1", "1.5"])(
+  "queueLivePollIntervalSeconds setting rejects %j",
+  (queueLivePollIntervalSeconds) => {
+    expect(
+      RivenSettings.safeParse({
+        ...requiredSettings,
+        queueLivePollIntervalSeconds,
+      }).error?.issues,
+    ).toStrictEqual([
+      expect.objectContaining({ path: ["queueLivePollIntervalSeconds"] }),
+    ]);
+  },
+);

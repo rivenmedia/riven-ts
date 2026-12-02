@@ -26,7 +26,7 @@ export function JobStateTabs({
   return (
     <nav aria-label="Job states" className="overflow-x-auto border-b">
       <ul className="flex min-w-max gap-1">
-        {JOB_STATES.options.map((state) => {
+        {JOB_STATES.map((state) => {
           const isCurrent = state === currentState;
 
           return (

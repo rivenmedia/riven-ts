@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getJob, getJobs } from "../../../../../_data/queue-data.ts";
+import { getJob, getJobs } from "../../../../../_fixtures/fixture-data.ts";
 import { FIXTURE_NOW } from "../../../../../_fixtures/jobs.fixture.ts";
 import { JobSummary } from "./job-summary.tsx";
 
@@ -25,7 +25,7 @@ export const Failed = meta.story();
 Failed.test("Lists the job's details", async ({ canvas }) => {
   await expect(canvas.getByText("Severance S02E07")).toBeVisible();
   await expect(canvas.getByText("3 of 3")).toBeVisible();
-  await expect(canvas.getByText("32.4s")).toBeVisible();
+  await expect(canvas.getByText("32.4 s")).toBeVisible();
   await expect(
     canvas.getByRole("link", { name: "process-media-item #48190" }),
   ).toBeVisible();
@@ -38,3 +38,30 @@ Active.test("Shows progress and no finish time", async ({ canvas }) => {
   await expect(canvas.getByText("Progress")).toBeVisible();
   await expect(canvas.getByText("Not yet")).toBeVisible();
 });
+
+const { progress: _progress, ...activeWithoutProgress } = active;
+
+export const ActiveWithoutProgress = meta.story({
+  args: { job: activeWithoutProgress },
+});
+
+ActiveWithoutProgress.test(
+  "Leaves out progress the job hasn't reported",
+  async ({ canvas }) => {
+    await expect(canvas.queryByText("Progress")).toBeNull();
+    await expect(canvas.getByText("Not yet")).toBeVisible();
+  },
+);
+
+export const SingleAttempt = meta.story({
+  args: { job: { ...active, maxAttempts: 1 } },
+});
+
+SingleAttempt.test(
+  "Shows only the attempts made for a job that can't retry",
+  async ({ canvas }) => {
+    await expect(
+      canvas.getByText("Attempts").nextElementSibling,
+    ).toHaveTextContent(/^1$/u);
+  },
+);

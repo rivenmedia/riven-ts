@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 import type { JobState } from "./job-states.ts";
 import type { Route } from "next";
 
@@ -37,7 +35,17 @@ export function decodeRouteParam(param: string): string {
   }
 }
 
-/** Parses a `page` search param into a positive integer, defaulting to 1. */
+/** GraphQL `Int` is a signed 32-bit integer. */
+const MAX_PAGE = 2 ** 31 - 1;
+
+/**
+ * Parses a `page` search param into a positive integer, defaulting to 1.
+ * Values above the GraphQL `Int` range are capped, so the query still runs.
+ */
 export function parsePageParam(value: string | string[] | undefined): number {
-  return z.coerce.number().int().min(1).catch(1).parse(value);
+  if (typeof value !== "string" || !/^[1-9]\d*$/u.test(value)) {
+    return 1;
+  }
+
+  return Math.min(Number(value), MAX_PAGE);
 }

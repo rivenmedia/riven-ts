@@ -13,12 +13,20 @@ import { passthrough } from "msw/utils/passthrough";
 import { Suspense, useLayoutEffect } from "react";
 import { toast } from "sonner";
 import addonVis from "storybook-addon-vis";
-import { expect, sb } from "storybook/test";
+import { expect, mocked, sb } from "storybook/test";
 import { themes } from "storybook/theming";
 
 import { i18n } from "#.storybook/i18n.ts";
+import { cleanQueue } from "#app/(protected)/queues/[queueName]/_actions/clean-queue.action.ts";
+import { pauseQueue } from "#app/(protected)/queues/[queueName]/_actions/pause-queue.action.ts";
+import { removeJobs } from "#app/(protected)/queues/[queueName]/_actions/remove-jobs.action.ts";
+import { resumeQueue } from "#app/(protected)/queues/[queueName]/_actions/resume-queue.action.ts";
+import { retryJobs } from "#app/(protected)/queues/[queueName]/_actions/retry-jobs.action.ts";
+import { useNow } from "#app/(protected)/queues/_hooks/use-now.ts";
 import { fontMono, fontSansSerif, fontSerif } from "#app/fonts.ts";
 import { Providers } from "#components/providers.tsx";
+import { useLiveConnection } from "#components/providers/live-connection/live-connection.tsx";
+import { resetLiveConnection } from "#components/providers/live-connection/ws-client.ts";
 import { getSessionHandler } from "#mocks/handlers/get-session.handler.ts";
 import { remoteAssetHandlers } from "#mocks/handlers/remote-assets.handler.ts";
 
@@ -40,6 +48,34 @@ sb.mock(import("../lib/graphql/service-client.ts"));
 sb.mock(import("../lib/enabled-features.ts"));
 
 sb.mock(import("next/cache"));
+
+// Spied so stories can hold a connection state, such as disconnected, that a real socket only reaches after its retries
+sb.mock(import("../components/providers/live-connection/live-connection.tsx"), {
+  spy: true,
+});
+// Spied so stories can keep relative times at the fixtures' clock
+sb.mock(import("../app/(protected)/queues/_hooks/use-now.ts"), { spy: true });
+// Spied so stories can answer the queue actions, or hold one pending, without a request that never settles stalling the snapshot
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/retry-jobs.action.ts"),
+  { spy: true },
+);
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/remove-jobs.action.ts"),
+  { spy: true },
+);
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/pause-queue.action.ts"),
+  { spy: true },
+);
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/resume-queue.action.ts"),
+  { spy: true },
+);
+sb.mock(
+  import("../app/(protected)/queues/[queueName]/_actions/clean-queue.action.ts"),
+  { spy: true },
+);
 
 /**
  * Gives the mocked GraphQL client a fresh cache, so data doesn't leak between stories.
@@ -191,6 +227,23 @@ export const preview = definePreview({
 
     // Clear the Apollo Client caches to prevent stale data between stories
     resetApolloClientSingletons();
+
+    // Start each story with a fresh graphql-ws client, so no connection state or retries carry over
+    resetLiveConnection();
+
+    // Storybook only clears module mocks between stories, so a story's implementation would carry over to the next
+    mocked(useLiveConnection).mockReset();
+    mocked(useNow).mockReset();
+
+    for (const action of [
+      retryJobs,
+      removeJobs,
+      pauseQueue,
+      resumeQueue,
+      cleanQueue,
+    ]) {
+      mocked(action).mockReset();
+    }
 
     await resetMockGraphqlClient();
 

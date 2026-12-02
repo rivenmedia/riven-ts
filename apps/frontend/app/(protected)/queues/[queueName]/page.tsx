@@ -1,14 +1,11 @@
+import { DateTime } from "luxon";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, unauthorized } from "next/navigation";
 
+import { authClient } from "#lib/auth/client.ts";
 import { resolveLocale } from "#lib/utils/resolve-locale.ts";
 
-import {
-  getJobs,
-  getLiveStatus,
-  getNow,
-  getQueue,
-} from "../_data/queue-data.ts";
+import { getJobs, getQueue } from "../_data/queue-data.ts";
 import { parseJobStateParam } from "../_utilities/job-states.ts";
 import {
   decodeRouteParam,
@@ -26,7 +23,23 @@ export default async function QueueRoute({
     headers(),
   ]);
 
-  const queue = getQueue(decodeRouteParam(rawQueueName));
+  const authData = await authClient.getSession({
+    fetchOptions: {
+      throw: true,
+    },
+  });
+
+  if (!authData?.user) {
+    unauthorized();
+  }
+
+  const [queue, { data: canManage }] = await Promise.all([
+    getQueue(decodeRouteParam(rawQueueName)),
+    authClient.admin.hasPermission({
+      permissions: { queue: ["manage"] },
+      userId: authData.user.id,
+    }),
+  ]);
 
   if (!queue) {
     notFound();
@@ -34,15 +47,15 @@ export default async function QueueRoute({
 
   const { state: stateParam, page: pageParam } = search;
   const state = parseJobStateParam(stateParam);
-  const jobPage = getJobs(queue.name, state, parsePageParam(pageParam));
+  const jobPage = await getJobs(queue.name, state, parsePageParam(pageParam));
 
   return (
     <QueuePage
       queue={queue}
       state={state}
       jobPage={jobPage}
-      liveStatus={getLiveStatus()}
-      now={getNow()}
+      canManage={Boolean(canManage?.success)}
+      serverNow={DateTime.utc().toISO()}
       locale={resolveLocale(headersList.get("accept-language"))}
     />
   );

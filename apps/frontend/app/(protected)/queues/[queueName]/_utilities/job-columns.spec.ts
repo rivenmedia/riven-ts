@@ -27,7 +27,7 @@ it.each([
 it("covers every state", () => {
   expect.hasAssertions();
 
-  for (const state of JOB_STATES.options) {
+  for (const state of JOB_STATES) {
     expect(columnsForState(state).length).toBeGreaterThan(0);
   }
 });
@@ -52,7 +52,7 @@ it("has a header for every column", () => {
 it("makes every state but active selectable", () => {
   expect.hasAssertions();
 
-  for (const state of JOB_STATES.options) {
+  for (const state of JOB_STATES) {
     expect(isSelectableState(state)).toBe(state !== "active");
   }
 });

@@ -6,6 +6,7 @@ import { queueSummaries } from "./queues.fixture.ts";
 import type {
   FlowNode,
   JobDetail,
+  JobJson,
   JobMediaItem,
   JobSummary,
   QueueSummary,
@@ -19,7 +20,7 @@ const MAX_ATTEMPTS = 3;
 
 /** Distinguishes generated IDs (above this floor) from the hand-written ones. */
 const GENERATED_ID_SEED = 150_000;
-const STATE_COUNT = JOB_STATES.options.length;
+const STATE_COUNT = JOB_STATES.length;
 
 interface MediaFixture {
   /** The job name, and the title in the media card. */
@@ -161,7 +162,7 @@ const shiftIso = (iso: string, seconds: number) =>
 
 const ago = (seconds: number) => shiftIso(FIXTURE_NOW, -seconds);
 
-const stateIndex = (state: JobState) => JOB_STATES.options.indexOf(state);
+const stateIndex = (state: JobState) => JOB_STATES.indexOf(state);
 
 const queueIndex = (queueName: string) =>
   queueSummaries.findIndex((queue) => queue.name === queueName);
@@ -184,6 +185,8 @@ const PARENT_QUEUES: Readonly<Record<string, string>> = {
   "map-items-to-files": "download-item",
   "parse-scrape-results": "scrape-item",
   "validate-torrent-files": "download-item.find-valid-torrent",
+  "@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue":
+    "riven.media-item.scrape.requested.plugin[stremthru]",
 };
 
 const PLUGIN_EVENT_PARENTS: readonly (readonly [string, string])[] = [
@@ -216,6 +219,7 @@ const getParentQueueName = (queue: QueueSummary) => {
 };
 
 const hasMediaItem = (queue: QueueSummary) =>
+  queue.kind !== "fetch" &&
   queue.name !== "request-content-services" &&
   !(queue.kind === "plugin" && queue.name.includes("content-service."));
 
@@ -261,10 +265,21 @@ function getGeneratedParentId(parentQueueName: string, index: number) {
   );
 }
 
-const getNonMediaJobName = (queue: QueueSummary) =>
-  queue.kind === "plugin"
-    ? `${queue.plugin.displayName} content request`
-    : "Scheduled content service run";
+function getNonMediaJobName(queue: QueueSummary) {
+  switch (queue.kind) {
+    case "plugin": {
+      return `${queue.plugin.displayName} content request`;
+    }
+    case "fetch": {
+      // The SDK names a fetch job by its request's cache key
+      return "GET https://stremthru.example/v0/torz/search";
+    }
+    case "flow":
+    case "sandboxed": {
+      return "Scheduled content service run";
+    }
+  }
+}
 
 /** A deterministic job: the same arguments always build the same summary. */
 export function generateJobSummary(
@@ -514,34 +529,40 @@ const job48213Flow: FlowNode = {
   id: "48177",
   queueName: "process-item-request",
   state: "completed",
+  hiddenChildCount: 0,
   children: [
     {
       id: "48190",
       queueName: "process-media-item",
       state: "waiting-children",
+      hiddenChildCount: 0,
       children: [
         {
           id: "48213",
           queueName: "scrape-item",
           state: "failed",
+          hiddenChildCount: 0,
           children: [
             {
               id: "48214",
               queueName: "riven.media-item.scrape.requested.plugin[torrentio]",
               state: "failed",
               failureIgnoredByParent: true,
+              hiddenChildCount: 0,
               children: [],
             },
             {
               id: "48215",
               queueName: "riven.media-item.scrape.requested.plugin[comet]",
               state: "completed",
+              hiddenChildCount: 0,
               children: [],
             },
             {
               id: "48216",
               queueName: "parse-scrape-results",
               state: "completed",
+              hiddenChildCount: 0,
               children: [],
             },
           ],
@@ -663,6 +684,17 @@ export const handWrittenLinkedJobs: readonly JobSummary[] = [
   ),
 ];
 
+/** Formats a value the way Riven does, which never truncates these small fixtures. */
+const toJobJson = (value: unknown): JobJson => ({
+  text: JSON.stringify(value, null, 2),
+  truncated: false,
+});
+
+const toJobLogs = (lines: readonly string[]) => ({
+  lines,
+  total: lines.length,
+});
+
 const isFlowNode = (node: FlowNode, queueName: string, id: string): boolean =>
   (node.id === id && node.queueName === queueName) ||
   node.children.some((child) => isFlowNode(child, queueName, id));
@@ -675,14 +707,14 @@ const job48213Detail = (summary: JobSummary): JobDetail => ({
     "    at async Worker.processJob (node_modules/bullmq/dist/esm/classes/worker.js:543:28)",
     "    at async Worker.retryIfFailed (node_modules/bullmq/dist/esm/classes/worker.js:767:24)",
   ],
-  logs: [
+  logs: toJobLogs([
     "13:49:52  Scraping Severance S02E07 with 2 plugins",
     "13:50:21  torrentio failed: request timed out after 30 s",
     "13:50:22  comet returned 41 streams",
     "13:50:24  0 of 41 streams passed ranking",
     "          resolution below 1080p: 29, excluded language: 8, over size limit: 4",
-  ],
-  data: {
+  ]),
+  data: toJobJson({
     step: "scrape",
     isRootItem: false,
     mediaItem: {
@@ -690,7 +722,7 @@ const job48213Detail = (summary: JobSummary): JobDetail => ({
       type: "episode",
       fullTitle: "Severance S02E07",
     },
-  },
+  }),
   flow: job48213Flow,
 });
 
@@ -708,24 +740,25 @@ function buildGenericJobDetail(summary: JobSummary): JobDetail {
           "    at async Worker.processJob (/app/node_modules/bullmq/dist/cjs/classes/worker.js:610:28)",
         ]
       : [],
-    logs: [
+    logs: toJobLogs([
       `Starting ${summary.queueName} for ${title}`,
       ...(summary.state === "failed" && summary.failedReason
         ? [summary.failedReason]
         : []),
-    ],
-    data: {
+    ]),
+    data: toJobJson({
       step: summary.queueName,
       isRootItem: !summary.parent,
       ...(summary.mediaItem ? { mediaItem: { fullTitle: summary.name } } : {}),
-    },
+    }),
     ...(summary.state === "completed"
-      ? { returnValue: { success: true } }
+      ? { returnValue: toJobJson({ success: true }) }
       : {}),
     flow: {
       id: summary.id,
       queueName: summary.queueName,
       state: summary.state,
+      hiddenChildCount: 0,
       children: [],
     },
   };

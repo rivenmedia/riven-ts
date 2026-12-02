@@ -1,7 +1,10 @@
 import Link from "next/link";
 
 import { LocalTime } from "../../../../../_components/local-time/local-time.tsx";
-import { formatSpan } from "../../../../../_utilities/format.ts";
+import {
+  formatAttempts,
+  formatSpan,
+} from "../../../../../_utilities/format.ts";
 import { jobHref, queueHref } from "../../../../../_utilities/queue-routes.ts";
 
 import type { JobDetail } from "../../../../../_types/job-queue.ts";
@@ -72,9 +75,7 @@ export function JobSummary({ job, now, locale }: JobSummaryProps) {
           {job.name}
         </Row>
         <Row label="Attempts">
-          <span className="font-mono">
-            {job.attemptsMade} of {job.maxAttempts}
-          </span>
+          <span className="font-mono">{formatAttempts(job, " of ")}</span>
         </Row>
         {job.state === "active" && job.progress !== undefined ? (
           <Row label="Progress">

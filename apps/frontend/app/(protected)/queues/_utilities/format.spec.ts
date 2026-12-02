@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 
 import { FIXTURE_NOW } from "../_fixtures/jobs.fixture.ts";
 import {
+  formatAttempts,
   formatClockTime,
   formatCount,
   formatDateTime,
@@ -29,12 +30,12 @@ it("groups thousands in counts", () => {
 });
 
 it.for([
-  [200, "0.2s"],
-  [1000, "1.0s"],
-  [32_400, "32.4s"],
-  [59_950, "60s"],
-  [252_000, "4m, 12s"],
-  [7_500_000, "2h, 5m"],
+  [200, "0.2 s"],
+  [1000, "1.0 s"],
+  [32_400, "32.4 s"],
+  [59_950, "1 min 0 s"],
+  [252_000, "4 min 12 s"],
+  [7_500_000, "2 h 5 min"],
 ] as const)("formats %d ms as %s", ([milliseconds, expected]) => {
   expect(formatDuration(milliseconds)).toBe(expected);
 });
@@ -66,11 +67,27 @@ it("formats a clock time", () => {
 it("formats the span between two times", () => {
   expect(
     formatSpan("2026-11-26T13:50:00.000Z", "2026-11-26T13:50:32.400Z"),
-  ).toBe("32.4s");
+  ).toBe("32.4 s");
 });
 
-it("clamps a negative span", () => {
+it("clamps a negative span to zero", () => {
   expect(
     formatSpan("2026-11-26T13:50:05.000Z", "2026-11-26T13:50:00.000Z"),
-  ).toBe("-");
+  ).toBe("0.0 s");
 });
+
+it.for([
+  [2, 3, " / ", "2 / 3"],
+  [0, 3, " of ", "0 of 3"],
+  [2, 3, " of ", "2 of 3"],
+  [1, 1, " / ", "1"],
+  [1, 1, " of ", "1"],
+  [0, 1, " of ", "0"],
+] as const)(
+  "formats %i attempts made of %i, joined by %j, as %j",
+  ([attemptsMade, maxAttempts, separator, expected]) => {
+    expect(formatAttempts({ attemptsMade, maxAttempts }, separator)).toBe(
+      expected,
+    );
+  },
+);

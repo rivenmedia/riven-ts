@@ -1,28 +1,27 @@
-import { DateTime, Duration } from "luxon";
+import { DateTime } from "luxon";
 
 export function formatCount(value: number, locale: string) {
   return new Intl.NumberFormat(locale).format(value);
 }
 
-/** 0.2s, 32.4s, 4m 12s, 2h, 5m. Always one decimal under a minute. */
+/** 0.2 s, 32.4 s, 4 min 12 s, 2 h 5 min. Always one decimal under a minute. */
 export function formatDuration(milliseconds: number) {
-  if (milliseconds <= 0) {
-    return "-";
+  const tenths = Math.round(milliseconds / 100);
+
+  if (tenths < 600) {
+    return `${(tenths / 10).toFixed(1)} s`;
   }
 
-  const fractionDigits = Math.round(milliseconds / 100) < 600 ? 1 : 0;
+  const totalSeconds = Math.round(milliseconds / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
 
-  return Duration.fromMillis(milliseconds)
-    .shiftTo("hours", "minutes", "seconds")
-    .toHuman({
-      compactDisplay: "short",
-      showZeros: false,
-      trailingZeroDisplay: "auto",
-      minimumFractionDigits: fractionDigits,
-      maximumFractionDigits: fractionDigits,
-      unitDisplay: "narrow",
-      roundingIncrement: 1,
-    });
+  if (hours > 0) {
+    return `${hours.toString()} h ${minutes.toString()} min`;
+  }
+
+  return `${minutes.toString()} min ${seconds.toString()} s`;
 }
 
 /** The duration from one ISO time to another. Never negative: an overdue time reads as 0.0 s. */
@@ -49,4 +48,17 @@ export function formatDateTime(iso: string, locale: string) {
 /** "13:52" in en-GB, in the local zone. */
 export function formatClockTime(iso: string, locale: string) {
   return DateTime.fromISO(iso).setLocale(locale).toFormat("HH:mm");
+}
+
+/**
+ * The attempts a job made, out of its maximum when it can retry: "2 / 3", or "1" for a
+ * job with one attempt.
+ */
+export function formatAttempts(
+  { attemptsMade, maxAttempts }: { attemptsMade: number; maxAttempts: number },
+  separator: " / " | " of ",
+) {
+  return maxAttempts > 1
+    ? `${attemptsMade.toString()}${separator}${maxAttempts.toString()}`
+    : attemptsMade.toString();
 }

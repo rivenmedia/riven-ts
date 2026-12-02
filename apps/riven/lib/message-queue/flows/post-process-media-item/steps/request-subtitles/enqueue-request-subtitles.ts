@@ -19,6 +19,8 @@ export async function enqueueRequestSubtitles({
   subscribers,
   parent,
 }: EnqueueRequestSubtitlesInput) {
+  const rivenContext = { mediaItemId: item.id };
+
   const childNodes = subscribers.map((plugin) =>
     createPluginFlowJob(
       MediaItemSubtitleRequestedEvent,
@@ -26,6 +28,8 @@ export async function enqueueRequestSubtitles({
       plugin.name.description ?? "unknown",
       { item },
       { ignoreDependencyOnFailure: true },
+      [],
+      rivenContext,
     ),
   );
 
@@ -39,7 +43,7 @@ export async function enqueueRequestSubtitles({
     },
     {
       children: childNodes,
-      opts: { parent },
+      opts: { parent, ignoreDependencyOnFailure: true, rivenContext },
     },
   );
 
