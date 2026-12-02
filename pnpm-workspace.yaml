@@ -131,6 +131,7 @@ catalog:
   "@parcel/watcher": ^2.5.6
   "@playwright/test": ^1.61.1
   "@react-spring/web": ^10.1.2
+  '@repo/plugin-peerflix': workspace:^
   "@repo/util-auth": workspace:^
   "@sentry/node": ^10.53.1
   "@simplewebauthn/server": ^13.3.1

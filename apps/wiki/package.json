@@ -17,6 +17,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@repo/plugin-peerflix": "catalog:",
     "fumadocs-core": "catalog:",
     "fumadocs-ui": "catalog:",
     "lucide-react": "catalog:",
