@@ -46,8 +46,17 @@ export const rankStreamsProcessor = rankStreamsProcessorSchema.implementAsync(
 
     const item = await mediaItemService.getMediaItemById(job.data.id);
 
-    const { title: itemTitle, aliases } =
+    const show =
       item instanceof ShowLikeMediaItem ? await item.getShow() : item;
+
+    // The show may already be in MikroORM's identity map from before its
+    // aliases were populated (e.g. during indexing). Refresh it so localized
+    // release titles can match against the show's aliases.
+    const freshShow = await mediaItemService.getMediaItemById(show.id, {
+      refresh: true,
+    });
+    const itemTitle = freshShow.title;
+    const aliases = freshShow.aliases ?? {};
 
     const rankedResults: RankedResult[] = [];
 
