@@ -45,8 +45,7 @@ const MAX_PAGE = 2 ** 31 - 1;
  * Values above the GraphQL `Int` range are capped, so the query still runs.
  */
 export function parsePageParam(value: string | string[] | undefined): number {
-  return Math.min(
-    MAX_PAGE,
-    z.coerce.number().int().min(1).catch(1).parse(value),
-  );
+  const clampedValue = Math.min(MAX_PAGE, Math.max(1, Number(value)));
+
+  return z.int().min(1).catch(1).parse(clampedValue);
 }
