@@ -35,12 +35,12 @@ import type { QueuesLiveSubscription } from "#app/(protected)/queues/_data/queue
 import type {
   FlowNode,
   JobDetail,
-  JobJson,
   JobMediaItem,
   JobPage,
   JobSummary,
   QueueSummary,
 } from "#app/(protected)/queues/_types/job-queue.ts";
+import type { JobJson } from "#app/_types/__generated__/graphql.ts";
 import type { TypedDocumentNode } from "@apollo/client";
 import type { GraphQLVariables } from "msw/graphql";
 
@@ -199,10 +199,11 @@ function toFlowEntries(
   ];
 }
 
-const toJobJsonResult = (json: JobJson) => ({
-  __typename: "JobJson" as const,
-  ...json,
-});
+const toJobJsonResult = (json: JobJson) =>
+  ({
+    __typename: "JobJson",
+    ...json,
+  }) satisfies JobJson;
 
 /** Riven's answer for a fixture job's details. */
 export const toQueueJobDetailResult = (
