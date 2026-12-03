@@ -303,3 +303,38 @@ it("throws an error if episode file does not match the episode", async ({
     validateTorrentFiles(episode.id, stream.infoHash, mappedFiles, false),
   ).rejects.toThrow("Expected at least 1 valid files, but found 0");
 });
+
+it("matches a Cap.NNN file to the episode", async ({ episode, stream }) => {
+  const show = await episode.getShow();
+  const season = await episode.season.load();
+  const lookupKey = `abs:${episode.absoluteNumber.toString()}`;
+
+  expect.assert(season);
+
+  const cap = `${season.number.toString()}${episode.number
+    .toString()
+    .padStart(2, "0")}`;
+
+  const mappedFiles = {
+    movies: {},
+    episodes: {
+      [lookupKey]: {
+        name: `${show.title}.Cap.${cap}.mkv`,
+        path: `/${show.title}.Cap.${cap}.mkv`,
+        size: 5_000_000_000,
+        link: "http://example.com/file.mkv",
+      },
+    },
+  } satisfies MappedFiles;
+
+  const result = await validateTorrentFiles(
+    episode.id,
+    stream.infoHash,
+    mappedFiles,
+    false,
+  );
+
+  expect(result).toHaveLength(1);
+  expect.assert(result[0]);
+  expect(result[0].matchedMediaItemId).toBe(episode.id);
+});
