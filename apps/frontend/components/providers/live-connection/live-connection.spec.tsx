@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// @vitest-environment-options {"url": "http://example.test/"}
 import { act, renderHook } from "@testing-library/react";
 import { createClient } from "graphql-ws";
 import { expect, it, onTestFinished, vi } from "vitest";

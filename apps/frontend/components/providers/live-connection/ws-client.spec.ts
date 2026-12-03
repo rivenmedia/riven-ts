@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// @vitest-environment-options {"url": "http://example.test/"}
 import { expect, it, onTestFinished, vi } from "vitest";
 
 import { connectAfter } from "./connect-gate.ts";
