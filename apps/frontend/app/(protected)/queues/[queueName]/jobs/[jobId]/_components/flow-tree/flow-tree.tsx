@@ -29,6 +29,39 @@ function flowNodeKey(node: FlowNode) {
   return `${node.queueName}:${node.id}`;
 }
 
+/** The node's queue and ID, linked to its job unless Riven doesn't know its queue. */
+function FlowNodeLabel({
+  node,
+  isCurrent,
+}: {
+  node: FlowNode;
+  isCurrent: boolean;
+}) {
+  const label = (
+    <>
+      {node.queueName} <span className="text-muted-foreground">#{node.id}</span>
+    </>
+  );
+
+  // Riven can't open a job in a queue it doesn't know
+  if (node.queueKnown === false) {
+    return <span className="font-mono text-xs wrap-break-word">{label}</span>;
+  }
+
+  return (
+    <Link
+      href={jobHref(node.queueName, node.id)}
+      aria-current={isCurrent ? "page" : undefined}
+      className="
+        font-mono text-xs wrap-break-word
+        hover:underline
+      "
+    >
+      {label}
+    </Link>
+  );
+}
+
 function FlowTreeNode({
   node,
   currentJobId,
@@ -41,6 +74,8 @@ function FlowTreeNode({
     node.id === currentJobId && node.queueName === currentQueueName;
   const isExpanded = !collapsedIds.has(nodeKey);
   const label = `${node.queueName} #${node.id}`;
+  // Riven sends a node's first children only, and counts the rest
+  const hasChildren = node.children.length > 0 || node.hiddenChildCount > 0;
 
   return (
     <li>
@@ -54,7 +89,7 @@ function FlowTreeNode({
             : "flex items-start gap-2 px-2 py-1.5"
         }
       >
-        {node.children.length > 0 ? (
+        {hasChildren ? (
           <button
             type="button"
             aria-expanded={isExpanded}
@@ -80,17 +115,7 @@ function FlowTreeNode({
           <JobStateDot state={node.state} />
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <Link
-            href={jobHref(node.queueName, node.id)}
-            aria-current={isCurrent ? "page" : undefined}
-            className="
-              font-mono text-xs wrap-break-word
-              hover:underline
-            "
-          >
-            {node.queueName}{" "}
-            <span className="text-muted-foreground">#{node.id}</span>
-          </Link>
+          <FlowNodeLabel node={node} isCurrent={isCurrent} />
           <span className="text-xs text-muted-foreground">
             {jobStateLabels[node.state]}
             {isCurrent ? " · this job" : ""}
@@ -100,7 +125,7 @@ function FlowTreeNode({
           </span>
         </div>
       </div>
-      {node.children.length > 0 && isExpanded ? (
+      {hasChildren && isExpanded ? (
         <ul className="ml-4 flex flex-col gap-0.5">
           {node.children.map((child) => (
             <FlowTreeNode
@@ -112,6 +137,11 @@ function FlowTreeNode({
               onToggle={onToggle}
             />
           ))}
+          {node.hiddenChildCount > 0 ? (
+            <li className="py-1.5 pl-9.5 text-xs text-muted-foreground">
+              {`+${node.hiddenChildCount.toString()} more`}
+            </li>
+          ) : null}
         </ul>
       ) : null}
     </li>

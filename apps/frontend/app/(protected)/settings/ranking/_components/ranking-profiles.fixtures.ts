@@ -2,6 +2,7 @@ import { journeyFixtures } from "@repo/util-e2e";
 
 import { z } from "zod";
 
+import type { SettingsMutationResult } from "#app/_types/__generated__/graphql.ts";
 import type { RankingProfilesQuery } from "../_queries/ranking-profiles.query.typegen";
 
 export type RankingProfileFixture =
@@ -101,11 +102,12 @@ export const customProfile = {
 /** A ranking mutation's result: a success, or a refusal with the given issues. */
 export const toMutationResult = (
   issues: { path: string; message: string }[] = [],
-) => ({
-  __typename: "SettingsMutationResult" as const,
-  success: issues.length === 0,
-  issues: issues.map((issue) => ({
-    __typename: "SettingsIssue" as const,
-    ...issue,
-  })),
-});
+) =>
+  ({
+    __typename: "SettingsMutationResult",
+    success: issues.length === 0,
+    issues: issues.map((issue) => ({
+      __typename: "SettingsIssue",
+      ...issue,
+    })),
+  }) satisfies SettingsMutationResult;

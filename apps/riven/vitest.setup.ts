@@ -17,6 +17,7 @@ import {
 } from "vitest";
 import z from "zod";
 
+import { queueMetadataRegistry } from "#message-queue/utilities/queue-metadata-registry.ts";
 import { queueRegistry } from "#message-queue/utilities/queue-registry.ts";
 import { withLogContext } from "#utilities/logger/log-context.ts";
 
@@ -240,6 +241,7 @@ beforeEach(async () => {
   await redisClient?.flushdb();
 
   queueRegistry.clear();
+  queueMetadataRegistry.clear();
 
   vi.spyOn(process, "cwd").mockReturnValue(import.meta.dirname);
 });

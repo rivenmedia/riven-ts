@@ -26,7 +26,8 @@ export async function attemptProviderDownload(
   pluginName: string,
   provider: string | null,
 ): Promise<ValidTorrent | null> {
-  const { job, scope, mediaItem, parent, streamService } = context;
+  const { job, scope, mediaItem, parent, rivenContext, streamService } =
+    context;
 
   const isBlacklisted = await streamService.isStreamBlacklisted({
     mediaItem,
@@ -66,6 +67,7 @@ export async function attemptProviderDownload(
       pluginName,
       provider,
       parent,
+      rivenContext,
     );
 
     if (!pluginDownloadResult.success) {

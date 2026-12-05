@@ -1,6 +1,7 @@
 import { sumJobCounts } from "./job-counts.ts";
 
 import type {
+  FetchQueueSummary,
   FlowQueueSummary,
   JobCounts,
   PluginQueueSummary,
@@ -8,9 +9,12 @@ import type {
   SandboxedQueueSummary,
 } from "../_types/job-queue.ts";
 
+type PluginGroupQueue = PluginQueueSummary | FetchQueueSummary;
+
 export interface PluginQueueGroup {
   plugin: { id: string; displayName: string };
-  queues: readonly PluginQueueSummary[];
+  /** The plugin's hook queues, then its data sources' fetch queues. */
+  queues: readonly PluginGroupQueue[];
   counts: JobCounts;
 }
 
@@ -20,15 +24,18 @@ export interface QueueSections {
   plugins: readonly PluginQueueGroup[];
 }
 
+const kindOrder = (queue: PluginGroupQueue) => (queue.kind === "fetch" ? 1 : 0);
+
 /**
  * Splits queues into the overview's three sections. Flows and sandboxed queues
- * keep their input order; plugin queues are grouped per plugin, with groups
- * sorted by display name and queues sorted by name.
+ * keep their input order; plugin and fetch queues are grouped per plugin, with
+ * groups sorted by display name. Within a group the hook queues come first, then
+ * the fetch queues, each sorted by name.
  */
 export function groupQueues(queues: readonly QueueSummary[]): QueueSections {
   const flows: FlowQueueSummary[] = [];
   const sandboxed: SandboxedQueueSummary[] = [];
-  const byPlugin = new Map<string, PluginQueueSummary[]>();
+  const byPlugin = new Map<string, PluginGroupQueue[]>();
 
   for (const queue of queues) {
     if (queue.kind === "flow") {
@@ -45,8 +52,10 @@ export function groupQueues(queues: readonly QueueSummary[]): QueueSections {
 
   const plugins = [...byPlugin.values()]
     .map((group) => {
-      const sorted = group.toSorted((left, right) =>
-        left.name.localeCompare(right.name),
+      const sorted = group.toSorted(
+        (left, right) =>
+          kindOrder(left) - kindOrder(right) ||
+          left.name.localeCompare(right.name),
       );
 
       return {

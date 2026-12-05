@@ -28,6 +28,8 @@ export async function enqueueValidateTorrentFiles({
     ValidateTorrentFilesSandboxedJob["output"]
   >
 > {
+  const rivenContext = { mediaItemId };
+
   const mapItemsToFilesNode = createMapItemsToFilesJob(
     `Mapping items to file indexes for ${infoHash}`,
     { files },
@@ -35,6 +37,7 @@ export async function enqueueValidateTorrentFiles({
       opts: {
         jobId: `${mediaItemId}-${infoHash}-map-items-to-files-${isCacheCheck ? "cached" : "downloaded"}`,
         removeDependencyOnFailure: true,
+        rivenContext,
       },
     },
   );
@@ -51,6 +54,7 @@ export async function enqueueValidateTorrentFiles({
         jobId: `${mediaItemId}-${infoHash}-validate-torrent-files-${isCacheCheck ? "cached" : "downloaded"}`,
         parent,
         removeDependencyOnFailure: true,
+        rivenContext,
       },
       children: [mapItemsToFilesNode],
     },

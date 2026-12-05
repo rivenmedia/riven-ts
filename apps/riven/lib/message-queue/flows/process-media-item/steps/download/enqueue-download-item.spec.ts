@@ -1,6 +1,7 @@
 import { expect } from "vitest";
 
 import { it } from "#__tests__/test-context.ts";
+import { walkFlowTree } from "#__tests__/utilities/walk-flow-tree.ts";
 
 import { enqueueDownloadItem } from "./enqueue-download-item.ts";
 
@@ -46,4 +47,22 @@ it("creates a download job that finds a valid torrent from the ranked streams", 
     ],
   });
   expect(streams.length).toBeGreaterThan(0);
+});
+
+it("tags every job with the media item", async ({
+  scrapedMovieContext: { scrapedMovie },
+  getFirstAddedFlowJob,
+}) => {
+  const parent = { id: "parent-id", queue: "bull:process-media-item" };
+
+  await enqueueDownloadItem({ item: scrapedMovie, opts: { parent } });
+
+  const contexts = walkFlowTree(getFirstAddedFlowJob())
+    .map(({ opts }) => opts?.rivenContext)
+    .toArray();
+
+  expect(contexts).toHaveLength(3);
+  expect(contexts).toStrictEqual(
+    Array.from(contexts, () => ({ mediaItemId: scrapedMovie.id })),
+  );
 });

@@ -11,6 +11,7 @@ import { telemetry } from "#utilities/telemetry.ts";
 
 import { createQueue } from "./create-queue.ts";
 import { normaliseConcurrency } from "./normalise-concurrency.ts";
+import { queueMetadataRegistry } from "./queue-metadata-registry.ts";
 import { workerRegistry } from "./worker-registry.ts";
 
 import type { Flow, FlowHandlers } from "#message-queue/flows/index.ts";
@@ -52,6 +53,8 @@ export function createFlowWorker<
   );
 
   const queue = createQueue(flowName, queueOptions);
+
+  queueMetadataRegistry.set(flowName, { kind: "flow" });
 
   const worker = new Worker(
     flowName,

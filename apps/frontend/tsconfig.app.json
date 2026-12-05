@@ -25,7 +25,13 @@
     "environment/**/*.mts",
     "lib/**/*.ts",
     "lib/**/*.tsx",
-    "lib/**/*.mts"
+    "lib/**/*.mts",
+    "mocks/**/*.ts"
   ],
-  "exclude": ["**/*.spec.ts", "**/__tests__/**/*.ts", "**/*.stories.tsx"]
+  "exclude": [
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/__tests__/**/*.ts",
+    "**/*.stories.tsx"
+  ]
 }

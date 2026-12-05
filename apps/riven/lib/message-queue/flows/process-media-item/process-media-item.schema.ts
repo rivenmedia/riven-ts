@@ -5,8 +5,10 @@ import z from "zod";
 
 import { createFlowJobBuilder } from "#message-queue/utilities/create-flow-job-builder.ts";
 import { createFlowSchema } from "#message-queue/utilities/create-flow-schema.ts";
+import { JobContext } from "#message-queue/utilities/job-context.ts";
 
 export const ProcessMediaItemFlow = createFlowSchema("process-media-item", {
+  context: JobContext.required({ mediaItemId: true }),
   input: z.object({
     step: z.enum([
       "scrape",

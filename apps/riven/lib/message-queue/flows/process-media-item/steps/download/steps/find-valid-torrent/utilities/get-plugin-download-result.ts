@@ -6,6 +6,7 @@ import {
 import { flow } from "#message-queue/flows/producer.ts";
 import { runSingleJob } from "#message-queue/utilities/run-single-job.ts";
 
+import type { JobContext } from "#message-queue/utilities/job-context.ts";
 import type { ParentOptions } from "bullmq";
 
 export async function getPluginDownloadResult(
@@ -13,6 +14,7 @@ export async function getPluginDownloadResult(
   pluginName: string,
   provider: string | null,
   parent: ParentOptions,
+  context: JobContext,
 ) {
   const pluginDownloadNode = await flow.addPluginJob(
     MediaItemDownloadRequestedEvent,
@@ -27,6 +29,8 @@ export async function getPluginDownloadResult(
       removeDependencyOnFailure: true,
       parent,
     },
+    [],
+    context,
   );
 
   return runSingleJob(pluginDownloadNode.job);

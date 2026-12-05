@@ -39,15 +39,13 @@ well as `PORT` from [Configuration](/docs/frontend/configuration#frontend),
 these are available. The Docker image sets `BACKEND_URL` and `BACKEND_API_KEY`
 itself.
 
-| Variable                  | Description                                                                                                                         | Default                 |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `BACKEND_URL`             | Where the frontend reaches Riven's API.                                                                                             | `http://localhost:3000` |
-| `BACKEND_API_KEY`         | Riven's API key, `RIVEN_SETTING__apiKey`. Sent for data that every user shares, such as TMDB trending lists, which fail without it. | None                    |
-| `ENABLE_MOCKS`            | Starts an [MSW](https://mswjs.io) server for server-side requests.                                                                  | `false`                 |
-| `NEXT_PUBLIC_LOG_LEVEL`   | Log verbosity, as a number.                                                                                                         | `3`                     |
-| `NEXT_PUBLIC_LOG_DATE`    | Include timestamps in logs.                                                                                                         | `true`                  |
-| `NEXT_PUBLIC_LOG_COLORS`  | Colour log output.                                                                                                                  | `true`                  |
-| `NEXT_PUBLIC_LOG_COMPACT` | Use compact log output.                                                                                                             | `false`                 |
+| Variable                  | Description                                                                                                   | Default |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- | ------- |
+| `ENABLE_MOCKS`            | Starts [MSW](https://mswjs.io): a server for server-side requests, and a browser worker for the live updates. | `false` |
+| `NEXT_PUBLIC_LOG_LEVEL`   | Log verbosity, as a number.                                                                                   | `3`     |
+| `NEXT_PUBLIC_LOG_DATE`    | Include timestamps in logs.                                                                                   | `true`  |
+| `NEXT_PUBLIC_LOG_COLORS`  | Colour log output.                                                                                            | `true`  |
+| `NEXT_PUBLIC_LOG_COMPACT` | Use compact log output.                                                                                       | `false` |
 
 <Callout type="info">
   `NEXT_PUBLIC_` variables are baked in at build time, so they can't be changed

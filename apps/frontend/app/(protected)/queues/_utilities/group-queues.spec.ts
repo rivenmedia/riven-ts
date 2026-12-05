@@ -45,9 +45,27 @@ it("sorts the queues within a group by name", () => {
     (group) => group.plugin.id === "stremthru",
   );
 
-  expect(stremthru?.queues).toHaveLength(6);
-  expect(stremthru?.queues.map((queue) => queue.name)).toStrictEqual(
-    stremthru?.queues.map((queue) => queue.name).toSorted(),
+  const hookQueueNames = stremthru?.queues
+    .filter((queue) => queue.kind === "plugin")
+    .map((queue) => queue.name);
+
+  expect(hookQueueNames).toHaveLength(6);
+  expect(hookQueueNames).toStrictEqual(hookQueueNames?.toSorted());
+});
+
+it("lists a plugin's fetch queues after its hook queues", () => {
+  expect.hasAssertions();
+
+  const stremthru = groupQueues(queueSummaries).plugins.find(
+    (group) => group.plugin.id === "stremthru",
+  );
+
+  expect(stremthru?.queues.map((queue) => queue.kind)).toStrictEqual([
+    ...Array.from({ length: 6 }, () => "plugin"),
+    "fetch",
+  ]);
+  expect(stremthru?.queues.at(-1)?.name).toBe(
+    "@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue",
   );
 });
 

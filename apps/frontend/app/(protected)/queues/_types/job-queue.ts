@@ -23,10 +23,17 @@ export interface PluginQueueSummary extends QueueSummaryBase {
   plugin: { id: string; displayName: string };
 }
 
+/** The queue of HTTP requests that one of a plugin's data sources makes. */
+export interface FetchQueueSummary extends QueueSummaryBase {
+  kind: "fetch";
+  plugin: { id: string; displayName: string };
+}
+
 export type QueueSummary =
   | FlowQueueSummary
   | SandboxedQueueSummary
-  | PluginQueueSummary;
+  | PluginQueueSummary
+  | FetchQueueSummary;
 
 export interface JobMediaItem {
   title: string;
@@ -68,14 +75,25 @@ export interface FlowNode {
   queueName: string;
   state: JobState;
   failureIgnoredByParent?: boolean;
+  /** Set to `false` when Riven doesn't know the job's queue, so the job can't be opened. */
+  queueKnown?: boolean;
+  /** The number of children left out of the flow. */
+  hiddenChildCount: number;
   children: readonly FlowNode[];
+}
+
+/** A JSON value, formatted and capped at 100 KB. */
+export interface JobJson {
+  text: string;
+  truncated: boolean;
 }
 
 export interface JobDetail extends JobSummary {
   stacktrace: readonly string[];
-  logs: readonly string[];
-  data: unknown;
-  returnValue?: unknown;
+  /** The last 500 lines, and how many the job logged in total. */
+  logs: { lines: readonly string[]; total: number };
+  data: JobJson;
+  returnValue?: JobJson;
   flow: FlowNode;
 }
 
