@@ -53,7 +53,7 @@ const retryDelayMs = (failures: number) =>
   Math.min(RETRY_BASE_MS * 2 ** Math.max(failures - 1, 0), RETRY_MAX_MS);
 
 /**
- * Starts from the server's view, then follows a live subscription (D28).
+ * Starts from the server's view, then follows a live subscription.
  *
  * - The status is `error` while the last payload says Riven can't read Redis, or Riven answered with a GraphQL error.
  *   Otherwise it's the socket's status.

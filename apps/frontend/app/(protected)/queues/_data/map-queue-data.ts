@@ -101,7 +101,7 @@ export function toQueueSummary(queue: QueueSummaryFragment): QueueSummary {
   }
 }
 
-/** The details page of a media item (D22). */
+/** The details page of a media item */
 export function mediaItemDetailsPath(item: JobMediaItemFragment): Route {
   switch (item.__typename) {
     case "Movie": {

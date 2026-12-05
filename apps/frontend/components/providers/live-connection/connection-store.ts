@@ -112,7 +112,7 @@ export interface ConnectionStore {
  * - A normal closure (1000) is a lazy client closing its idle socket, so it returns to the idle state.
  *   If something is still subscribed, graphql-ws connects again as a fresh connection.
  *
- * A first connection, or a reopen after a clean close (such as moving between live pages), counts as live (D29): the
+ * A first connection, or a reopen after a clean close (such as moving between live pages), counts as live: the
  * page shows fresh server data, so the store stays connected while it connects. That grace period ends:
  * - on a connection, and a clean close after it starts a new one;
  * - on a failed attempt, after which any connection reads as "Connecting..." straight away;

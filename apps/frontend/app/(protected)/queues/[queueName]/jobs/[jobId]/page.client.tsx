@@ -89,7 +89,7 @@ export function JobPage({
           }
         : { kind: "unavailable" },
   });
-  // A deleted job keeps showing the last data the page had for it (D30)
+  // A deleted job keeps showing the last data the page had for it
   const [lastJob, setLastJob] = useState(initialJob);
 
   if (liveJob && liveJob !== lastJob) {

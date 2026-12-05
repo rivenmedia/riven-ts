@@ -16,8 +16,7 @@ import type { FlowChildJob, FlowJob } from "bullmq";
  * Children that may leave their parent waiting when they fail.
  *
  * `download-item.rank-streams` sets no failure flag, so its parent can stay in
- * waiting-children for good. That is logged as a separate issue (D26 in
- * docs/superpowers/specs/2026-11-28-job-queue-integration-design.md).
+ * waiting-children for good. That is logged as a separate issue.
  */
 const CHILDREN_WITHOUT_FAILURE_POLICY = new Set(["download-item.rank-streams"]);
 

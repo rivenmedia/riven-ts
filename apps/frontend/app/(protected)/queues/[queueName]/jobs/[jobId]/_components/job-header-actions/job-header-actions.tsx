@@ -113,7 +113,7 @@ export function JobHeaderActions({
         <Link2 aria-hidden="true" />
         Copy link
       </Button>
-      {/* Mounted even once Remove stops applying, so an open confirmation stays open (D30) */}
+      {/* Mounted even once Remove stops applying, so an open confirmation stays open */}
       <ConfirmActionDialog
         open={isRemoveOpen}
         onOpenChange={setIsRemoveOpen}

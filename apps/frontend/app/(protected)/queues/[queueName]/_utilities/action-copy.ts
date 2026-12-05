@@ -73,7 +73,7 @@ const batchVerbs = {
   remove: { done: "Removed", failed: "Couldn't remove" },
 } as const;
 
-/** The toast for a Retry or Remove of several jobs, some of which Riven may have refused (D26). */
+/** The toast for a Retry or Remove of several jobs, some of which Riven may have refused. */
 export function batchResultToast(
   action: "retry" | "remove",
   { succeeded, failed }: BatchResult,
