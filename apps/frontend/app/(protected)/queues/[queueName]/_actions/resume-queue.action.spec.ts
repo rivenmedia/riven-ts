@@ -3,6 +3,8 @@ import { expect, it, vi } from "vitest";
 import { RESUME_QUEUE } from "../_mutations/resume-queue.mutation.ts";
 import { resumeQueue } from "./resume-queue.action.ts";
 
+import type { QueueSummary } from "#app/_types/__generated__/graphql.ts";
+
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn<() => Promise<{ data: unknown }>>(),
   hasPermission:
@@ -35,7 +37,7 @@ it("resumes a queue and returns its summary", async () => {
     __typename: "QueueSummary",
     name: "scrape-item",
     isPaused: false,
-  };
+  } satisfies Partial<QueueSummary>;
 
   mocks.mutate.mockResolvedValue({ data: { resumeQueue: queue } });
 

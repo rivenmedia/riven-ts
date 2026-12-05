@@ -3,6 +3,8 @@ import { expect, it, vi } from "vitest";
 import { RETRY_QUEUE_JOBS } from "../_mutations/retry-queue-jobs.mutation.ts";
 import { retryJobs } from "./retry-jobs.action.ts";
 
+import type { JobBatchResult } from "#app/_types/__generated__/graphql.ts";
+
 const mocks = vi.hoisted(() => ({
   getSession: vi.fn<() => Promise<{ data: unknown }>>(),
   hasPermission:
@@ -30,17 +32,18 @@ it.beforeEach(() => {
   mocks.hasPermission.mockResolvedValue({ data: { success: true } });
 });
 
-const batchResult = () => ({
-  __typename: "JobBatchResult" as const,
-  succeeded: ["49012"],
-  failed: [
-    {
-      __typename: "JobBatchFailure" as const,
-      id: "48702",
-      reason: "Part of a flow",
-    },
-  ],
-});
+const batchResult = () =>
+  ({
+    __typename: "JobBatchResult",
+    succeeded: ["49012"],
+    failed: [
+      {
+        __typename: "JobBatchFailure",
+        id: "48702",
+        reason: "Part of a flow",
+      },
+    ],
+  }) satisfies JobBatchResult;
 
 it("retries jobs and returns Riven's outcome", async () => {
   mocks.mutate.mockResolvedValue({ data: { retryQueueJobs: batchResult() } });

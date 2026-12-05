@@ -21,7 +21,7 @@ export const batchResult = (
 /** Riven's summary of a queue after it was paused or resumed, as the server action returns it. */
 export const queueResult = (name: string, isPaused: boolean) => ({
   data: {
-    __typename: "QueueSummary" as const,
+    __typename: "QueueSummary",
     name,
     isPaused,
   } satisfies Partial<QueueSummary>,
