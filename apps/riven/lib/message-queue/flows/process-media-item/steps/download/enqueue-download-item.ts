@@ -20,6 +20,7 @@ export async function enqueueDownloadItem({
   opts,
 }: EnqueueDownloadItemInput) {
   const streams = await item.streams.loadItems();
+  const rivenContext = { mediaItemId: item.id };
 
   const rankStreamsNode = createRankStreamsJob(
     `Ranking streams for ${item.fullTitle}`,
@@ -29,6 +30,7 @@ export async function enqueueDownloadItem({
         streams.map((stream) => [stream.infoHash, stream.parsedData.rawTitle]),
       ),
     },
+    { opts: { rivenContext } },
   );
 
   const findValidTorrentNode = createFindValidTorrentJob(
@@ -41,6 +43,7 @@ export async function enqueueDownloadItem({
     {
       opts: {
         continueParentOnFailure: true,
+        rivenContext,
       },
       children: [rankStreamsNode],
     },
@@ -51,12 +54,15 @@ export async function enqueueDownloadItem({
     { id: item.id },
     {
       children: [findValidTorrentNode],
-      opts: toMerged<
-        NonNullable<FlowJob["opts"]>,
-        PartialDeep<NonNullable<FlowJob["opts"]>>
-      >(opts, {
-        continueParentOnFailure: true,
-      }),
+      opts: {
+        ...toMerged<
+          NonNullable<FlowJob["opts"]>,
+          PartialDeep<NonNullable<FlowJob["opts"]>>
+        >(opts, {
+          continueParentOnFailure: true,
+        }),
+        rivenContext,
+      },
     },
   );
 

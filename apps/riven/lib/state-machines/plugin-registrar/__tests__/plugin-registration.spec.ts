@@ -24,3 +24,22 @@ it("instantiates plugin datasources", async ({ actor }) => {
 
   expect(dataSourceInstance).toBeInstanceOf(DataSourceConstructor);
 });
+
+it("registers each data source's fetch queue as a fetch queue of its plugin", async ({
+  actor,
+}) => {
+  const { findQueue } =
+    await import("#graphql/resolvers/queue/utilities/load-queue-views.ts");
+  const { queueMetadataRegistry } =
+    await import("#message-queue/utilities/queue-metadata-registry.ts");
+
+  await toPromise(actor.start());
+
+  const queueName = "@repo/plugin-test-TestAPI-fetch-queue";
+
+  expect(findQueue(queueName)?.name).toBe(queueName);
+  expect(queueMetadataRegistry.get(queueName)).toStrictEqual({
+    kind: "fetch",
+    pluginId: "@repo/plugin-test",
+  });
+});

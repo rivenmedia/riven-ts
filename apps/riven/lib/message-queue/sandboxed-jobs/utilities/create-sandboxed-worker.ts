@@ -4,6 +4,7 @@ import assert from "node:assert";
 import { existsSync } from "node:fs";
 
 import { createQueue } from "#message-queue/utilities/create-queue.ts";
+import { queueMetadataRegistry } from "#message-queue/utilities/queue-metadata-registry.ts";
 import { workerRegistry } from "#message-queue/utilities/worker-registry.ts";
 import { logger } from "#utilities/logger/logger.ts";
 import { settings } from "#utilities/settings.ts";
@@ -47,6 +48,8 @@ export function createSandboxedWorker(
   );
 
   const queue = createQueue(sandboxedJobName, queueOptions);
+
+  queueMetadataRegistry.set(sandboxedJobName, { kind: "sandboxed" });
 
   const worker = new Worker(
     sandboxedJobName,

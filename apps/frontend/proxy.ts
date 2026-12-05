@@ -56,6 +56,7 @@ export async function proxy(request: NextRequest) {
 
 export const config: ProxyConfig = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+    // `mockServiceWorker.js` is the mocks' service worker script, which the browser can't follow through a redirect
+    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|mockServiceWorker.js).*)",
   ],
 };

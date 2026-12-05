@@ -32,6 +32,15 @@ it.for([
   },
 );
 
+const fetchQueue = "@repo/plugin-x-fetch-queue";
+
+it("encodes a fetch queue's scoped name in the job href, and decodes it back", () => {
+  const href = jobHref(fetchQueue, "1");
+
+  expect(href).toBe("/queues/%40repo%2Fplugin-x-fetch-queue/jobs/1");
+  expect(decodeRouteParam(href.split("/")[2] ?? "")).toBe(fetchQueue);
+});
+
 it.for([
   [encodedTorrentio, torrentio],
   [torrentio, torrentio],
@@ -42,6 +51,9 @@ it.for([
 
 it.for([
   ["3", 3],
+  ["2147483647", 2_147_483_647],
+  ["2147483648", 2_147_483_647],
+  ["99999999999999999999", 2_147_483_647],
   [undefined, 1],
   ["0", 1],
   ["-3", 1],

@@ -4,7 +4,10 @@ import { UPDATE_SETTINGS_SECTION } from "#app/(protected)/settings/_components/s
 import { SETTINGS_SECTION } from "#app/(protected)/settings/_components/settings-section/_queries/settings-section.query.ts";
 import { api } from "#mocks/graphql.ts";
 
-import type { SecretState } from "#app/_types/__generated__/graphql.ts";
+import type {
+  SecretState,
+  SettingsSection,
+} from "#app/_types/__generated__/graphql.ts";
 
 interface ServedSettingsSection {
   id: string;
@@ -19,21 +22,22 @@ const toServedSettingsSection = ({
   properties,
   values,
   secretStates = [],
-}: ServedSettingsSection) => ({
-  __typename: "SettingsSection" as const,
-  id,
-  title: "General",
-  appliesImmediately: false,
-  jsonSchema: { type: "object", properties },
-  values,
-  lockedFields: [],
-  secretStates: secretStates.map(({ path, state }) => ({
-    __typename: "SecretFieldState" as const,
-    path,
-    state,
-  })),
-  issues: [],
-});
+}: ServedSettingsSection) =>
+  ({
+    __typename: "SettingsSection",
+    id,
+    title: "General",
+    appliesImmediately: false,
+    jsonSchema: { type: "object", properties },
+    values,
+    lockedFields: [],
+    secretStates: secretStates.map(({ path, state }) => ({
+      __typename: "SecretFieldState",
+      path,
+      state,
+    })),
+    issues: [],
+  }) satisfies SettingsSection;
 
 /** Mocks every settings section as a section with a single "Log Directory" setting */
 export const logDirectorySettingsSectionHandler = api.query(

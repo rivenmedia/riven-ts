@@ -4,10 +4,12 @@ import z from "zod";
 
 import { createSandboxedJobSchema } from "#message-queue/sandboxed-jobs/utilities/create-sandboxed-job-schema.ts";
 import { createFlowJobBuilder } from "#message-queue/utilities/create-flow-job-builder.ts";
+import { JobContext } from "#message-queue/utilities/job-context.ts";
 
 export const MapItemsToFilesSandboxedJob = createSandboxedJobSchema(
   "download-item.map-items-to-files",
   {
+    context: JobContext.required({ mediaItemId: true }),
     input: z.object({
       files: z.array(DebridFile).min(1),
     }),

@@ -15,7 +15,7 @@ import type { FindValidTorrentContext } from "#message-queue/flows/process-media
  * @returns Whether a download should be attempted
  */
 export async function checkCachedFiles(
-  { job, mediaItem, infoHashes, parent }: FindValidTorrentContext,
+  { job, mediaItem, infoHashes, parent, rivenContext }: FindValidTorrentContext,
   infoHash: string,
   pluginName: string,
   provider: string | null,
@@ -31,6 +31,7 @@ export async function checkCachedFiles(
     infoHashes,
     parent,
     provider,
+    rivenContext,
   );
 
   if (cachedFiles[infoHash]?.length) {

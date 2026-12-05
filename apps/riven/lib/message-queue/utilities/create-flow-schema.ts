@@ -3,6 +3,7 @@ import z from "zod";
 import type { services } from "#database/database.ts";
 import type { MainRunnerMachineIntake } from "#state-machines/main-runner/index.ts";
 import type { ValidPlugin } from "#types/plugins.ts";
+import type { JobContext } from "./job-context.ts";
 import type { Scope } from "@sentry/node";
 import type { Job } from "bullmq";
 import type { ZodNever, ZodObject, ZodOptional, ZodType } from "zod";
@@ -12,14 +13,18 @@ export const createFlowSchema = <
   Children extends ZodType,
   Output extends ZodType = ZodOptional<ZodNever>,
   Payload extends Record<string, ZodType> = Record<string, ZodNever>,
+  Context extends (ZodObject & ZodType<JobContext>) | ZodOptional<ZodNever> =
+    ZodOptional<ZodNever>,
 >(
   type: Type,
   {
     children: childrenSchema = z.never().optional() as never,
+    context: contextSchema = z.never().optional() as never,
     input: inputSchema = z.never().optional() as never,
     output: outputSchema = z.never().optional() as never,
   }: {
     children?: Children;
+    context?: Context;
     input?: ZodObject<Payload>;
     output?: Output;
   },
@@ -30,6 +35,7 @@ export const createFlowSchema = <
     name: z.literal(type),
     input: inputSchema,
     children: childrenValuesSchema,
+    context: contextSchema,
     output: outputSchema,
     processor: z.function({
       input: [

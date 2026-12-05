@@ -1,11 +1,26 @@
+import { formatCount } from "../../../../../_utilities/format.ts";
 import { CodeBlock } from "../code-block/code-block.tsx";
 
+import type { JobDetail } from "../../../../../_types/job-queue.ts";
+
 export interface JobLogsProps {
-  lines: readonly string[];
+  logs: JobDetail["logs"];
+  locale: string;
+}
+
+/** "2 lines", or how many of them Riven sent when it left the earliest out. */
+function countLabel(shown: number, total: number, locale: string) {
+  const shownLabel = formatCount(shown, locale);
+
+  if (total > shown) {
+    return `Showing the last ${shownLabel} of ${formatCount(total, locale)} lines`;
+  }
+
+  return `${shownLabel} ${shown === 1 ? "line" : "lines"}`;
 }
 
 /** A job's log lines, with their count. */
-export function JobLogs({ lines }: JobLogsProps) {
+export function JobLogs({ logs: { lines, total }, locale }: JobLogsProps) {
   return (
     <section
       aria-labelledby="job-logs-heading"
@@ -16,7 +31,7 @@ export function JobLogs({ lines }: JobLogsProps) {
           Logs
         </h2>
         <span className="text-xs text-muted-foreground">
-          {lines.length} {lines.length === 1 ? "line" : "lines"}
+          {countLabel(lines.length, total, locale)}
         </span>
       </div>
       {lines.length > 0 ? (

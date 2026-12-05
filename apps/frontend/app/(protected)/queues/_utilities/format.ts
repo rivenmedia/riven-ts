@@ -50,3 +50,16 @@ export function formatDateTime(iso: string, locale: string) {
 export function formatClockTime(iso: string, locale: string) {
   return DateTime.fromISO(iso).setLocale(locale).toFormat("HH:mm");
 }
+
+/**
+ * The attempts a job made, out of its maximum when it can retry: "2 / 3", or "1" for a
+ * job with one attempt.
+ */
+export function formatAttempts(
+  { attemptsMade, maxAttempts }: { attemptsMade: number; maxAttempts: number },
+  separator: " / " | " of ",
+) {
+  return maxAttempts > 1
+    ? `${attemptsMade.toString()}${separator}${maxAttempts.toString()}`
+    : attemptsMade.toString();
+}

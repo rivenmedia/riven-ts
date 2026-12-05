@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getQueues } from "../../_data/queue-data.ts";
+import { getQueues } from "../../_fixtures/fixture-data.ts";
 import { QueueTotals } from "./queue-totals.tsx";
 
 import type { QueueSummary } from "../../_types/job-queue.ts";

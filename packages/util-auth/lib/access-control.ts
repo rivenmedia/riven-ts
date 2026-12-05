@@ -16,6 +16,8 @@ export const LibraryPermission = z.enum(["reset"]);
 
 export const InstancePermission = z.enum(["manage-settings"]);
 
+export const QueuePermission = z.enum(["read", "manage"]);
+
 export const UserPermission = z.enum([...defaultStatements.user]);
 
 export const SessionPermission = z.enum([...defaultStatements.session]);
@@ -25,6 +27,7 @@ const statement = {
   item: ItemPermission.options,
   library: LibraryPermission.options,
   instance: InstancePermission.options,
+  queue: QueuePermission.options,
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -39,6 +42,7 @@ export const admin = ac.newRole({
   item: ItemPermission.options,
   library: LibraryPermission.options,
   instance: InstancePermission.options,
+  queue: QueuePermission.options,
   ...adminAc.statements,
 });
 
@@ -48,6 +52,7 @@ export const user = ac.newRole({
   session: [],
   instance: [],
   library: [],
+  queue: [],
 });
 
 export const manager = ac.newRole({
@@ -56,6 +61,7 @@ export const manager = ac.newRole({
   session: [],
   instance: [],
   library: [],
+  queue: [],
 });
 
 export const UserRole = z.enum(["user", "manager", "admin"]);
