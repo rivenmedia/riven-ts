@@ -119,7 +119,7 @@ catalog:
   "@mikro-orm/cli": ^7.1.0
   "@mikro-orm/core": ^7.1.0
   "@mikro-orm/decorators": ^7.1.0
-  "@mikro-orm/migrations": ^7.1.0
+  "@mikro-orm/migrations": ^7.2.13
   "@mikro-orm/postgresql": ^7.1.0
   "@mikro-orm/reflection": ^7.1.0
   "@mikro-orm/seeder": ^7.1.0
