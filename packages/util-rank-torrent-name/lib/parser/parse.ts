@@ -59,6 +59,22 @@ const parser = new Parser()
   .addHandlers(adultHandlers)
   .addHandlers(sceneHandlers)
   .addHandlers(trashHandlers)
+  .addHandlers([
+    {
+      field: "seasons",
+      pattern: /\bcap(?:[ií]tulo)?\.?\s*(?<season>\d)(?<episode>\d{2})\b/iu,
+      valueGroup: 1,
+      transform: transforms.toIntArray(),
+      keepMatching: true,
+    },
+    {
+      field: "episodes",
+      pattern: /\bcap(?:[ií]tulo)?\.?\s*(?<season>\d)(?<episode>\d{2})\b/iu,
+      valueGroup: 2,
+      transform: transforms.toIntArray(),
+      remove: true,
+    },
+  ])
   .addHandlers(channelsHandlers)
   .addHandlers([
     {

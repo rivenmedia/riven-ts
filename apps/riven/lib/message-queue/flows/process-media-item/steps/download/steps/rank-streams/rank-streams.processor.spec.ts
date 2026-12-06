@@ -391,3 +391,50 @@ it.for([
     ).toStrictEqual(expected);
   },
 );
+
+it("uses show aliases for localized episode titles", async ({
+  createMockJob,
+  em,
+  mockSentryScope,
+  scrapedShowContext: { scrapedShow },
+  services,
+  streams,
+}) => {
+  const [stream] = streams;
+
+  expect.assert(stream);
+
+  const [episode] = await scrapedShow.getEpisodes();
+
+  expect.assert(episode);
+
+  await em.nativeUpdate(
+    MediaItem,
+    { id: scrapedShow.id },
+    { aliases: { spa: ["la casa del dragon"] } },
+  );
+
+  const job = await createMockJob({
+    id: episode.id,
+    streams: {
+      [stream.infoHash]: "La casa del Dragon 1080p BluRay",
+    },
+  });
+
+  const result = await rankStreamsProcessor(
+    { job, scope: mockSentryScope },
+    {
+      sendEvent: vi.fn<MainRunnerMachineIntake>(),
+      services,
+      plugins: new Map(),
+    },
+  );
+
+  expect(result).toStrictEqual([
+    expect.objectContaining({
+      data: expect.objectContaining({
+        rawTitle: "La casa del Dragon 1080p BluRay",
+      }),
+    }),
+  ]);
+});

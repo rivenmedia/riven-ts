@@ -304,3 +304,45 @@ it("updates the state of a season to completed when downloading a season pack", 
 
   expect(updatedItem.state).toBe("completed");
 });
+
+it("selects the video file over a leading .url file for movies", async ({
+  scrapedMovieContext: { scrapedMovie },
+  services: { downloaderService },
+}) => {
+  const [stream] = await scrapedMovie.streams.load();
+
+  expect.assert(stream);
+
+  await downloaderService.downloadItem(
+    scrapedMovie.id,
+    {
+      torrentId: "1",
+      infoHash: stream.infoHash,
+      provider: null,
+      files: [
+        {
+          size: 112,
+          link: "http://example.com/Canal.url",
+          name: "Canal Telegram Oficial.url",
+          path: "/Canal Telegram Oficial.url",
+          matchedMediaItemId: scrapedMovie.id,
+          isCachedFile: false,
+        },
+        {
+          size: 2_000_000,
+          link: "http://example.com/movie.mkv",
+          name: "movie.mkv",
+          path: "/movie.mkv",
+          matchedMediaItemId: scrapedMovie.id,
+          isCachedFile: false,
+        },
+      ],
+    },
+    "@repo/plugin-test",
+  );
+
+  const mediaEntries = await scrapedMovie.getMediaEntries();
+
+  expect(mediaEntries).toHaveLength(1);
+  expect(mediaEntries[0]?.originalFilename).toBe("movie.mkv");
+});
