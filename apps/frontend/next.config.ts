@@ -14,7 +14,7 @@ const isTestProxyEnabled = z
 const isMockingEnabled = z
   .stringbool()
   .default(false)
-  .parse(process.env["ENABLE_MOCKS"]);
+  .parse(process.env.ENABLE_MOCKS);
 
 export default {
   output: "standalone",
