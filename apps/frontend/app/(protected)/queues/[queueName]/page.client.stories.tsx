@@ -1,3 +1,4 @@
+import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { useState } from "react";
 import { expect, mocked, waitFor, within } from "storybook/test";
 import { INITIAL_VIEWPORTS } from "storybook/viewport";
@@ -6,6 +7,7 @@ import { preview } from "#.storybook/preview.tsx";
 import { useLiveConnection } from "#components/providers/live-connection/live-connection.tsx";
 import {
   createQueueJobsLiveFeed,
+  createQueueThroughputHandler,
   queueBackendUnavailableResult,
   toQueueJobsLiveResult,
 } from "#mocks/handlers/queues.handler.ts";
@@ -16,6 +18,7 @@ import {
 } from "../_fixtures/action-results.fixture.ts";
 import { getJobs, getQueue } from "../_fixtures/fixture-data.ts";
 import { FIXTURE_NOW } from "../_fixtures/jobs.fixture.ts";
+import { sampleThroughput } from "../_fixtures/throughput.fixture.ts";
 import { useNow } from "../_hooks/use-now.ts";
 import { cleanQueue } from "./_actions/clean-queue.action.ts";
 import { pauseQueue } from "./_actions/pause-queue.action.ts";
@@ -107,16 +110,26 @@ const meta = preview.meta({
   component: QueuePage,
   args: {
     ...props("process-media-item", "failed"),
+    throughput: sampleThroughput({ range: "24h" }),
     serverNow: FIXTURE_NOW,
     locale: "en-GB",
     canManage: true,
+  },
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/queues/process-media-item",
+        query: { state: "failed" },
+      },
+    },
   },
   loaders: [() => ({ feed: createQueueJobsLiveFeed() })],
   beforeEach({ loaded, msw }) {
     mocked(useNow).mockImplementation((serverNow) => serverNow);
     mockActionsSucceed();
 
-    msw.use(feedOf(loaded).handler);
+    // Riven's throughput for each refetch
+    msw.use(feedOf(loaded).handler, createQueueThroughputHandler());
   },
   async play({ loaded }) {
     // Riven sends the view as soon as the page subscribes
@@ -142,6 +155,53 @@ Failed.test("Shows the queue and its failed jobs", async ({ canvas }) => {
   ).toBeVisible();
   await expect(canvas.getByText("Showing 1–7 of 7")).toBeVisible();
 });
+
+Failed.test("Shows this queue's throughput", async ({ canvas }) => {
+  await expect(
+    canvas.getByRole("region", { name: "Throughput for this queue" }),
+  ).toBeVisible();
+  // The default range stays out of the links
+  await expect(canvas.getByRole("link", { name: "Failed 7" })).toHaveAttribute(
+    "href",
+    "/queues/process-media-item?state=failed",
+  );
+});
+
+export const WeekOfThroughput = meta.story({
+  args: { throughput: sampleThroughput({ range: "7d" }) },
+  parameters: {
+    nextjs: {
+      navigation: {
+        pathname: "/queues/process-media-item",
+        query: { state: "failed", range: "7d" },
+      },
+    },
+  },
+});
+
+WeekOfThroughput.test(
+  "Keeps the range when switching tabs",
+  async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: /^Completed/u }),
+    ).toHaveAttribute(
+      "href",
+      "/queues/process-media-item?state=completed&range=7d",
+    );
+  },
+);
+
+WeekOfThroughput.test(
+  "Changes the range and keeps the state",
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "1h" }));
+
+    await expect(getRouter().replace).toHaveBeenCalledWith(
+      "/queues/process-media-item?state=failed&range=1h",
+      { scroll: false },
+    );
+  },
+);
 
 Failed.test("Selects jobs", async ({ canvas, userEvent }) => {
   await userEvent.click(
@@ -177,6 +237,26 @@ PluginQueue.test("Uses the plugin queue's display name", async ({ canvas }) => {
   await expect(
     canvas.getByRole("heading", { name: "Scrape requested", level: 1 }),
   ).toBeVisible();
+});
+
+export const FetchQueue = meta.story({
+  args: {
+    ...props("@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue", "waiting"),
+    // Fetch queues record no throughput, so the server page sends none
+    throughput: undefined,
+  },
+});
+
+FetchQueue.test("Shows no throughput chart", async ({ canvas }) => {
+  await expect(
+    canvas.getByRole("heading", { level: 1, name: /StremThru/u }),
+  ).toBeVisible();
+  await expect(
+    canvas.queryByRole("region", { name: "Throughput for this queue" }),
+  ).not.toBeInTheDocument();
+  await expect(
+    canvas.queryByText("Nothing recorded yet"),
+  ).not.toBeInTheDocument();
 });
 
 export const PausedQueue = meta.story({

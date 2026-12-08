@@ -162,3 +162,19 @@ export const QUEUE_JOB_PAGE_FRAGMENT = gql`
 
   ${QUEUE_JOB_FRAGMENT}
 `;
+
+export const QUEUE_THROUGHPUT_FRAGMENT = gql`
+  fragment QueueThroughput on QueueThroughput {
+    range
+    availableRanges
+    retention
+    recordingSince
+    slots {
+      start
+      end
+      completed
+      failed
+      recorded
+    }
+  }
+`;

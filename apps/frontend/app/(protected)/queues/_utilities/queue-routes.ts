@@ -1,11 +1,19 @@
 import { z } from "zod";
 
+import { DEFAULT_RANGE } from "./throughput-ranges.ts";
+
+import type { ThroughputRange } from "../_types/job-queue.ts";
 import type { JobState } from "./job-states.ts";
 import type { Route } from "next";
 
+/** The queue page's URL. The default page and range stay out of it. */
 export function queueHref(
   queueName: string,
-  options: { state?: JobState; page?: number } = {},
+  options: {
+    state?: JobState;
+    page?: number;
+    range?: ThroughputRange | undefined;
+  } = {},
 ): Route {
   const search = new URLSearchParams();
 
@@ -15,6 +23,10 @@ export function queueHref(
 
   if (options.page !== undefined && options.page > 1) {
     search.set("page", String(options.page));
+  }
+
+  if (options.range && options.range !== DEFAULT_RANGE) {
+    search.set("range", options.range);
   }
 
   const query = search.toString();

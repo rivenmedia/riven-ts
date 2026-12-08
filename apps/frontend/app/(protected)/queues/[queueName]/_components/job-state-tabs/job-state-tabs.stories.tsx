@@ -15,6 +15,7 @@ const meta = preview.meta({
     queueName: "scrape-item",
     counts,
     currentState: "failed",
+    throughputRange: "24h",
     locale: "en-GB",
   },
 });
@@ -52,3 +53,14 @@ Default.test("Marks the current state", async ({ canvas }) => {
     canvas.getByRole("link", { name: "Waiting 58" }),
   ).not.toHaveAttribute("aria-current");
 });
+
+export const WithRange = meta.story({ args: { throughputRange: "7d" } });
+
+WithRange.test(
+  "Keeps the throughput range in each link",
+  async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: "Waiting 58" }),
+    ).toHaveAttribute("href", "/queues/scrape-item?state=waiting&range=7d");
+  },
+);

@@ -112,3 +112,39 @@ export interface LiveStatus {
   /** ISO 8601. */
   lastUpdatedAt: string;
 }
+
+/** A time range of the throughput chart, as its `?range=` value. */
+export type ThroughputRange = "1h" | "24h" | "7d" | "14d" | "30d";
+
+/** How long Riven keeps job metrics. */
+export type MetricsRetention =
+  | "ONE_HOUR"
+  | "ONE_WEEK"
+  | "TWO_WEEKS"
+  | "ONE_MONTH";
+
+export interface ThroughputSlot {
+  /** ISO 8601. */
+  start: string;
+  /** ISO 8601, exclusive. */
+  end: string;
+  completed: number;
+  failed: number;
+  /** `false` when Riven recorded none of the slot's minutes. */
+  recorded: boolean;
+}
+
+export interface Throughput {
+  /** The range of the slots, which Riven picks when the requested one isn't available. */
+  range: ThroughputRange;
+  /** The ranges the retention covers, shortest first. */
+  availableRanges: ThroughputRange[];
+  retention: MetricsRetention;
+  /** ISO 8601. The start of the oldest recorded minute, or `null` when nothing is recorded. */
+  recordingSince: string | null;
+  /** Oldest first. */
+  slots: ThroughputSlot[];
+}
+
+/** A throughput, or `"unavailable"` when Riven can't read it. */
+export type ThroughputResult = Throughput | "unavailable";

@@ -93,6 +93,14 @@ const CHILD_STATE_ORDER: Partial<Record<JobState, number>> = {
 
 const childOrderOf = (state: JobState) => CHILD_STATE_ORDER[state] ?? 2;
 
+/** The queues the overview lists, which are those with metadata. */
+export const listQueues = () =>
+  [...queueMetadataRegistry].flatMap(([name, metadata]) => {
+    const queue = queueRegistry.get(name);
+
+    return queue ? [{ queue, metadata }] : [];
+  });
+
 /** A queue that has metadata, or `undefined` for an unknown queue. */
 export const findQueue = (name: string) =>
   queueMetadataRegistry.has(name) ? queueRegistry.get(name) : undefined;
@@ -132,11 +140,9 @@ async function summariseQueue(
  */
 export async function loadQueues() {
   return Promise.all(
-    [...queueMetadataRegistry].flatMap(([name, metadata]) => {
-      const queue = queueRegistry.get(name);
-
-      return queue ? [summariseQueue(queue, metadata)] : [];
-    }),
+    listQueues().map(async ({ queue, metadata }) =>
+      summariseQueue(queue, metadata),
+    ),
   );
 }
 

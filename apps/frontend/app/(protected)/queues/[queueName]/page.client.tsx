@@ -13,7 +13,7 @@ import {
   LiveDataRegion,
   isLive,
 } from "../_components/live-data-region/live-data-region.tsx";
-import { ThroughputPlaceholder } from "../_components/throughput-placeholder/throughput-placeholder.tsx";
+import { ThroughputChart } from "../_components/throughput-chart/throughput-chart.tsx";
 import {
   toGraphQLJobState,
   toJobPage,
@@ -22,6 +22,7 @@ import {
 import { QUEUE_JOBS_LIVE } from "../_data/queue-jobs-live.subscription.ts";
 import { useLiveView } from "../_hooks/use-live-view.ts";
 import { useNow } from "../_hooks/use-now.ts";
+import { useThroughputRange } from "../_hooks/use-throughput-range.ts";
 import { getQueueDisplayName } from "../_utilities/queue-display-name.ts";
 import { cleanQueue } from "./_actions/clean-queue.action.ts";
 import { pauseQueue } from "./_actions/pause-queue.action.ts";
@@ -47,7 +48,11 @@ import {
 } from "./_utilities/job-columns.ts";
 
 import type { SelectionAction } from "#components/selection-action-bar/selection-action-bar.tsx";
-import type { JobPage, QueueSummary } from "../_types/job-queue.ts";
+import type {
+  JobPage,
+  QueueSummary,
+  ThroughputResult,
+} from "../_types/job-queue.ts";
 import type { JobState } from "../_utilities/job-states.ts";
 import type { BatchResult } from "./_utilities/action-copy.ts";
 
@@ -55,6 +60,8 @@ export interface QueuePageProps {
   queue: QueueSummary;
   state: JobState;
   jobPage: JobPage;
+  /** This queue's throughput. `undefined` for a fetch queue, which records none. */
+  throughput: ThroughputResult | undefined;
   /** Whether the reader holds the queue manage permission. */
   canManage: boolean;
   /** ISO 8601. The server's time when it rendered the page. Relative times and durations start from it. */
@@ -73,11 +80,12 @@ const cleanQueueSafely = catchThrownErrors(cleanQueue);
 
 const NO_SELECTION: ReadonlySet<string> = new Set();
 
-/** One queue: its state tabs, jobs and pagination. */
+/** One queue: its throughput, state tabs, jobs and pagination. */
 export function QueuePage({
   queue: initialQueue,
   state,
   jobPage: initialJobPage,
+  throughput: initialThroughput,
   canManage,
   serverNow,
   locale,
@@ -88,6 +96,12 @@ export function QueuePage({
   // From the route, so a live change never resubscribes
   const queueName = initialQueue.name;
   const { page } = initialJobPage;
+  const { throughput, rangeInUse, shownRange, isRangePending, changeRange } =
+    useThroughputRange({
+      initial: initialThroughput,
+      queueName,
+      paused: isUpdatesPaused,
+    });
   const {
     value: { queue, jobPage },
     liveStatus,
@@ -332,7 +346,16 @@ export function QueuePage({
           onResume={handleResume}
         />
       ) : null}
-      <ThroughputPlaceholder variant="queue" />
+      {throughput === undefined ? null : (
+        <ThroughputChart
+          variant="queue"
+          result={throughput}
+          range={shownRange}
+          onRangeChange={changeRange}
+          isRangePending={isRangePending}
+          locale={locale}
+        />
+      )}
       <section
         ref={jobsRegionRef}
         aria-label="Jobs"
@@ -345,6 +368,7 @@ export function QueuePage({
               queueName={queue.name}
               counts={queue.counts}
               currentState={state}
+              throughputRange={rangeInUse}
               locale={locale}
             />
             <GoToJobForm queueName={queue.name} />
@@ -362,6 +386,7 @@ export function QueuePage({
               queueName={queue.name}
               state={state}
               jobPage={jobPage}
+              throughputRange={rangeInUse}
               locale={locale}
             />
           </div>

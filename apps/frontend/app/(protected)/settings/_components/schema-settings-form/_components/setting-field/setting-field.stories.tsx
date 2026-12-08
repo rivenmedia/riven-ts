@@ -1,8 +1,10 @@
 import { expect, fn, mocked, userEvent, within } from "storybook/test";
+import { z } from "zod";
 
 import { createFormDecorator } from "#.storybook/decorators/create-form-decorator.tsx";
 import { preview } from "#.storybook/preview.tsx";
 
+import { buildSettingFields } from "../../_utilities/build-setting-fields.ts";
 import { SettingField } from "./setting-field.tsx";
 
 const meta = preview.meta({
@@ -398,6 +400,51 @@ Select.test(
     await userEvent.click(await body.findByRole("option", { name: /720p/iu }));
 
     await expect(trigger).toHaveTextContent("720p");
+  },
+);
+
+const metricsRetentionField = buildSettingFields(
+  z.enum(["ONE_HOUR", "ONE_WEEK", "TWO_WEEKS", "EIGHT_WEEKS"]).meta({
+    title: "Job metrics retention",
+    optionLabels: {
+      ONE_HOUR: "1 hour",
+      ONE_WEEK: "1 week",
+      TWO_WEEKS: "2 weeks",
+      EIGHT_WEEKS: "8 weeks",
+    },
+  }),
+  "metrics-retention",
+).get("metrics-retention");
+
+if (!metricsRetentionField) {
+  throw new Error("Expected a metrics retention field");
+}
+
+export const SelectWithOptionLabels = meta.story({
+  args: metricsRetentionField,
+  decorators: [
+    createFormDecorator(
+      {
+        progressive: true,
+        defaultValues: { "metrics-retention": "TWO_WEEKS" },
+      },
+      fn(),
+    ),
+  ],
+});
+
+SelectWithOptionLabels.test(
+  "Shows the option labels instead of the enum values",
+  async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const trigger = body.getByRole("combobox");
+
+    await expect(trigger).toHaveTextContent("2 weeks");
+
+    await userEvent.click(trigger);
+    await userEvent.click(await body.findByRole("option", { name: "1 hour" }));
+
+    await expect(trigger).toHaveTextContent("1 hour");
   },
 );
 
