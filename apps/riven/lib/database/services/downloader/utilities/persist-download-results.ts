@@ -20,6 +20,31 @@ import type { ValidTorrent } from "#message-queue/flows/process-media-item/steps
 import type { EntityManager } from "@mikro-orm/core";
 import type { UUID } from "node:crypto";
 
+const videoExtensions = new Set([
+  ".avi",
+  ".m4v",
+  ".mkv",
+  ".mov",
+  ".mp4",
+  ".mpeg",
+  ".mpg",
+  ".ts",
+  ".webm",
+  ".wmv",
+]);
+
+function selectVideoFile(files: ValidTorrent["files"]) {
+  const linkedFiles = files.filter((file) => file.link);
+  const videoFiles = linkedFiles.filter((file) =>
+    videoExtensions.has(
+      file.name.slice(file.name.lastIndexOf(".")).toLowerCase(),
+    ),
+  );
+  const candidates = videoFiles.length > 0 ? videoFiles : linkedFiles;
+
+  return candidates.toSorted((a, b) => b.size - a.size)[0];
+}
+
 export async function persistDownloadResults(
   em: EntityManager,
   id: UUID,
@@ -78,7 +103,7 @@ export async function persistDownloadResults(
     }
 
     if (existingItem instanceof Movie || existingItem instanceof Episode) {
-      const [file] = torrent.files;
+      const file = selectVideoFile(torrent.files);
 
       assert.ok(file?.link, "Download URL is missing for the matched file");
 
