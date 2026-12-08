@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 
 import { FIXTURE_NOW } from "../_fixtures/jobs.fixture.ts";
 import {
+  formatAttempts,
   formatClockTime,
   formatCount,
   formatDateTime,
@@ -74,3 +75,19 @@ it("clamps a negative span", () => {
     formatSpan("2026-11-26T13:50:05.000Z", "2026-11-26T13:50:00.000Z"),
   ).toBe("-");
 });
+
+it.for([
+  [2, 3, " / ", "2 / 3"],
+  [0, 3, " of ", "0 of 3"],
+  [2, 3, " of ", "2 of 3"],
+  [1, 1, " / ", "1"],
+  [1, 1, " of ", "1"],
+  [0, 1, " of ", "0"],
+] as const)(
+  "formats %i attempts made of %i, joined by %j, as %j",
+  ([attemptsMade, maxAttempts, separator, expected]) => {
+    expect(formatAttempts({ attemptsMade, maxAttempts }, separator)).toBe(
+      expected,
+    );
+  },
+);

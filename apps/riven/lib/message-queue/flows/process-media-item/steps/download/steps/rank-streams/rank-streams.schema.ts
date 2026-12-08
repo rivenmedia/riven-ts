@@ -6,10 +6,12 @@ import z from "zod";
 
 import { createFlowJobBuilder } from "#message-queue/utilities/create-flow-job-builder.ts";
 import { createFlowSchema } from "#message-queue/utilities/create-flow-schema.ts";
+import { JobContext } from "#message-queue/utilities/job-context.ts";
 
 import type { RankedResult } from "@repo/util-rank-torrent-name";
 
 export const RankStreamsFlow = createFlowSchema("download-item.rank-streams", {
+  context: JobContext.required({ mediaItemId: true }),
   children: Torrent,
   input: z.object({
     id: UUID,

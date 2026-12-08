@@ -6,6 +6,7 @@ import z from "zod";
 import { createFlowJobBuilder } from "#message-queue/utilities/create-flow-job-builder.ts";
 import { createPluginResultSchema } from "#message-queue/utilities/create-flow-plugin-result-schema.ts";
 import { createFlowSchema } from "#message-queue/utilities/create-flow-schema.ts";
+import { JobContext } from "#message-queue/utilities/job-context.ts";
 
 import type { RankedResult } from "@repo/util-rank-torrent-name";
 
@@ -31,6 +32,7 @@ export type ValidTorrent = z.infer<typeof ValidTorrent>;
 export const FindValidTorrentFlow = createFlowSchema(
   "download-item.find-valid-torrent",
   {
+    context: JobContext.required({ mediaItemId: true }),
     children: z.array(z.custom<RankedResult>()),
     input: z.object({
       id: UUID,

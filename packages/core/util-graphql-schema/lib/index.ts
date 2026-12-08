@@ -1,3 +1,4 @@
+import { DirectiveLocation, GraphQLDirective, GraphQLString } from "graphql";
 import { BigIntResolver, JSONObjectResolver } from "graphql-scalars";
 import { buildSchema as baseBuildSchema } from "type-graphql";
 
@@ -11,8 +12,19 @@ export const buildSchema = async (
 ) => {
   registerEnums();
 
+  const UnmaskDirective = new GraphQLDirective({
+    name: "unmask",
+    locations: [DirectiveLocation.FRAGMENT_SPREAD],
+    args: {
+      mode: {
+        type: GraphQLString,
+      },
+    },
+  });
+
   return baseBuildSchema({
     ...options,
+    directives: [...(options.directives ?? []), UnmaskDirective],
     scalarsMap: [
       { type: BigInt, scalar: BigIntResolver },
       { type: Object, scalar: JSONObjectResolver },

@@ -7,21 +7,39 @@ import { LiveDataRegion } from "./_components/live-data-region/live-data-region.
 import { QueueTotals } from "./_components/queue-totals/queue-totals.tsx";
 import { QueuesTable } from "./_components/queues-table/queues-table.tsx";
 import { ThroughputPlaceholder } from "./_components/throughput-placeholder/throughput-placeholder.tsx";
+import { toQueueSummary } from "./_data/map-queue-data.ts";
+import { QUEUES_LIVE } from "./_data/queues-live.subscription.ts";
+import { useLiveView } from "./_hooks/use-live-view.ts";
 
-import type { LiveStatus, QueueSummary } from "./_types/job-queue.ts";
+import type { QueueSummary } from "./_types/job-queue.ts";
 
 export interface QueuesOverviewPageProps {
   queues: readonly QueueSummary[];
-  liveStatus: LiveStatus;
+  /** ISO 8601. The server's time when it rendered the page. */
+  serverNow: string;
   locale: string;
 }
 
+const NO_VARIABLES = {};
+
+/** Every queue's counts, kept live. */
 export function QueuesOverviewPage({
-  queues,
-  liveStatus,
+  queues: initialQueues,
+  serverNow,
   locale,
 }: QueuesOverviewPageProps) {
   const [isUpdatesPaused, setIsUpdatesPaused] = useState(false);
+  const { value: queues, liveStatus } = useLiveView({
+    subscription: QUEUES_LIVE,
+    variables: NO_VARIABLES,
+    initial: initialQueues,
+    serverNow,
+    paused: isUpdatesPaused,
+    select: ({ queuesLive }) =>
+      queuesLive.__typename === "QueuesSnapshot"
+        ? { kind: "snapshot", value: queuesLive.queues.map(toQueueSummary) }
+        : { kind: "unavailable" },
+  });
 
   return (
     <div

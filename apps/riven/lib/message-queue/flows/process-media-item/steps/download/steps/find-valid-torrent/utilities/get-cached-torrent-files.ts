@@ -6,6 +6,7 @@ import {
 import { flow } from "#message-queue/flows/producer.ts";
 import { runSingleJob } from "#message-queue/utilities/run-single-job.ts";
 
+import type { JobContext } from "#message-queue/utilities/job-context.ts";
 import type { ParentOptions } from "bullmq";
 
 export async function getCachedTorrentFiles(
@@ -13,6 +14,7 @@ export async function getCachedTorrentFiles(
   infoHashes: string[],
   parent: ParentOptions,
   provider: string | null,
+  context: JobContext,
 ) {
   const providerLabel = provider ? ` on ${provider}` : "";
   const node = await flow.addPluginJob(
@@ -26,6 +28,8 @@ export async function getCachedTorrentFiles(
       removeDependencyOnFailure: true,
       parent,
     },
+    [],
+    context,
   );
 
   return runSingleJob(node.job);

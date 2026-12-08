@@ -66,9 +66,23 @@ const plugin = (
   plugin: { id, displayName },
 });
 
+/** A data source's fetch queue, named as the SDK names it. */
+const fetchQueue = (
+  id: string,
+  displayName: string,
+  dataSource: string,
+  tuple: CountTuple,
+): QueueSummary => ({
+  kind: "fetch",
+  name: `@repo/plugin-${id}-${dataSource}-fetch-queue`,
+  isPaused: false,
+  counts: counts(tuple),
+  plugin: { id, displayName },
+});
+
 /**
  * Every queue Riven declares, in display order. The plugin queues come from
- * each plugin's `config.hooks` keys.
+ * each plugin's `config.hooks` keys, and the fetch queues from its data sources.
  */
 export const queueSummaries: readonly QueueSummary[] = [
   flow("process-item-request", [3, 0, 2, 1, 0, 1, 1284, 0]),
@@ -199,5 +213,12 @@ export const queueSummaries: readonly QueueSummary[] = [
     "SubDL",
     "media-item.subtitle.requested",
     [0, 0, 0, 0, 7, 2, 1841, 0],
+  ),
+
+  fetchQueue(
+    "stremthru",
+    "StremThru",
+    "StremThruTorzAPI",
+    [0, 0, 0, 0, 0, 0, 9214, 0],
   ),
 ];

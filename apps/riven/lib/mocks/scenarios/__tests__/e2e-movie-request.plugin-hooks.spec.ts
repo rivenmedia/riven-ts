@@ -7,45 +7,24 @@ import { plugin as stremThruPlugin } from "@repo/plugin-stremthru";
 import { plugin as subdlPlugin } from "@repo/plugin-subdl";
 import { plugin as tmdbPlugin } from "@repo/plugin-tmdb";
 import { plugin as torrentioPlugin } from "@repo/plugin-torrentio";
-import { createE2eEnvironment, journeyFixtures } from "@repo/util-e2e";
-import { DataSourceMap } from "@repo/util-plugin-sdk";
+import { journeyFixtures } from "@repo/util-e2e";
 import { ItemRequest, Movie } from "@repo/util-plugin-sdk/dto/entities";
-import { PluginSettings } from "@repo/util-plugin-sdk/utilities/plugin-settings";
 
-import { constantCase } from "es-toolkit";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { expect, vi } from "vitest";
 
-import { it as baseIt } from "#__tests__/test-context.ts";
 import { gates } from "#mocks/utilities/gates.ts";
-import { getLeafPaths } from "#settings/utilities/leaf-paths.ts";
-import { resolveSettings } from "#settings/utilities/resolve-settings.ts";
-import { logger } from "#utilities/logger/logger.ts";
-import { redisCache } from "#utilities/redis-cache.ts";
-import { settings } from "#utilities/settings.ts";
-import { telemetry } from "#utilities/telemetry.ts";
 
 import { e2eMovieRequestScenario } from "../e2e-movie-request.scenario.ts";
-
-import type { RivenPlugin } from "@repo/util-plugin-sdk";
+import { it as hookIt } from "./plugin-hook-test-context.ts";
 
 const { movieRequest } = journeyFixtures;
 
 // Torrentio names the torrent after its one file
 const torrentName = path.parse(movieRequest.fileName).name;
 
-// The plugin settings every E2E Riven boots with
-const e2eEnvironment = createE2eEnvironment({
-  port: 9200,
-  databaseUrl: "postgres://riven:riven@localhost:5432/riven_e2e_0",
-  redisUrl: settings.redisUrl,
-  vfsMountPath: "/var/lib/riven-e2e-0",
-  apiKey: "e2e-api-key-0123456789abcdef0123456789",
-  origin: "http://localhost:9000",
-});
-
-const it = baseIt
+const it = hookIt
   .extend("scenarioHandlers", { auto: true }, ({ server }, { onCleanup }) => {
     server.use(...(e2eMovieRequestScenario.handlers ?? []));
 
@@ -54,72 +33,6 @@ const it = baseIt
       gates.clear();
       gates.reopen();
     });
-  })
-  // Builds a plugin's hook context as Riven's plugin registrar does, with the E2E environment's settings
-  .extend("createHookContext", ({}, { onCleanup }) => {
-    const dataSourceMaps: DataSourceMap[] = [];
-
-    onCleanup(async () => {
-      await Promise.all(
-        dataSourceMaps.flatMap((dataSources) =>
-          [...dataSources.values()].map(async (dataSource) =>
-            dataSource.close(true),
-          ),
-        ),
-      );
-    });
-
-    return (plugin: RivenPlugin) => {
-      const prefix = constantCase(plugin.name.description ?? "");
-      const environmentPrefix = `RIVEN_PLUGIN_SETTING__${prefix}__`;
-      // Takes a copy, as the settings delete the environment variables they read
-      const pluginSettings = new PluginSettings(
-        { ...e2eEnvironment },
-        [prefix],
-        logger,
-        false,
-      );
-      const { value } = resolveSettings({
-        schema: plugin.settingsSchema,
-        stored: {},
-        env: Object.fromEntries(
-          Object.entries(e2eEnvironment)
-            .filter(([key]) => key.startsWith(environmentPrefix))
-            .map(([key, setting]) => [
-              key.slice(environmentPrefix.length),
-              setting,
-            ]),
-        ),
-      });
-
-      pluginSettings.set(
-        prefix,
-        plugin.settingsSchema,
-        value,
-        getLeafPaths(plugin.settingsSchema).keys(),
-      );
-
-      const dataSources = new DataSourceMap();
-
-      for (const DataSource of plugin.dataSources ?? []) {
-        dataSources.set(
-          DataSource,
-          new DataSource({
-            pluginSymbol: plugin.name,
-            cache: redisCache,
-            logger,
-            connection: { url: settings.redisUrl },
-            settings: value,
-            telemetry,
-            userAgent: "Riven/e2e",
-          }),
-        );
-      }
-
-      dataSourceMaps.push(dataSources);
-
-      return { dataSources, settings: pluginSettings, logger };
-    };
   })
   .extend("movie", () => {
     const movie = new Movie();

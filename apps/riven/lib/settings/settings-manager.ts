@@ -439,6 +439,15 @@ export class SettingsManager {
     return [];
   }
 
+  /** The title of an installed plugin's settings section, or `undefined` for an unknown package. */
+  public getPluginTitle(packageName: string) {
+    const plugin = this.#installedPlugins.find(
+      (installed) => installed.packageName === packageName,
+    );
+
+    return plugin && this.#sections.get(plugin.sectionId)?.title;
+  }
+
   public async listPlugins(): Promise<{
     plugins: PluginSummary[];
     enabledPluginsLocked: boolean;

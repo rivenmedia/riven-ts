@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getQueues } from "../../_data/queue-data.ts";
+import { getQueues } from "../../_fixtures/fixture-data.ts";
 import { emptyJobCounts } from "../../_utilities/job-counts.ts";
 import { queueHref } from "../../_utilities/queue-routes.ts";
 import { QueuesTable } from "./queues-table.tsx";
@@ -19,13 +19,13 @@ export const Default = meta.story();
 
 Default.test("Lists the three sections with counts", async ({ canvas }) => {
   await expect(canvas.getByText("All queues")).toBeInTheDocument();
-  await expect(canvas.getByText("31 queues")).toBeInTheDocument();
+  await expect(canvas.getByText("32 queues")).toBeInTheDocument();
   await expect(canvas.getByText("Flows · 9 queues")).toBeInTheDocument();
   await expect(
     canvas.getByText("Sandboxed jobs · 3 queues"),
   ).toBeInTheDocument();
   await expect(
-    canvas.getByText("Plugins · 13 plugins, 19 queues"),
+    canvas.getByText("Plugins · 13 plugins, 20 queues"),
   ).toBeInTheDocument();
 });
 
@@ -51,7 +51,7 @@ Default.test(
     await expect(
       canvas.getByRole("button", { name: /^Collapse StremThru\b/u }),
     ).toHaveAttribute("aria-expanded", "true");
-    await expect(stremthruLinks()).toHaveLength(6);
+    await expect(stremthruLinks()).toHaveLength(7);
   },
 );
 
@@ -68,6 +68,31 @@ Default.test(
       "href",
       queueHref("riven.media-item.scrape.requested.plugin[torrentio]"),
     );
+  },
+);
+
+Default.test(
+  "Lists a plugin's fetch queue last in its group, labelled as a fetch queue",
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^Expand StremThru\b/u }),
+    );
+
+    const link = canvas.getByRole("link", { name: "StremThruTorzAPI" });
+    const row = link.closest("tr");
+    const stremthruRows = canvas
+      .getAllByRole("row")
+      .filter((candidate) => candidate.querySelector("a[href*='stremthru']"));
+
+    await expect(link).toHaveAttribute(
+      "href",
+      queueHref("@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue"),
+    );
+    await expect(row).toHaveTextContent("Fetch queue");
+    await expect(stremthruRows.at(-1)).toBe(row);
+    await expect(
+      canvas.getByRole("link", { name: "Scrape requested" }).closest("tr"),
+    ).not.toHaveTextContent("Fetch queue");
   },
 );
 
@@ -104,7 +129,7 @@ WithIdleQueues.test(
     await userEvent.click(toggle);
 
     await expect(toggle).toBeChecked();
-    await expect(total).toHaveTextContent("32 queues");
+    await expect(total).toHaveTextContent("33 queues");
   },
 );
 

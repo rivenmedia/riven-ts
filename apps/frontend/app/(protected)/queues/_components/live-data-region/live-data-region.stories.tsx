@@ -52,3 +52,14 @@ Disconnected.test("Explains that the data is stale", async ({ canvas }) => {
     "2026-11-26T13:52:00.000Z",
   );
 });
+
+export const Dimmed = meta.story({ args: { isDimmed: true } });
+
+Dimmed.test("Dims the data without the stale caption", async ({ canvas }) => {
+  await expect(canvas.getByText("14 jobs waiting").parentElement).toHaveClass(
+    "opacity-45",
+  );
+  await expect(
+    canvas.queryByText(/Showing data from/u),
+  ).not.toBeInTheDocument();
+});

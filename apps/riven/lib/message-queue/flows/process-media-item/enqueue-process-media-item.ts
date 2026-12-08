@@ -58,14 +58,17 @@ export async function enqueueProcessMediaItem(
           isRootItem,
         },
         {
-          opts: toMerged<
-            typeof opts,
-            PartialDeep<NonNullable<FlowJob["opts"]>>
-          >(opts, {
-            deduplication: {
-              id: `process-${mediaItem.type}-${mediaItem.id}`,
-            },
-          }),
+          opts: {
+            ...toMerged<typeof opts, PartialDeep<NonNullable<FlowJob["opts"]>>>(
+              opts,
+              {
+                deduplication: {
+                  id: `process-${mediaItem.type}-${mediaItem.id}`,
+                },
+              },
+            ),
+            rivenContext: { mediaItemId: mediaItem.id },
+          },
         },
       ),
     );

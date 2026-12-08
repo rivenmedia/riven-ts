@@ -20,6 +20,8 @@ it.for([
     "Content service requested",
   ],
   ["riven-external.item-requested.plugin[seerr]", "Item requested"],
+  ["@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue", "StremThruTorzAPI"],
+  ["unknown-TestAPI-fetch-queue", "TestAPI"],
 ] as const)("names the %s queue %j", ([queueName, expected]) => {
   expect(getQueueDisplayName(queueName)).toBe(expected);
 });

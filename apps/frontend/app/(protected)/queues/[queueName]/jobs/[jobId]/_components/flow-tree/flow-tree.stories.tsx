@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getJob } from "../../../../../_data/queue-data.ts";
+import { getJob } from "../../../../../_fixtures/fixture-data.ts";
 import { jobHref } from "../../../../../_utilities/queue-routes.ts";
 import { FlowTree } from "./flow-tree.tsx";
 
@@ -74,7 +74,13 @@ Default.test("Collapses and expands a node", async ({ canvas, userEvent }) => {
 
 export const SingleJob = meta.story({
   args: {
-    root: { id: "1", queueName: "scrape-item", state: "waiting", children: [] },
+    root: {
+      id: "1",
+      queueName: "scrape-item",
+      state: "waiting",
+      hiddenChildCount: 0,
+      children: [],
+    },
     currentJobId: "1",
     currentQueueName: "scrape-item",
   },
@@ -91,16 +97,19 @@ export const SharedIds = meta.story({
       id: "7",
       queueName: "process-item-request",
       state: "completed",
+      hiddenChildCount: 0,
       children: [
         {
           id: "7",
           queueName: "scrape-item",
           state: "completed",
+          hiddenChildCount: 0,
           children: [
             {
               id: "9",
               queueName: "parse-scrape-results",
               state: "completed",
+              hiddenChildCount: 0,
               children: [],
             },
           ],
@@ -139,5 +148,108 @@ SharedIds.test(
     await expect(
       canvas.getByRole("button", { name: "Collapse process-item-request #7" }),
     ).toHaveAttribute("aria-expanded", "true");
+  },
+);
+
+export const ManyChildren = meta.story({
+  args: {
+    root: {
+      id: "48177",
+      queueName: "process-item-request",
+      state: "waiting-children",
+      hiddenChildCount: 10,
+      children: Array.from({ length: 3 }, (_, index) => ({
+        id: (48_200 + index).toString(),
+        queueName: "scrape-item",
+        state: "completed" as const,
+        hiddenChildCount: 0,
+        children: [],
+      })),
+    },
+    currentJobId: "48177",
+    currentQueueName: "process-item-request",
+  },
+});
+
+ManyChildren.test(
+  "Counts the children Riven left out",
+  async ({ canvas, userEvent }) => {
+    await expect(canvas.getAllByRole("link")).toHaveLength(4);
+    await expect(canvas.getByText("+10 more")).toBeVisible();
+
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: "Collapse process-item-request #48177",
+      }),
+    );
+
+    await expect(canvas.queryByText("+10 more")).toBeNull();
+  },
+);
+
+const fetchQueueName = "@repo/plugin-stremthru-StremThruTorzAPI-fetch-queue";
+
+export const WithFetchQueue = meta.story({
+  args: {
+    root: {
+      id: "51002",
+      queueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+      state: "completed",
+      hiddenChildCount: 0,
+      children: [
+        {
+          id: "GET https://stremthru.example/v0/torz/search",
+          queueName: fetchQueueName,
+          state: "completed",
+          hiddenChildCount: 0,
+          children: [],
+        },
+      ],
+    },
+    currentJobId: "51002",
+    currentQueueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+  },
+});
+
+WithFetchQueue.test("Links a fetch job to its job page", async ({ canvas }) => {
+  await expect(
+    canvas.getByRole("link", { name: new RegExp(`^${fetchQueueName}`, "u") }),
+  ).toHaveAttribute(
+    "href",
+    jobHref(fetchQueueName, "GET https://stremthru.example/v0/torz/search"),
+  );
+});
+
+export const WithUnknownQueue = meta.story({
+  args: {
+    root: {
+      id: "51002",
+      queueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+      state: "completed",
+      hiddenChildCount: 0,
+      children: [
+        {
+          id: "7",
+          queueName: "some-unknown-queue",
+          state: "completed",
+          queueKnown: false,
+          hiddenChildCount: 0,
+          children: [],
+        },
+      ],
+    },
+    currentJobId: "51002",
+    currentQueueName: "riven.media-item.scrape.requested.plugin[stremthru]",
+  },
+});
+
+WithUnknownQueue.test(
+  "Shows a job in an unknown queue without a link",
+  async ({ canvas }) => {
+    await expect(canvas.getByText("some-unknown-queue")).toBeVisible();
+    await expect(canvas.getAllByRole("link")).toHaveLength(1);
+    await expect(
+      canvas.queryByRole("link", { name: /some-unknown-queue/u }),
+    ).toBeNull();
   },
 );

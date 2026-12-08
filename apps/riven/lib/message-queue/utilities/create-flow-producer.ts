@@ -8,6 +8,7 @@ import { createPluginFlowJob } from "./create-flow-plugin-job.ts";
 import { queueRegistry } from "./queue-registry.ts";
 
 import type { Flow } from "#message-queue/flows/index.ts";
+import type { JobContext } from "./job-context.ts";
 import type { ParamsFor } from "@repo/util-plugin-sdk";
 import type { RivenEvent } from "@repo/util-plugin-sdk/events";
 import type {
@@ -52,6 +53,7 @@ export class ExtendedFlowProducer extends FlowProducer {
     data: ParamsFor<z.input<I>>,
     opts: Partial<Omit<JobsOptions, "name" | "queueName" | "data">> = {},
     children?: FlowChildJob[],
+    context?: JobContext,
   ): Promise<PluginJobNode<ParamsFor<z.input<I>>, z.infer<O>>> {
     const job = createPluginFlowJob(
       inputSchema,
@@ -60,6 +62,7 @@ export class ExtendedFlowProducer extends FlowProducer {
       data,
       opts,
       children,
+      context,
     );
 
     const { jobId } = job.opts ?? {};

@@ -24,6 +24,7 @@
     "next.config.ts",
     "oxlint.config.ts",
     "playwright.config.ts",
+    "process-env.d.ts",
     "proxy.ts",
     "vitest.config.ts",
     "vitest.setup.ts",

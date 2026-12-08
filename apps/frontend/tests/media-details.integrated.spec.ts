@@ -1,9 +1,9 @@
 import { journeyFixtures } from "@repo/util-e2e";
 
 import { http } from "msw/http";
-import { ws } from "msw/ws";
 
 import { expect, test } from "#playwright/integrated-fixtures.ts";
+import { trackSubscriptions } from "#playwright/track-subscriptions.ts";
 import { waitForHydration } from "#playwright/wait-for-hydration.ts";
 
 import type { AnyHandler } from "msw";
@@ -13,51 +13,6 @@ const { unrequestedMovie, unrequestedShow, season, episode } =
 const { movieRequest } = journeyFixtures;
 
 test.use({ signedInAs: "user" });
-
-interface GraphQLWsMessage {
-  id?: string;
-  type: string;
-  payload?: { operationName?: string };
-}
-
-/**
- * Tracks the browser's active GraphQL subscriptions to `operationName`, from the frames it sends over its WebSocket.
- * Riven doesn't replay a state change to a subscription that starts after it, so a test waits for one to be active.
- *
- * Subscriptions start when the page's WebSocket connects, so this must be called before the page loads.
- *
- * @returns The IDs of the active subscriptions
- */
-const trackSubscriptions = (
-  network: { use: (...handlers: AnyHandler[]) => void },
-  operationName: string,
-) => {
-  const activeIds = new Set<string>();
-
-  network.use(
-    ws.link("/graphql").addEventListener("connection", ({ client }) => {
-      client.addEventListener("message", ({ data }) => {
-        if (typeof data !== "string") {
-          return;
-        }
-
-        const { id, type, payload } = JSON.parse(data) as GraphQLWsMessage;
-
-        if (!id) {
-          return;
-        }
-
-        if (type === "subscribe" && payload?.operationName === operationName) {
-          activeIds.add(id);
-        } else if (type === "complete") {
-          activeIds.delete(id);
-        }
-      });
-    }),
-  );
-
-  return activeIds;
-};
 
 /**
  * Holds the page's refreshes (its RSC requests to the Next.js server) while it's held,

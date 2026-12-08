@@ -2,7 +2,7 @@ import { expect } from "storybook/test";
 
 import { preview } from "#.storybook/preview.tsx";
 
-import { getJobs } from "../../../_data/queue-data.ts";
+import { getJobs } from "../../../_fixtures/fixture-data.ts";
 import { JobPagination } from "./job-pagination.tsx";
 
 const meta = preview.meta({

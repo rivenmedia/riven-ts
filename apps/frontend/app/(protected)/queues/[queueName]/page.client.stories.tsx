@@ -1,13 +1,30 @@
 import { useState } from "react";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, mocked, waitFor, within } from "storybook/test";
 import { INITIAL_VIEWPORTS } from "storybook/viewport";
 
 import { preview } from "#.storybook/preview.tsx";
+import { useLiveConnection } from "#components/providers/live-connection/live-connection.tsx";
+import {
+  createQueueJobsLiveFeed,
+  queueBackendUnavailableResult,
+  toQueueJobsLiveResult,
+} from "#mocks/handlers/queues.handler.ts";
 
-import { getJobs, getLiveStatus, getQueue } from "../_data/queue-data.ts";
+import {
+  batchResult,
+  queueResult,
+} from "../_fixtures/action-results.fixture.ts";
+import { getJobs, getQueue } from "../_fixtures/fixture-data.ts";
 import { FIXTURE_NOW } from "../_fixtures/jobs.fixture.ts";
+import { useNow } from "../_hooks/use-now.ts";
+import { cleanQueue } from "./_actions/clean-queue.action.ts";
+import { pauseQueue } from "./_actions/pause-queue.action.ts";
+import { removeJobs } from "./_actions/remove-jobs.action.ts";
+import { resumeQueue } from "./_actions/resume-queue.action.ts";
+import { retryJobs } from "./_actions/retry-jobs.action.ts";
 import { QueuePage } from "./page.client.tsx";
 
+import type { QueueJobsLiveFeed } from "#mocks/handlers/queues.handler.ts";
 import type { JobState } from "../_utilities/job-states.ts";
 import type { QueuePageProps } from "./page.client.tsx";
 
@@ -25,11 +42,55 @@ const props = (queueName: string, state: JobState) => {
   };
 };
 
-const disconnected = {
-  ...getLiveStatus(),
-  connectionStatus: "disconnected",
-  reconnectAttempts: 3,
-} as const;
+/** The story's live feed. Its loader creates one for each story, so no story shares another's subscribers. */
+const feedOf = (loaded: { feed?: QueueJobsLiveFeed }) => {
+  expect.assert(loaded.feed);
+
+  return loaded.feed;
+};
+
+/** Riven can't be reached: the socket has given up and nothing arrives. */
+const mockDisconnected = () => {
+  mocked(useLiveConnection).mockReturnValue({
+    status: "disconnected",
+    reconnectAttempts: 5,
+    maxReconnectAttempts: 5,
+  });
+};
+
+/** Riven's next view of `process-media-item`'s failed jobs, after job 49012 has left them. */
+const withoutJob49012 = () => {
+  const queue = getQueue("process-media-item");
+  const jobPage = getJobs("process-media-item", "failed", 1);
+
+  expect.assert(queue);
+
+  return toQueueJobsLiveResult(
+    { ...queue, counts: { ...queue.counts, failed: queue.counts.failed - 1 } },
+    {
+      ...jobPage,
+      jobs: jobPage.jobs.filter(({ id }) => id !== "49012"),
+      total: jobPage.total - 1,
+    },
+  );
+};
+
+/** Riven carries out every action in full. */
+const mockActionsSucceed = () => {
+  mocked(retryJobs).mockImplementation(async ({ jobIds }) =>
+    Promise.resolve(batchResult(jobIds)),
+  );
+  mocked(removeJobs).mockImplementation(async ({ jobIds }) =>
+    Promise.resolve(batchResult(jobIds)),
+  );
+  mocked(pauseQueue).mockImplementation(async ({ queueName }) =>
+    Promise.resolve(queueResult(queueName, true)),
+  );
+  mocked(resumeQueue).mockImplementation(async ({ queueName }) =>
+    Promise.resolve(queueResult(queueName, false)),
+  );
+  mocked(cleanQueue).mockResolvedValue({ data: 7 });
+};
 
 const expectToast = async (root: HTMLElement, text: string) => {
   const toasts = within(
@@ -46,9 +107,22 @@ const meta = preview.meta({
   component: QueuePage,
   args: {
     ...props("process-media-item", "failed"),
-    liveStatus: getLiveStatus(),
-    now: FIXTURE_NOW,
+    serverNow: FIXTURE_NOW,
     locale: "en-GB",
+    canManage: true,
+  },
+  loaders: [() => ({ feed: createQueueJobsLiveFeed() })],
+  beforeEach({ loaded, msw }) {
+    mocked(useNow).mockImplementation((serverNow) => serverNow);
+    mockActionsSucceed();
+
+    msw.use(feedOf(loaded).handler);
+  },
+  async play({ loaded }) {
+    // Riven sends the view as soon as the page subscribes
+    await waitFor(async () => {
+      await expect(feedOf(loaded).subscriberCount).toBeGreaterThan(0);
+    });
   },
 });
 
@@ -149,10 +223,9 @@ PausedQueue.test(
 );
 
 export const DisconnectedPaused = meta.story({
-  args: {
-    ...props("request-subtitles", "paused"),
-    liveStatus: disconnected,
-  },
+  args: props("request-subtitles", "paused"),
+  loaders: [() => ({ feed: createQueueJobsLiveFeed({ silent: true }) })],
+  beforeEach: mockDisconnected,
 });
 
 DisconnectedPaused.test("Turns resume off", async ({ canvas }) => {
@@ -168,9 +241,10 @@ DisconnectedPaused.test("Turns resume off", async ({ canvas }) => {
 export const Disconnected = meta.story({
   args: {
     ...props("process-media-item", "failed"),
-    liveStatus: disconnected,
     initialSelectedIds: ["49012", "48702"],
   },
+  loaders: [() => ({ feed: createQueueJobsLiveFeed({ silent: true }) })],
+  beforeEach: mockDisconnected,
 });
 
 Disconnected.test("Turns actions off", async ({ canvas }) => {
@@ -180,6 +254,83 @@ Disconnected.test("Turns actions off", async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name })).toBeDisabled();
   }
 });
+
+export const BackendUnavailable = meta.story({
+  args: { initialSelectedIds: ["49012", "48702"] },
+  loaders: [
+    () => {
+      const feed = createQueueJobsLiveFeed();
+
+      feed.publish({ queueJobsLive: queueBackendUnavailableResult });
+
+      return { feed };
+    },
+  ],
+});
+
+BackendUnavailable.test(
+  "Shows the last data as stale and turns actions off",
+  async ({ canvas }) => {
+    await expect(await canvas.findByText(/^Showing data from/u)).toBeVisible();
+    await expect(canvas.getByText("Connection Error")).toBeVisible();
+    await expect(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    ).toBeVisible();
+
+    for (const name of ["Retry", "Remove", "Pause queue", "Clean"]) {
+      await expect(canvas.getByRole("button", { name })).toBeDisabled();
+    }
+  },
+);
+
+export const LiveSelectionDrop = meta.story({
+  args: { initialSelectedIds: ["49012"] },
+});
+
+LiveSelectionDrop.test(
+  "Drops a selected job that leaves the page",
+  async ({ canvas, loaded }) => {
+    await expect(canvas.getByText("Selected")).toBeVisible();
+
+    feedOf(loaded).publish(withoutJob49012());
+
+    await waitFor(async () => {
+      await expect(
+        canvas.queryByRole("checkbox", { name: "Select job 49012" }),
+      ).not.toBeInTheDocument();
+    });
+    await expect(canvas.queryByText("Selected")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: "Failed 6" })).toBeVisible();
+
+    feedOf(loaded).publish(
+      toQueueJobsLiveResult(
+        getQueue("process-media-item") ?? expect.fail("Missing queue"),
+        getJobs("process-media-item", "failed", 1),
+      ),
+    );
+
+    // Back on the page, it isn't selected again
+    await expect(
+      await canvas.findByRole("checkbox", { name: "Select job 49012" }),
+    ).not.toBeChecked();
+    await expect(canvas.queryByText("Selected")).not.toBeInTheDocument();
+  },
+);
+
+export const ReadOnly = meta.story({
+  args: { canManage: false, initialSelectedIds: ["49012", "48702"] },
+});
+
+ReadOnly.test(
+  "Turns actions off without the manage permission",
+  async ({ canvas }) => {
+    await expect(canvas.queryByText(/^Showing data from/u)).toBeNull();
+
+    for (const name of ["Retry", "Remove", "Pause queue", "Clean"]) {
+      await expect(canvas.getByRole("button", { name })).toBeDisabled();
+    }
+  },
+);
 
 export const ChildJobPreselected = meta.story({
   args: { initialSelectedIds: ["48998", "49012", "48702"] },
@@ -255,6 +406,41 @@ Failed.test(
     await expect(
       canvas.queryByRole("button", { name: "Clear selection" }),
     ).not.toBeInTheDocument();
+  },
+);
+
+Failed.test(
+  "Keeps the jobs an open confirmation was asked about",
+  async ({ canvas, canvasElement, loaded, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    for (const id of ["49012", "48702"]) {
+      await userEvent.click(
+        canvas.getByRole("checkbox", { name: `Select job ${id}` }),
+      );
+    }
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+
+    const dialog = await body.findByRole("alertdialog", {
+      name: "Remove 2 jobs?",
+    });
+
+    feedOf(loaded).publish(withoutJob49012());
+
+    await waitFor(async () => {
+      await expect(
+        canvas.queryByRole("checkbox", { name: "Select job 49012" }),
+      ).not.toBeInTheDocument();
+    });
+    await expect(dialog).toBeVisible();
+    await expect(within(dialog).getByText(/#49012 and #48702/u)).toBeVisible();
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Remove 2 jobs" }),
+    );
+
+    await expectToast(canvasElement, "Removed 2 jobs");
   },
 );
 
@@ -386,5 +572,202 @@ SelectionReset.test(
     for (const checkbox of canvas.queryAllByRole("checkbox")) {
       await expect(checkbox).not.toBeChecked();
     }
+  },
+);
+
+export const PartialRetry = meta.story({
+  args: { initialSelectedIds: ["49012", "48702"] },
+  beforeEach() {
+    mocked(retryJobs).mockResolvedValue(
+      batchResult(["49012"], [{ id: "48702", reason: "Job not found" }]),
+    );
+  },
+});
+
+PartialRetry.test(
+  "Warns about the jobs Riven refused and keeps them selected",
+  async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+
+    await expectToast(canvasElement, "Retried 1 of 2 jobs");
+    await expectToast(canvasElement, "Job not found");
+    await expect(mocked(retryJobs)).toHaveBeenCalledWith({
+      queueName: "process-media-item",
+      jobIds: ["49012", "48702"],
+    });
+    await expect(
+      canvas.getByRole("checkbox", { name: "Select job 48702" }),
+    ).toBeChecked();
+    await expect(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    ).not.toBeChecked();
+    await expect(
+      canvas.getByText("Selected").previousElementSibling,
+    ).toHaveTextContent("1");
+  },
+);
+
+export const RemovePending = meta.story({
+  args: { initialSelectedIds: ["49012", "48702"] },
+  beforeEach() {
+    // Riven is still stopping the jobs' children
+    mocked(removeJobs).mockReturnValue(
+      new Promise(() => {
+        /* never settles */
+      }),
+    );
+  },
+  async play({ canvas, canvasElement, userEvent }) {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+    await userEvent.click(
+      await body.findByRole("button", { name: "Remove 2 jobs" }),
+    );
+  },
+});
+
+RemovePending.test(
+  "Holds the confirmation open with a spinner until Riven answers",
+  async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = body.getByRole("alertdialog", { name: "Remove 2 jobs?" });
+    const confirm = within(dialog).getByRole("button", {
+      name: "Remove 2 jobs",
+    });
+
+    await expect(confirm).toBeDisabled();
+    await expect(confirm).toHaveAttribute("aria-busy", "true");
+    await expect(
+      within(dialog).getByRole("button", { name: "Cancel" }),
+    ).toBeDisabled();
+    await expect(dialog).toBeVisible();
+  },
+);
+
+Failed.test(
+  "Says why Riven couldn't remove any of the jobs",
+  async ({ canvas, canvasElement, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    mocked(removeJobs).mockResolvedValue(
+      batchResult(
+        [],
+        [
+          { id: "49012", reason: "Job is running" },
+          { id: "48702", reason: "Job not found" },
+        ],
+      ),
+    );
+
+    for (const id of ["49012", "48702"]) {
+      await userEvent.click(
+        canvas.getByRole("checkbox", { name: `Select job ${id}` }),
+      );
+    }
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+    await userEvent.click(
+      await body.findByRole("button", { name: "Remove 2 jobs" }),
+    );
+
+    await expectToast(canvasElement, "Couldn't remove 2 jobs");
+    await expectToast(canvasElement, "Job is running");
+    await waitFor(async () => {
+      await expect(body.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+    await expect(
+      canvas.getByText("Selected").previousElementSibling,
+    ).toHaveTextContent("2");
+  },
+);
+
+Failed.test(
+  "Says when an action fails",
+  async ({ canvas, canvasElement, userEvent }) => {
+    mocked(retryJobs).mockResolvedValue({
+      serverError: "Something went wrong while executing the operation.",
+    });
+
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+
+    await expectToast(
+      canvasElement,
+      "Something went wrong while executing the operation.",
+    );
+    await expect(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    ).toBeChecked();
+  },
+);
+
+Failed.test(
+  "Holds Remove while a Retry runs",
+  async ({ canvas, canvasElement, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    mocked(retryJobs).mockReturnValue(
+      new Promise(() => {
+        /* never settles */
+      }),
+    );
+
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+
+    const confirm = await body.findByRole("button", { name: "Remove 1 job" });
+
+    await expect(confirm).toBeDisabled();
+    await expect(confirm).toHaveAttribute("aria-busy", "true");
+    await expect(mocked(removeJobs)).not.toHaveBeenCalled();
+  },
+);
+
+Failed.test(
+  "Says when an action throws",
+  async ({ canvas, canvasElement, userEvent }) => {
+    mocked(retryJobs).mockRejectedValue(new Error("Riven can't be reached"));
+
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Retry" }));
+
+    await expectToast(canvasElement, "Riven can't be reached");
+    await expect(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    ).toBeChecked();
+  },
+);
+
+Failed.test(
+  "Turns an open confirmation off when Riven can't be reached",
+  async ({ canvas, canvasElement, loaded, userEvent }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      canvas.getByRole("checkbox", { name: "Select job 49012" }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Remove" }));
+
+    const dialog = await body.findByRole("alertdialog", {
+      name: "Remove 1 job?",
+    });
+
+    feedOf(loaded).publish({ queueJobsLive: queueBackendUnavailableResult });
+
+    await waitFor(async () => {
+      await expect(
+        within(dialog).getByRole("button", { name: "Remove 1 job" }),
+      ).toBeDisabled();
+    });
+    await expect(dialog).toBeVisible();
+    await expect(mocked(removeJobs)).not.toHaveBeenCalled();
   },
 );
