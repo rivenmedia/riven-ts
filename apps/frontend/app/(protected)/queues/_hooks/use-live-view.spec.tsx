@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// @vitest-environment-options {"url": "http://example.test/"}
 import {
   ApolloClient,
   ApolloLink,

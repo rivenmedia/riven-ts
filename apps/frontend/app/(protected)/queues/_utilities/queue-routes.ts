@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { DEFAULT_RANGE } from "./throughput-ranges.ts";
 
 import type { ThroughputRange } from "../_types/job-queue.ts";
@@ -55,9 +57,7 @@ const MAX_PAGE = 2 ** 31 - 1;
  * Values above the GraphQL `Int` range are capped, so the query still runs.
  */
 export function parsePageParam(value: string | string[] | undefined): number {
-  if (typeof value !== "string" || !/^[1-9]\d*$/u.test(value)) {
-    return 1;
-  }
+  const clampedValue = Math.min(MAX_PAGE, Math.max(1, Number(value)));
 
-  return Math.min(Number(value), MAX_PAGE);
+  return z.int().min(1).catch(1).parse(clampedValue);
 }

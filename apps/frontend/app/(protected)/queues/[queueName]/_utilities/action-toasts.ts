@@ -5,7 +5,7 @@ import { batchResultToast } from "./action-copy.ts";
 
 import type { BatchResult } from "./action-copy.ts";
 
-/** Toasts the outcome of a Retry or Remove (D26). */
+/** Toasts the outcome of a Retry or Remove. */
 export function showBatchResult(
   action: "retry" | "remove",
   result: BatchResult,

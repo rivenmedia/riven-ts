@@ -27,7 +27,7 @@ it("labels the delayed state as Scheduled", () => {
 it("never labels a state as Delayed", () => {
   expect.hasAssertions();
 
-  for (const state of JOB_STATES) {
+  for (const state of JOB_STATES.options) {
     expect(jobStateLabels[state]).not.toMatch(/delayed/iu);
   }
 });

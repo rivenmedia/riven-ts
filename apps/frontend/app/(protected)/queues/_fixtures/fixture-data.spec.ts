@@ -171,7 +171,7 @@ it("gives every generated job in a child queue a parent", () => {
       continue;
     }
 
-    for (const state of JOB_STATES) {
+    for (const state of JOB_STATES.options) {
       for (const job of getJobs(queue.name, state, 1).jobs) {
         if (queue.name === "process-media-item" && state === "failed") {
           continue;

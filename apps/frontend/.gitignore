@@ -16,3 +16,6 @@ public/mockServiceWorker.js
 **/__vis__/**/__results__
 **/__vis__/local
 **/__vis__/component-test-run*.json
+
+!.env.*
+.env*.local

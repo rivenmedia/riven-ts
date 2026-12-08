@@ -8,6 +8,7 @@ import { ON_MEDIA_ITEM_STATE_CHANGED } from "#components/item-state-badge/_subsc
 import { api } from "#mocks/graphql.ts";
 
 import type { GetMediaItemActionsQueryVariables } from "#app/(protected)/details/media/[type]/[id]/_components/item-action-toolbar/_queries/get-media-item-actions.query.typegen.ts";
+import type { Episode, Season } from "#app/_types/__generated__/graphql.ts";
 import type { MediaItemAction } from "@repo/util-plugin-sdk/dto/enums/media-item-action.enum";
 import type { MediaItemState } from "@repo/util-plugin-sdk/dto/enums/media-item-state.enum";
 
@@ -29,13 +30,16 @@ const toEpisodes = (
   { episodes }: MockedSeasonState,
   changes = new Map<number, MediaItemState>(),
 ) =>
-  [...episodes].map(([number, { id, isRequested, state }]) => ({
-    __typename: "Episode" as const,
-    id,
-    number,
-    isRequested,
-    state: changes.get(number) ?? state,
-  }));
+  [...episodes].map(
+    ([number, { id, isRequested, state }]) =>
+      ({
+        __typename: "Episode",
+        id,
+        number,
+        isRequested,
+        state: changes.get(number) ?? state,
+      }) satisfies Partial<Episode>,
+  );
 
 /**
  * Mirrors the actions Riven makes available for a season or episode.
@@ -71,10 +75,10 @@ const toMediaItem = (
 
   if (type === "season") {
     return {
-      __typename: "Season" as const,
+      __typename: "Season",
       id: seasonState.id,
       availableActions: toAvailableActions(seasonState),
-    };
+    } satisfies Partial<Season>;
   }
 
   const episode =
@@ -83,11 +87,11 @@ const toMediaItem = (
       : undefined;
 
   return episode
-    ? {
-        __typename: "Episode" as const,
+    ? ({
+        __typename: "Episode",
         id: episode.id,
         availableActions: toAvailableActions(episode),
-      }
+      } satisfies Partial<Episode>)
     : null;
 };
 

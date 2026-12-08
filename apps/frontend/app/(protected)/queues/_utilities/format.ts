@@ -1,27 +1,28 @@
-import { DateTime } from "luxon";
+import { DateTime, Duration } from "luxon";
 
 export function formatCount(value: number, locale: string) {
   return new Intl.NumberFormat(locale).format(value);
 }
 
-/** 0.2 s, 32.4 s, 4 min 12 s, 2 h 5 min. Always one decimal under a minute. */
+/** 0.2s, 32.4s, 4m 12s, 2h, 5m. Always one decimal under a minute. */
 export function formatDuration(milliseconds: number) {
-  const tenths = Math.round(milliseconds / 100);
-
-  if (tenths < 600) {
-    return `${(tenths / 10).toFixed(1)} s`;
+  if (milliseconds <= 0) {
+    return "-";
   }
 
-  const totalSeconds = Math.round(milliseconds / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
+  const fractionDigits = Math.round(milliseconds / 100) < 600 ? 1 : 0;
 
-  if (hours > 0) {
-    return `${hours.toString()} h ${minutes.toString()} min`;
-  }
-
-  return `${minutes.toString()} min ${seconds.toString()} s`;
+  return Duration.fromMillis(milliseconds)
+    .shiftTo("hours", "minutes", "seconds")
+    .toHuman({
+      compactDisplay: "short",
+      showZeros: false,
+      trailingZeroDisplay: "auto",
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+      unitDisplay: "narrow",
+      roundingIncrement: 1,
+    });
 }
 
 /** The duration from one ISO time to another. Never negative: an overdue time reads as 0.0 s. */

@@ -104,6 +104,7 @@
     "lint": {
       "dependsOn": [
         "^build",
+        "codegen:nextjs-types",
         "codegen:gql",
         "codegen:api-schemas",
         "transit:source-files"

@@ -131,7 +131,7 @@ export function QueuePage({
     scope,
     ids: initialSelectedIds ? new Set(initialSelectedIds) : NO_SELECTION,
   });
-  // An open confirmation keeps the jobs it asked about, even if they leave the page (D30).
+  // An open confirmation keeps the jobs it asked about, even if they leave the page.
   const [removeConfirm, setRemoveConfirm] = useState<{
     ids: readonly string[];
     open: boolean;
@@ -143,7 +143,7 @@ export function QueuePage({
   const selectedIds = selection.scope === scope ? selection.ids : NO_SELECTION;
   const visibleIds = new Set(jobPage.jobs.map(({ id }) => id));
 
-  // A selected job that leaves the page drops out of the selection, so it isn't selected again if it comes back (D30)
+  // A selected job that leaves the page drops out of the selection, so it isn't selected again if it comes back.
   if ([...selectedIds].some((id) => !visibleIds.has(id))) {
     setSelection({
       scope,
@@ -172,7 +172,7 @@ export function QueuePage({
     });
   };
   /**
-   * Keeps the jobs Riven refused selected, in the scope the action started in (D26).
+   * Keeps the jobs Riven refused selected, in the scope the action started in.
    *
    * The jobs it acted on leave the view once Riven's next snapshot arrives, as the backend polls straight after a change.
    */

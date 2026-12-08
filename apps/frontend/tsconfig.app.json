@@ -26,7 +26,8 @@
     "lib/**/*.ts",
     "lib/**/*.tsx",
     "lib/**/*.mts",
-    "mocks/**/*.ts"
+    "mocks/**/*.ts",
+    "process-env.d.ts"
   ],
   "exclude": [
     "**/*.spec.ts",
