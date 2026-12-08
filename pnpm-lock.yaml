@@ -717,8 +717,8 @@ catalogs:
       specifier: ^5.0.0
       version: 5.0.0
     ws:
-      specifier: ^8.22.0
-      version: 8.22.0
+      specifier: ^8.23.0
+      version: 8.23.1
     xstate:
       specifier: ^5.31.1
       version: 5.31.1
@@ -871,10 +871,10 @@ importers:
     dependencies:
       '@apollo/client':
         specifier: 'catalog:'
-        version: 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
+        version: 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
       '@apollo/client-integration-nextjs':
         specifier: 'catalog:'
-        version: 0.14.5(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(@types/react@19.3.0)(graphql@16.14.0)(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.62.1)(@types/node@24.12.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
+        version: 0.14.5(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(@types/react@19.3.0)(graphql@16.14.0)(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.62.1)(@types/node@24.12.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.8.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -931,7 +931,7 @@ importers:
         version: 16.14.0
       graphql-ws:
         specifier: 'catalog:'
-        version: 6.4.1(graphql@16.14.0)(ws@8.22.0)
+        version: 6.4.1(graphql@16.14.0)(ws@8.23.1)
       lucide-react:
         specifier: 'catalog:'
         version: 0.562.0(react@19.3.0)
@@ -1142,13 +1142,13 @@ importers:
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.12.4)(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1(@noble/hashes@2.3.0))(msw@3.0.3(@types/node@24.12.4)(@typescript/typescript6@6.0.2)(graphql@16.14.0)(supports-color@10.2.2)(vite@8.3.5(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.3.5(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       ws:
         specifier: 'catalog:'
-        version: 8.22.0
+        version: 8.23.1
 
   apps/riven:
     dependencies:
       '@apollo/client':
         specifier: 'catalog:'
-        version: 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
+        version: 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
       '@apollo/server':
         specifier: 'catalog:'
         version: 5.5.1(graphql@16.14.0)(supports-color@10.2.2)
@@ -1295,7 +1295,7 @@ importers:
         version: 2.0.1(graphql@16.14.0)
       graphql-ws:
         specifier: 'catalog:'
-        version: 6.4.1(graphql@16.14.0)(ws@8.22.0)
+        version: 6.4.1(graphql@16.14.0)(ws@8.23.1)
       keyv:
         specifier: 'catalog:'
         version: 5.6.0
@@ -1331,7 +1331,7 @@ importers:
         version: 5.0.0(winston@3.19.0)
       ws:
         specifier: 'catalog:'
-        version: 8.22.0
+        version: 8.23.1
       xstate:
         specifier: 'catalog:'
         version: 5.31.1
@@ -1344,7 +1344,7 @@ importers:
     devDependencies:
       '@apollo/client-devtools-vscode':
         specifier: 'catalog:'
-        version: 4.25.6(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(graphql@16.14.0)(rxjs@7.8.2)
+        version: 4.25.6(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(graphql@16.14.0)(rxjs@7.8.2)
       '@faker-js/faker':
         specifier: 'catalog:'
         version: 10.6.0
@@ -1446,7 +1446,7 @@ importers:
     dependencies:
       '@apollo/client':
         specifier: 'catalog:'
-        version: 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
+        version: 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
       '@inkjs/ui':
         specifier: 'catalog:'
         version: 2.0.0(ink@7.1.1(@types/react@19.3.0)(react-devtools-core@7.0.1)(react@19.3.0))
@@ -7867,10 +7867,6 @@ packages:
   '@tailwindcss/postcss@4.3.0':
     resolution: {integrity: sha512-Jm05Tjx+9yCLGv5qw1c+84Psds8MnyrEQYCB+FFk2lgGiUjlRqdxke4mVTuYrj2xnVZqKim2Apr5ySuQRYAw/w==}
 
-  '@testing-library/dom@10.4.1':
-    resolution: {integrity: sha512-o4PXJQidqJl82ckFaXUeoAW+XysPLauYI43Abki5hABd853iMhitooc6znOnczgbTYmEP6U6/y1ZyKAIsvMKGg==}
-    engines: {node: '>=18'}
-
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
     engines: {node: '>=18'}
@@ -9211,8 +9207,8 @@ packages:
     resolution: {integrity: sha512-Pcw1JTvZLSJH83iiGWt6fRcT+BjZlCDRVwYLbUcHzv/CRpB7r0MlSrGbIyQvVSNyGnbt7G4AXuyCiDR3POvZ1A==}
     engines: {node: '>=16.0.0'}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   css-in-js-utils@3.1.0:
@@ -13342,8 +13338,8 @@ packages:
     resolution: {integrity: sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==}
     engines: {node: '>=6'}
 
-  tar@7.5.22:
-    resolution: {integrity: sha512-MFO/QzvtAOmJbkhOaCTvbGcFN9L9b+JunIsDwaKljSOdcLMea3NJ1k9Usz/rjdfSXTq4dfzfeS7W4p4YOAAHeA==}
+  tar@7.5.24:
+    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
   terminal-link@5.0.0:
@@ -14059,8 +14055,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.22.0:
-    resolution: {integrity: sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -14235,17 +14231,17 @@ snapshots:
     dependencies:
       graphql: 16.14.0
 
-  '@apollo/client-devtools-vscode@4.25.6(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(graphql@16.14.0)(rxjs@7.8.2)':
+  '@apollo/client-devtools-vscode@4.25.6(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(graphql@16.14.0)(rxjs@7.8.2)':
     dependencies:
-      '@apollo/client': 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
+      '@apollo/client': 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
       graphql: 16.14.0
       rxjs: 7.8.2
       semver: 7.8.5
 
-  '@apollo/client-integration-nextjs@0.14.5(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(@types/react@19.3.0)(graphql@16.14.0)(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.62.1)(@types/node@24.12.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)':
+  '@apollo/client-integration-nextjs@0.14.5(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(@types/react@19.3.0)(graphql@16.14.0)(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.62.1)(@types/node@24.12.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)':
     dependencies:
-      '@apollo/client': 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
-      '@apollo/client-react-streaming': 0.14.5(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(@types/react@19.3.0)(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
+      '@apollo/client': 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
+      '@apollo/client-react-streaming': 0.14.5(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(@types/react@19.3.0)(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
       next: 16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.62.1)(@types/node@24.12.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react: 19.3.0
       rxjs: 7.8.2
@@ -14254,9 +14250,9 @@ snapshots:
       - graphql
       - react-dom
 
-  '@apollo/client-react-streaming@0.14.5(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(@types/react@19.3.0)(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)':
+  '@apollo/client-react-streaming@0.14.5(@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2))(@types/react@19.3.0)(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)':
     dependencies:
-      '@apollo/client': 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
+      '@apollo/client': 4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
       '@wry/equality': 0.5.7
       graphql: 16.14.0
@@ -14266,7 +14262,7 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)':
+  '@apollo/client@4.1.9(graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1))(graphql@16.14.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rxjs@7.8.2)':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@16.14.0)
       '@wry/caches': 1.0.1
@@ -14278,7 +14274,7 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.8.1
     optionalDependencies:
-      graphql-ws: 6.4.1(graphql@16.14.0)(ws@8.22.0)
+      graphql-ws: 6.4.1(graphql@16.14.0)(ws@8.23.1)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
@@ -15484,10 +15480,10 @@ snapshots:
       '@graphql-tools/utils': 12.1.0(graphql@16.14.0)
       '@whatwg-node/disposablestack': 0.0.6
       graphql: 16.14.0
-      graphql-ws: 6.4.1(graphql@16.14.0)(ws@8.22.0)
-      isows: 1.0.7(ws@8.22.0)
+      graphql-ws: 6.4.1(graphql@16.14.0)(ws@8.23.1)
+      isows: 1.0.7(ws@8.23.1)
       tslib: 2.8.1
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@fastify/websocket'
       - bufferutil
@@ -15514,9 +15510,9 @@ snapshots:
       '@graphql-tools/utils': 12.1.0(graphql@16.14.0)
       '@types/ws': 8.18.2
       graphql: 16.14.0
-      isomorphic-ws: 5.0.0(ws@8.22.0)
+      isomorphic-ws: 5.0.0(ws@8.23.1)
       tslib: 2.8.1
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -15638,10 +15634,10 @@ snapshots:
       '@whatwg-node/fetch': 0.10.13
       '@whatwg-node/promise-helpers': 1.3.2
       graphql: 16.14.0
-      isomorphic-ws: 5.0.0(ws@8.22.0)
+      isomorphic-ws: 5.0.0(ws@8.23.1)
       sync-fetch: 0.6.0
       tslib: 2.8.1
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@fastify/websocket'
       - '@types/node'
@@ -16323,7 +16319,7 @@ snapshots:
       serve-handler: 6.1.6
       signal-exit: 4.1.0
       typescript: 5.9.3
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -16415,7 +16411,7 @@ snapshots:
       react-devtools-core: 6.1.5
       remeda: 2.58.0
       signal-exit: 4.1.0
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -16528,7 +16524,7 @@ snapshots:
       ajv-formats: 3.0.1
       content-type: 1.0.5
       cors: 2.8.6
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       eventsource: 3.0.7
       eventsource-parser: 3.1.1
       express: 5.2.1(supports-color@10.2.2)
@@ -18937,17 +18933,6 @@ snapshots:
       postcss: 8.5.31
       tailwindcss: 4.3.0
 
-  '@testing-library/dom@10.4.1':
-    dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/runtime': 7.29.7
-      '@types/aria-query': 5.0.4
-      aria-query: 5.3.0
-      dom-accessibility-api: 0.5.16
-      lz-string: 1.5.0
-      picocolors: 1.1.1
-      pretty-format: 27.5.1
-
   '@testing-library/dom@10.4.2':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -18978,9 +18963,9 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@testing-library/user-event@14.6.5(@testing-library/dom@10.4.1)':
+  '@testing-library/user-event@14.6.5(@testing-library/dom@10.4.2)':
     dependencies:
-      '@testing-library/dom': 10.4.1
+      '@testing-library/dom': 10.4.2
 
   '@tmcp/adapter-valibot@0.1.6(tmcp@1.20.0(@typescript/typescript6@6.0.2))(valibot@1.5.0(@typescript/typescript6@6.0.2))':
     dependencies:
@@ -19430,7 +19415,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.1.0
       vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.12.4)(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1(@noble/hashes@2.3.0))(msw@2.13.2(@types/node@24.12.4)(@typescript/typescript6@6.0.2))(vite@8.3.5(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@vitest/browser-playwright'
       - '@vitest/coverage-v8'
@@ -19449,7 +19434,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.1.0
       vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.12.4)(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1(@noble/hashes@2.3.0))(msw@3.0.3(@types/node@24.12.4)(@typescript/typescript6@6.0.2)(graphql@16.14.0)(supports-color@10.2.2)(vite@8.3.5(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.3.5(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@vitest/browser-playwright'
       - '@vitest/coverage-v8'
@@ -20335,7 +20320,7 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -20836,7 +20821,7 @@ snapshots:
       '@types/estree': 1.0.9
       ajv: 6.15.0
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@10.2.2)
       escape-string-regexp: 4.0.0
       eslint-scope: 8.4.0
@@ -20952,7 +20937,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1
@@ -20965,7 +20950,7 @@ snapshots:
   execa@9.6.1:
     dependencies:
       '@sindresorhus/merge-streams': 4.0.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       figures: 6.1.0
       get-stream: 9.0.1
       human-signals: 8.0.1
@@ -21166,12 +21151,12 @@ snapshots:
 
   foreground-child@2.0.0:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 3.0.7
 
   foreground-child@3.3.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
   formatly@0.3.0:
@@ -21544,11 +21529,11 @@ snapshots:
       graphql: 16.14.0
       tslib: 2.8.1
 
-  graphql-ws@6.4.1(graphql@16.14.0)(ws@8.22.0):
+  graphql-ws@6.4.1(graphql@16.14.0)(ws@8.23.1):
     dependencies:
       graphql: 16.14.0
     optionalDependencies:
-      ws: 8.22.0
+      ws: 8.23.1
 
   graphql@16.14.0: {}
 
@@ -21880,7 +21865,7 @@ snapshots:
       type-fest: 5.6.0
       widest-line: 6.0.0
       wrap-ansi: 10.0.0
-      ws: 8.22.0
+      ws: 8.23.1
       yoga-layout: 3.2.1
     optionalDependencies:
       '@types/react': 19.3.0
@@ -22040,13 +22025,13 @@ snapshots:
 
   isexe@3.1.1: {}
 
-  isomorphic-ws@5.0.0(ws@8.22.0):
+  isomorphic-ws@5.0.0(ws@8.23.1):
     dependencies:
-      ws: 8.22.0
+      ws: 8.23.1
 
-  isows@1.0.7(ws@8.22.0):
+  isows@1.0.7(ws@8.23.1):
     dependencies:
-      ws: 8.22.0
+      ws: 8.23.1
 
   istanbul-lib-coverage@3.2.2: {}
 
@@ -22067,7 +22052,7 @@ snapshots:
   istanbul-lib-processinfo@3.0.0:
     dependencies:
       archy: 1.0.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       istanbul-lib-coverage: 3.2.2
       p-map: 3.0.0
       rimraf: 6.1.3
@@ -23347,7 +23332,7 @@ snapshots:
       nopt: 9.0.0
       proc-log: 6.1.0
       semver: 7.8.5
-      tar: 7.5.22
+      tar: 7.5.24
       tinyglobby: 0.2.17
       which: 6.0.0
     transitivePeerDependencies:
@@ -24406,7 +24391,7 @@ snapshots:
   redis-memory-server@0.17.1(supports-color@10.2.2):
     dependencies:
       camelcase: 6.3.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@10.2.2)
       find-cache-dir: 3.3.2
       find-package-json: 1.2.0
@@ -24415,7 +24400,7 @@ snapshots:
       lockfile: 1.0.4
       rimraf: 5.0.10
       semver: 7.8.5
-      tar: 7.5.22
+      tar: 7.5.24
       tmp: 0.2.7
     transitivePeerDependencies:
       - supports-color
@@ -25016,7 +25001,7 @@ snapshots:
 
   spawn-wrap@3.0.0:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       foreground-child: 2.0.0
       is-windows: 1.0.2
       make-dir: 3.1.0
@@ -25102,9 +25087,9 @@ snapshots:
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.1.0(react@19.3.0)
-      '@testing-library/dom': 10.4.1
+      '@testing-library/dom': 10.4.2
       '@testing-library/jest-dom': 6.9.1
-      '@testing-library/user-event': 14.6.5(@testing-library/dom@10.4.1)
+      '@testing-library/user-event': 14.6.5(@testing-library/dom@10.4.2)
       '@vitest/expect': 3.2.4
       '@vitest/spy': 3.2.4
       '@webcontainer/env': 1.1.1
@@ -25116,7 +25101,7 @@ snapshots:
       recast: 0.23.21
       semver: 7.8.5
       use-sync-external-store: 1.6.0(react@19.3.0)
-      ws: 8.22.0
+      ws: 8.23.1
     optionalDependencies:
       '@types/react': 19.3.0
     transitivePeerDependencies:
@@ -25305,7 +25290,7 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 3.6.2
 
-  tar@7.5.22:
+  tar@7.5.24:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
@@ -26047,7 +26032,7 @@ snapshots:
 
   ws@7.5.13: {}
 
-  ws@8.22.0: {}
+  ws@8.23.1: {}
 
   wsl-utils@0.1.0:
     dependencies:

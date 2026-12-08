@@ -264,7 +264,7 @@ catalog:
   vite: ^8.1.3
   winston: ^3.19.0
   winston-daily-rotate-file: ^5.0.0
-  ws: ^8.22.0
+  ws: ^8.23.0
   xstate: ^5.31.1
   yaml: ^2.9.0
   zod: ^4.4.3
