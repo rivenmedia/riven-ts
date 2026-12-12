@@ -24,6 +24,8 @@ export async function proxy(request: NextRequest) {
       privateEnvironment.BACKEND_URL,
     );
 
+    rewriteUrl.search = request.nextUrl.search;
+
     return NextResponse.rewrite(rewriteUrl);
   }
 
