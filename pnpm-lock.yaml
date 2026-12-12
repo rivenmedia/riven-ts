@@ -733,8 +733,8 @@ catalogs:
       version: 0.2.5
   storybook:
     '@storybook/addon-a11y':
-      specifier: ^11.0.0-beta.3
-      version: 11.0.0-beta.3
+      specifier: ^11.0.1
+      version: 11.0.1
     '@storybook/addon-docs':
       specifier: ^11.0.0-beta.3
       version: 11.0.0-beta.3
@@ -1037,7 +1037,7 @@ importers:
         version: link:../../packages/util-docs-generation
       '@storybook/addon-a11y':
         specifier: catalog:storybook
-        version: 11.0.0-beta.3(storybook@11.0.0-beta.3(@types/react@19.3.0)(react@19.3.0))
+        version: 11.0.1(storybook@11.0.0-beta.3(@types/react@19.3.0)(react@19.3.0))
       '@storybook/addon-docs':
         specifier: catalog:storybook
         version: 11.0.0-beta.3(@types/react@19.3.0)(storybook@11.0.0-beta.3(@types/react@19.3.0)(react@19.3.0))
@@ -7533,10 +7533,10 @@ packages:
   '@standard-schema/utils@0.3.0':
     resolution: {integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==}
 
-  '@storybook/addon-a11y@11.0.0-beta.3':
-    resolution: {integrity: sha512-QwZCXyvCMQ5yWoBpULxBNXWYHlwEYshfV3PA6AviKtA/h/fkgOLhwnJ0YqmTJhnMnaIGSIA0K4zpiDkfRHIQMA==}
+  '@storybook/addon-a11y@11.0.1':
+    resolution: {integrity: sha512-xlQQe3eYpgIF/X9sIy42MkmOJsaDKJwD7FvDz9RAgHaBmxn89SrPyGUVk0UduJMAgDQpwSmdI2uWqJvWGIR0hw==}
     peerDependencies:
-      storybook: ^11.0.0-beta.3
+      storybook: ^11.0.1
 
   '@storybook/addon-docs@11.0.0-beta.3':
     resolution: {integrity: sha512-OJZIL+LimBW2uK5W981guMTUvDB/EqOvFAm2n8CAD/3fRe0eVvKnejf5hO4OU2yxnnzAuR7kXJhvP+mSh9WKcg==}
@@ -18656,9 +18656,8 @@ snapshots:
 
   '@standard-schema/utils@0.3.0': {}
 
-  '@storybook/addon-a11y@11.0.0-beta.3(storybook@11.0.0-beta.3(@types/react@19.3.0)(react@19.3.0))':
+  '@storybook/addon-a11y@11.0.1(storybook@11.0.0-beta.3(@types/react@19.3.0)(react@19.3.0))':
     dependencies:
-      '@storybook/global': 5.0.0
       axe-core: 4.13.0
       storybook: 11.0.0-beta.3(@types/react@19.3.0)(react@19.3.0)
 
