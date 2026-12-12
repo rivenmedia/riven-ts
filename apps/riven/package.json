@@ -70,6 +70,7 @@
     "@repo/plugin-listrr": "workspace:^",
     "@repo/plugin-mdblist": "workspace:^",
     "@repo/plugin-notifications": "workspace:^",
+    "@repo/plugin-peerflix": "catalog:",
     "@repo/plugin-plex": "workspace:^",
     "@repo/plugin-seerr": "workspace:^",
     "@repo/plugin-silo": "workspace:^",

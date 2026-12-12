@@ -323,6 +323,9 @@ catalogs:
     '@react-spring/web':
       specifier: ^10.1.2
       version: 10.1.2
+    '@repo/plugin-peerflix':
+      specifier: workspace:^
+      version: workspace:^
     '@repo/util-auth':
       specifier: workspace:^
       version: workspace:^
@@ -1209,6 +1212,9 @@ importers:
       '@repo/plugin-notifications':
         specifier: workspace:^
         version: link:../../packages/plugin-notifications
+      '@repo/plugin-peerflix':
+        specifier: 'catalog:'
+        version: link:../../packages/plugin-peerflix
       '@repo/plugin-plex':
         specifier: workspace:^
         version: link:../../packages/plugin-plex
@@ -1556,6 +1562,9 @@ importers:
 
   apps/wiki:
     dependencies:
+      '@repo/plugin-peerflix':
+        specifier: 'catalog:'
+        version: link:../../packages/plugin-peerflix
       fumadocs-core:
         specifier: 'catalog:'
         version: 16.8.12(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@types/estree-jsx@1.0.5)(@types/hast@3.0.4)(@types/mdast@4.0.4)(@types/react@19.3.0)(lucide-react@0.562.0(react@19.3.0))(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.62.1)(@types/node@24.12.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@10.2.2)(zod@4.6.7)
@@ -2210,6 +2219,49 @@ importers:
       discord-api-types:
         specifier: 'catalog:'
         version: 0.38.42
+      msw:
+        specifier: 'catalog:'
+        version: 3.0.3(@types/node@24.12.4)(@typescript/typescript6@6.0.2)(graphql@16.14.0)(supports-color@10.2.2)(vite@8.3.5(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.74.0(oxlint-tsgolint@0.25.0)
+      typescript:
+        specifier: 'catalog:'
+        version: '@typescript/typescript6@6.0.2'
+      vitest:
+        specifier: catalog:vitest
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.12.4)(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1(@noble/hashes@2.3.0))(msw@3.0.3(@types/node@24.12.4)(@typescript/typescript6@6.0.2)(graphql@16.14.0)(supports-color@10.2.2)(vite@8.3.5(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(vite@8.3.5(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/plugin-peerflix:
+    dependencies:
+      '@repo/util-plugin-sdk':
+        specifier: workspace:^
+        version: link:../util-plugin-sdk
+      '@repo/util-wiki-helpers':
+        specifier: workspace:^
+        version: link:../util-docs-generation
+      type-graphql:
+        specifier: 'catalog:'
+        version: 2.0.0-rc.2(class-validator@0.14.3)(graphql-scalars@2.0.1(graphql@16.14.0))(graphql@16.14.0)
+      zod:
+        specifier: ^4.4.3
+        version: 4.6.7
+    devDependencies:
+      '@repo/core-util-oxlint-config':
+        specifier: workspace:^
+        version: link:../core/util-oxlint-config
+      '@repo/core-util-typescript-config':
+        specifier: workspace:^
+        version: link:../core/util-typescript-config
+      '@repo/core-util-vitest-config':
+        specifier: workspace:^
+        version: link:../core/util-vitest-config
+      '@repo/util-plugin-testing':
+        specifier: workspace:^
+        version: link:../util-plugin-testing
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.12.4
       msw:
         specifier: 'catalog:'
         version: 3.0.3(@types/node@24.12.4)(@typescript/typescript6@6.0.2)(graphql@16.14.0)(supports-color@10.2.2)(vite@8.3.5(@types/node@24.12.4)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
