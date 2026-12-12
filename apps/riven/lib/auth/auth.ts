@@ -19,7 +19,6 @@ import { frontendSettings } from "#utilities/frontend-settings.ts";
 import { withLogContext } from "#utilities/logger/log-context.ts";
 import { logger } from "#utilities/logger/logger.ts";
 import { getRuntimeSettings } from "#utilities/runtime-settings.ts";
-import { settings } from "#utilities/settings.ts";
 
 import { generateSecret } from "./generate-secret.ts";
 import { getRequestOrigins } from "./get-request-origins.ts";
@@ -52,7 +51,7 @@ const transformLogLevel = (): Exclude<LogLevel, "success"> => {
 
 export const authConfig = {
   secret: frontendSettings.authSecret ?? generateSecret(),
-  baseURL: `http://${settings.host}:${settings.port.toString()}`,
+  baseURL: frontendSettings.origin,
   logger: {
     get disabled() {
       return !getRuntimeSettings().general.logging.loggingEnabled;
