@@ -46,15 +46,15 @@ const determinePathType = (
     return tmdbId ? "single-movie" : "all-movies";
   }
 
-  if (tvdbId && !pathGroups.season) {
+  if (tvdbId && pathGroups.season === undefined) {
     return "show-seasons";
   }
 
-  if (tvdbId && pathGroups.season && !episode) {
+  if (tvdbId && pathGroups.season !== undefined && !episode) {
     return "season-episodes";
   }
 
-  if (tvdbId && pathGroups.season && episode) {
+  if (tvdbId && pathGroups.season !== undefined && episode) {
     return "single-episode";
   }
 

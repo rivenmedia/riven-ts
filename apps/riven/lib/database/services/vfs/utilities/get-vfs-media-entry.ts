@@ -25,7 +25,7 @@ export async function getVfsMediaEntry<
     );
   }
 
-  if (pathInfo.tvdbId && pathInfo.season && pathInfo.episode) {
+  if (pathInfo.tvdbId && pathInfo.season !== undefined && pathInfo.episode) {
     return em.findOne(
       MediaEntry,
       {

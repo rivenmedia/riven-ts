@@ -36,7 +36,11 @@ export async function getEntry(em: EntityManager, pathInfo: PathInfo) {
       );
     }
     case "single-episode": {
-      if (!pathInfo.tvdbId || !pathInfo.season || !pathInfo.episode) {
+      if (
+        !pathInfo.tvdbId ||
+        pathInfo.season === undefined ||
+        !pathInfo.episode
+      ) {
         throw new TypeError(
           "Missing tvdbId, season, or episode for episode path",
         );
@@ -73,7 +77,7 @@ export async function getEntry(em: EntityManager, pathInfo: PathInfo) {
       );
     }
     case "season-episodes": {
-      if (!pathInfo.tvdbId || !pathInfo.season) {
+      if (!pathInfo.tvdbId || pathInfo.season === undefined) {
         throw new TypeError(
           "Missing tvdbId or season for season episodes path",
         );

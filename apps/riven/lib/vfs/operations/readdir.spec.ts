@@ -1,4 +1,4 @@
-import { MediaEntry, Movie } from "@repo/util-plugin-sdk/dto/entities";
+import { MediaEntry, Movie, Season } from "@repo/util-plugin-sdk/dto/entities";
 
 import Fuse from "@zkochan/fuse-native";
 import { expect, vi } from "vitest";
@@ -122,6 +122,32 @@ it("returns all episodes for a single season path", async ({
   const callback = vi.fn<ReadDirCallback>();
 
   readDirSync(`/shows/${completedShow.getPrettyName()}/Season 01`, callback);
+
+  await vi.waitFor(async () => {
+    expect(callback).toHaveBeenCalledWith<[number, string[]]>(
+      0,
+      await Promise.all(
+        mediaEntries.map(async (entry) => entry.getVfsFileName()),
+      ),
+    );
+  });
+});
+
+it("returns all episodes for a specials (Season 00) path", async ({
+  em,
+  completedShowContext: { completedShow },
+}) => {
+  const [season] = completedShow.seasons;
+
+  expect.assert(season);
+
+  const mediaEntries = await season.getMediaEntries();
+
+  await em.nativeUpdate(Season, { id: season.id }, { number: 0 });
+
+  const callback = vi.fn<ReadDirCallback>();
+
+  readDirSync(`/shows/${completedShow.getPrettyName()}/Season 00`, callback);
 
   await vi.waitFor(async () => {
     expect(callback).toHaveBeenCalledWith<[number, string[]]>(
