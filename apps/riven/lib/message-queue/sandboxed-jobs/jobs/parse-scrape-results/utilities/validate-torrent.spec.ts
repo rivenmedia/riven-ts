@@ -424,6 +424,77 @@ it("throws for torrents with no episodes for episode items", async ({
   );
 });
 
+it("does not throw for torrents with the IMDb numbering of an episode item", async ({
+  em,
+  indexedShowContext: { indexedShow },
+  episode,
+  infoHash,
+}) => {
+  em.persist(episode);
+  em.assign(episode, { imdbSeasonNumber: 0, imdbEpisodeNumber: 64 });
+
+  await em.flush();
+
+  const parsedData = parse(`${indexedShow.title} S00E64 1080p WEB-DL`);
+
+  await expect(
+    validateTorrent(episode.id, parsedData, infoHash),
+  ).resolves.not.toThrow();
+});
+
+it("does not throw for torrents with the indexer numbering of an episode item that also has IMDb numbering", async ({
+  em,
+  indexedShowContext: { indexedShow },
+  episode,
+  infoHash,
+}) => {
+  em.persist(episode);
+  em.assign(episode, { imdbSeasonNumber: 0, imdbEpisodeNumber: 64 });
+
+  await em.flush();
+
+  const parsedData = parse(`${indexedShow.title} S01E01 1080p WEB-DL`);
+
+  await expect(
+    validateTorrent(episode.id, parsedData, infoHash),
+  ).resolves.not.toThrow();
+});
+
+it.for([
+  ["the IMDb season with the indexer episode", "S00E01"],
+  ["the indexer season with the IMDb episode", "S01E64"],
+  ["a different IMDb episode", "S00E65"],
+] as const)(
+  "throws for torrents with %s for episode items with IMDb numbering",
+  async (
+    [, numbering],
+    { em, indexedShowContext: { indexedShow }, episode, infoHash },
+  ) => {
+    em.persist(episode);
+    em.assign(episode, { imdbSeasonNumber: 0, imdbEpisodeNumber: 64 });
+
+    await em.flush();
+
+    const parsedData = parse(`${indexedShow.title} ${numbering} 1080p WEB-DL`);
+
+    await expect(
+      validateTorrent(episode.id, parsedData, infoHash),
+    ).rejects.toThrow(SkippedTorrentError);
+  },
+);
+
+it("throws for torrents with a special's numbering for episode items without IMDb numbering", async ({
+  indexedShowContext: { indexedShow },
+  episode,
+  infoHash,
+}) => {
+  const parsedData = parse(`${indexedShow.title} S00E64 1080p WEB-DL`);
+
+  await expect(
+    validateTorrent(episode.id, parsedData, infoHash),
+  ).rejects.toThrow(SkippedTorrentError);
+});
+
 it("throws for torrents that do not match the media item's country", async ({
   em,
   indexedMovieContext: { indexedMovie },

@@ -1,4 +1,4 @@
-import { BaseDataSource } from "@repo/util-plugin-sdk";
+import { BaseDataSource, getEpisodeScrapeNumbers } from "@repo/util-plugin-sdk";
 import {
   Episode,
   Season,
@@ -62,10 +62,11 @@ export class StremThruTorznabAPI extends BaseDataSource<StremThruSettings> {
       }
 
       if (item instanceof Episode) {
-        const seasonNumber = await item.season.loadProperty("number");
+        const { seasonNumber, episodeNumber } =
+          await getEpisodeScrapeNumbers(item);
 
         params.set("season", seasonNumber.toString());
-        params.set("ep", item.number.toString());
+        params.set("ep", episodeNumber.toString());
       }
 
       const response = await this.get<unknown>("v0/torznab/api", { params });

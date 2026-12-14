@@ -46,10 +46,18 @@ export class EpisodeResolver {
   public async lookupKeys(@Root() episode: Episode) {
     const seasonNumber = await episode.season.loadProperty("number");
 
-    return [
+    const lookupKeys = [
       `abs:${episode.absoluteNumber.toString()}`,
       `${seasonNumber.toString()}:${episode.number.toString()}`,
     ];
+
+    if (episode.imdbSeasonNumber != null && episode.imdbEpisodeNumber != null) {
+      lookupKeys.push(
+        `${episode.imdbSeasonNumber.toString()}:${episode.imdbEpisodeNumber.toString()}`,
+      );
+    }
+
+    return lookupKeys;
   }
 
   @FieldResolver(() => Int)
