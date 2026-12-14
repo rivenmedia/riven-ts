@@ -1,4 +1,4 @@
-import { BaseDataSource } from "@repo/util-plugin-sdk";
+import { BaseDataSource, getEpisodeScrapeNumbers } from "@repo/util-plugin-sdk";
 import {
   Episode,
   Movie,
@@ -149,10 +149,11 @@ export class CometAPI extends BaseDataSource<CometSettings> {
     }
 
     if (item instanceof Episode) {
-      const seasonNumber = await item.season.loadProperty("number");
+      const { seasonNumber, episodeNumber } =
+        await getEpisodeScrapeNumbers(item);
 
       return {
-        identifier: `:${seasonNumber.toString()}:${item.number.toString()}`,
+        identifier: `:${seasonNumber.toString()}:${episodeNumber.toString()}`,
         imdbId: item.imdbId,
         scrapeType: "series",
       };

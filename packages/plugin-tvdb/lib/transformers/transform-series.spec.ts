@@ -136,3 +136,56 @@ it("normalises alias languages and names to lowercase", () => {
     fra: ["titre de la série"],
   });
 });
+
+it("sets the IMDb numbering of episodes that IMDb numbers differently", () => {
+  const result = transformSeries(
+    {
+      id: 1,
+      tvdbId: "75978",
+    } as never,
+    {
+      name: "Family Guy",
+      originalLanguage: "eng",
+      firstAired: "1999-01-31",
+    },
+    [
+      { id: 1, seasonNumber: 24, number: 15, name: "High School History" },
+      { id: 2, seasonNumber: 25, number: 1, name: "Happy Hell-o-ween" },
+      { id: 3, seasonNumber: 25, number: 2, name: "The Peter Clause" },
+    ],
+    "America/New_York",
+    new Map([
+      [1, { seasonNumber: 24, episodeNumber: 15 }],
+      [2, { seasonNumber: 0, episodeNumber: 64 }],
+    ]),
+  );
+
+  expect(
+    Object.values(result.seasons).flatMap(({ episodes }) =>
+      episodes.map(({ title, imdbNumbering }) => [title, imdbNumbering]),
+    ),
+  ).toStrictEqual([
+    ["High School History", null],
+    ["Happy Hell-o-ween", { seasonNumber: 0, episodeNumber: 64 }],
+    ["The Peter Clause", null],
+  ]);
+});
+
+it("leaves the IMDb numbering of episodes unknown when it could not be retrieved", () => {
+  const result = transformSeries(
+    {
+      id: 1,
+      tvdbId: "75978",
+    } as never,
+    {
+      name: "Family Guy",
+      originalLanguage: "eng",
+      firstAired: "1999-01-31",
+    },
+    [{ id: 2, seasonNumber: 25, number: 1, name: "Happy Hell-o-ween" }],
+    "America/New_York",
+    null,
+  );
+
+  expect(result.seasons[25]?.episodes[0]?.imdbNumbering).toBeUndefined();
+});
