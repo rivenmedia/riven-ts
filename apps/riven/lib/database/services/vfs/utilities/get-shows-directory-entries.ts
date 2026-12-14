@@ -16,7 +16,7 @@ const extractPart = (
 
   const { dir, base } = path.parse(entry.path);
   const [showName, seasonName] = dir.split(path.sep);
-  const seasonPart = season ? base : seasonName;
+  const seasonPart = season === undefined ? seasonName : base;
 
   return tvdbId ? seasonPart : showName;
 };
@@ -32,7 +32,7 @@ export const getShowsDirectoryEntries = async (
     mediaItem: {
       type: "episode",
       ...(tvdbId && { tvdbId }),
-      ...(season && {
+      ...(season !== undefined && {
         season: {
           number: season,
         },
