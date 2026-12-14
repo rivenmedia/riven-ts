@@ -303,3 +303,64 @@ it("throws an error if episode file does not match the episode", async ({
     validateTorrentFiles(episode.id, stream.infoHash, mappedFiles, false),
   ).rejects.toThrow("Expected at least 1 valid files, but found 0");
 });
+
+it("matches an episode file named with the episode's IMDb numbering", async ({
+  em,
+  episode,
+  stream,
+}) => {
+  em.persist(episode);
+  em.assign(episode, { imdbSeasonNumber: 0, imdbEpisodeNumber: 64 });
+
+  await em.flush();
+
+  const show = await episode.getShow();
+  const mappedFiles = {
+    movies: {},
+    episodes: {
+      "0:64": {
+        name: `${show.title}.S00E64.1080p.WEB-DL.mkv`,
+        path: `/${show.title}.S00E64.1080p.WEB-DL.mkv`,
+        size: 5_000_000_000,
+        link: "http://example.com/file.mkv",
+      },
+    },
+  } satisfies MappedFiles;
+
+  await expect(
+    validateTorrentFiles(episode.id, stream.infoHash, mappedFiles, false),
+  ).resolves.toMatchObject([
+    {
+      name: `${show.title}.S00E64.1080p.WEB-DL.mkv`,
+      matchedMediaItemId: episode.id,
+    },
+  ]);
+});
+
+it("does not match an episode file named with another episode's IMDb numbering", async ({
+  em,
+  episode,
+  stream,
+}) => {
+  em.persist(episode);
+  em.assign(episode, { imdbSeasonNumber: 0, imdbEpisodeNumber: 64 });
+
+  await em.flush();
+
+  const show = await episode.getShow();
+  const mappedFiles = {
+    movies: {},
+    episodes: {
+      "0:65": {
+        name: `${show.title}.S00E65.1080p.WEB-DL.mkv`,
+        path: `/${show.title}.S00E65.1080p.WEB-DL.mkv`,
+        size: 5_000_000_000,
+        link: "http://example.com/file.mkv",
+      },
+    },
+  } satisfies MappedFiles;
+
+  await expect(
+    validateTorrentFiles(episode.id, stream.infoHash, mappedFiles, false),
+  ).rejects.toThrow("Expected at least 1 valid files, but found 0");
+});

@@ -102,6 +102,8 @@ async function persistSeason(
       itemRequest,
       indexedAt,
       isSpecial: seasonEntry.isSpecial,
+      imdbSeasonNumber: episode.imdbNumbering?.seasonNumber ?? null,
+      imdbEpisodeNumber: episode.imdbNumbering?.episodeNumber ?? null,
     });
 
     if (existingEpisode) {
@@ -119,6 +121,10 @@ async function persistSeason(
         "scrapedAt",
         "scrapedTimes",
         "state",
+        // Unknown IMDb numbering (e.g. the lookup failed) keeps the stored value
+        ...(episode.imdbNumbering === undefined
+          ? (["imdbSeasonNumber", "imdbEpisodeNumber"] as const)
+          : []),
       ],
     });
   }

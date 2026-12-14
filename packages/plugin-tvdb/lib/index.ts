@@ -1,4 +1,5 @@
 import packageJson from "../package.json" with { type: "json" };
+import { CinemetaAPI } from "./datasource/cinemeta.datasource.ts";
 import { TvdbAPI } from "./datasource/tvdb.datasource.ts";
 import { TvMazeAPI } from "./datasource/tvmaze.datasource.ts";
 import { indexTVDBMediaItem } from "./hooks/index-tvdb-media-item.ts";
@@ -13,7 +14,7 @@ import type { RivenPlugin } from "@repo/util-plugin-sdk";
 export const plugin: RivenPlugin = {
   name: pluginConfig.name,
   version: packageJson.version,
-  dataSources: [TvdbAPI, TvMazeAPI],
+  dataSources: [TvdbAPI, TvMazeAPI, CinemetaAPI],
   resolvers: [
     TvdbResolver,
     TvdbTmdbIndexerDataResolver,
