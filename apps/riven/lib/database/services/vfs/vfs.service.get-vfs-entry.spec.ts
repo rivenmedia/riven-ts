@@ -1,4 +1,8 @@
-import { MediaEntry, SubtitleEntry } from "@repo/util-plugin-sdk/dto/entities";
+import {
+  MediaEntry,
+  Season,
+  SubtitleEntry,
+} from "@repo/util-plugin-sdk/dto/entities";
 
 import { expect } from "vitest";
 
@@ -105,6 +109,29 @@ it("finds the subtitle entry for a movie subtitle path", async ({
   );
 
   expect(entry?.id).toBe(subtitleEntry.id);
+});
+
+it("finds the media and subtitle entries for a specials (Season 00) episode", async ({
+  completedShowContext: { episodes },
+  episodeEntries: { mediaEntry, mediaPath, subtitleEntry, subtitlePath },
+  em,
+  services: { vfsService },
+}) => {
+  const [episode] = episodes;
+
+  expect.assert(episode);
+
+  const season = await episode.season.loadOrFail();
+
+  await em.nativeUpdate(Season, { id: season.id }, { number: 0 });
+
+  const specials = (path: string) => path.replace(/Season \d{2}/u, "Season 00");
+
+  const media = await vfsService.getVfsEntry(specials(mediaPath));
+  const subtitle = await vfsService.getVfsEntry(specials(subtitlePath));
+
+  expect(media?.id).toBe(mediaEntry.id);
+  expect(subtitle?.id).toBe(subtitleEntry.id);
 });
 
 it("does not match an episode from a different season", async ({
