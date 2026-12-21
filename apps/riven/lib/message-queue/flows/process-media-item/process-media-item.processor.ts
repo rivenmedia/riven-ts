@@ -13,6 +13,7 @@ import { getPluginEventSubscribers } from "#state-machines/main-runner/utilities
 import { logger } from "#utilities/logger/logger.ts";
 
 import { processMediaItemProcessorSchema } from "./process-media-item.schema.ts";
+import { clearCompletedItemJobs } from "./steps/complete/clear-completed-item-jobs.ts";
 import { logShowCompletion } from "./steps/complete/log-show-completion.ts";
 import { enqueueDownloadItem } from "./steps/download/enqueue-download-item.ts";
 import { enqueueScrapeItem } from "./steps/scrape/enqueue-scrape-item.ts";
@@ -151,6 +152,8 @@ export const processMediaItemProcessor =
         if (postProcessingService.itemRequiresPostProcessing(item, plugins)) {
           await enqueuePostProcessMediaItem({ id: item.id });
         }
+
+        await clearCompletedItemJobs(item);
       } catch (error) {
         if (error instanceof ValidationError) {
           throw new UnrecoverableError(error.message);
