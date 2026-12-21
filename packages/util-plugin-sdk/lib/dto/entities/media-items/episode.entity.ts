@@ -1,6 +1,6 @@
 import { EntityRepositoryType } from "@mikro-orm/core";
 import { Entity, ManyToOne, Property } from "@mikro-orm/decorators/legacy";
-import { Min } from "class-validator";
+import { IsOptional, Min } from "class-validator";
 import { Field, Int, ObjectType } from "type-graphql";
 
 import { ShowContentRatingEnum } from "../../enums/content-ratings.enum.ts";
@@ -24,6 +24,26 @@ export class Episode extends ShowLikeMediaItem {
   @Field(() => Int)
   @Property()
   public absoluteNumber!: number;
+
+  /**
+   * The season number IMDb (and therefore Stremio addons) uses for this episode,
+   * when it differs from the indexer's numbering. Null when they agree.
+   */
+  @Field(() => Int, { nullable: true })
+  @Property({ nullable: true })
+  @IsOptional()
+  @Min(0)
+  public imdbSeasonNumber?: number | null;
+
+  /**
+   * The episode number IMDb (and therefore Stremio addons) uses for this episode,
+   * when it differs from the indexer's numbering. Null when they agree.
+   */
+  @Field(() => Int, { nullable: true })
+  @Property({ nullable: true })
+  @IsOptional()
+  @Min(1)
+  public imdbEpisodeNumber?: number | null;
 
   @Field(() => Season)
   @ManyToOne()

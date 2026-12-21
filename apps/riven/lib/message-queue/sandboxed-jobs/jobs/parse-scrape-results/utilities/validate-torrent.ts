@@ -38,6 +38,8 @@ const EPISODE_FIELDS_FRAGMENT: TypedDocumentNode<EpisodeFieldsFragment> = gql`
   fragment EpisodeFields on Episode {
     absoluteNumber
     number
+    imdbSeasonNumber
+    imdbEpisodeNumber
   }
 `;
 
@@ -298,6 +300,18 @@ function validateEpisode(
   skip: CreateSkippedTorrentError,
 ) {
   const fragmentData = getEpisodeFieldsFragmentData(item);
+
+  // Releases may follow IMDb's numbering where it differs from the indexer's,
+  // e.g. an episode the indexer files as S25E01 released as S00E64.
+  // Only the exact IMDb season and episode pair is accepted.
+  if (
+    fragmentData.imdbSeasonNumber != null &&
+    fragmentData.imdbEpisodeNumber != null &&
+    parsedData.seasons.includes(fragmentData.imdbSeasonNumber) &&
+    parsedData.episodes.includes(fragmentData.imdbEpisodeNumber)
+  ) {
+    return;
+  }
 
   const episodesIntersection = new Set(parsedData.episodes).intersection(
     new Set([fragmentData.number, fragmentData.absoluteNumber]),

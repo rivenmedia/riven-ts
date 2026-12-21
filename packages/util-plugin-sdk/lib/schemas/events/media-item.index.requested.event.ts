@@ -91,6 +91,15 @@ export const MediaItemIndexRequestedShowResponse = z
               posterPath: z.url().nullish(),
               airedAt: ReleaseDatetime.nullable(),
               runtime: z.int().nonnegative().nullable(),
+              imdbNumbering: z
+                .object({
+                  seasonNumber: z.int().nonnegative(),
+                  episodeNumber: z.int().positive(),
+                })
+                .nullish()
+                .describe(
+                  "The IMDb season and episode number, when they differ from the indexer's. Null when they agree; undefined when unknown, which keeps any stored value.",
+                ),
             }),
           ),
         }),

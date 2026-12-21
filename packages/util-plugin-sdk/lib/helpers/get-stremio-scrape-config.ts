@@ -6,6 +6,29 @@ function formatStremioIdentifier(seasonNumber: number, episodeNumber: number) {
   return `:${seasonNumber.toString()}:${episodeNumber.toString()}` as const;
 }
 
+/**
+ * Gets the season and episode numbers to scrape an episode with.
+ *
+ * Scrapers that look episodes up by IMDb ID (Stremio addons, Torznab `imdbid` searches)
+ * resolve them with IMDb's numbering, which can differ from the indexer's.
+ *
+ * @param episode The episode to get the scrape numbers for
+ * @returns The IMDb numbering if it differs from the indexer's, otherwise the indexer's
+ */
+export async function getEpisodeScrapeNumbers(episode: Episode) {
+  if (episode.imdbSeasonNumber != null && episode.imdbEpisodeNumber != null) {
+    return {
+      seasonNumber: episode.imdbSeasonNumber,
+      episodeNumber: episode.imdbEpisodeNumber,
+    };
+  }
+
+  return {
+    seasonNumber: await episode.season.loadProperty("number"),
+    episodeNumber: episode.number,
+  };
+}
+
 interface StremioScrapeConfig {
   identifier: `:${string}:${string}` | null;
   scrapeType: "series" | "movie";
@@ -42,10 +65,10 @@ export async function getStremioScrapeConfig(
   }
 
   if (item instanceof Episode) {
-    const seasonNumber = await item.season.loadProperty("number");
+    const { seasonNumber, episodeNumber } = await getEpisodeScrapeNumbers(item);
 
     return {
-      identifier: formatStremioIdentifier(seasonNumber, item.number),
+      identifier: formatStremioIdentifier(seasonNumber, episodeNumber),
       imdbId: item.imdbId,
       scrapeType: "series",
     };

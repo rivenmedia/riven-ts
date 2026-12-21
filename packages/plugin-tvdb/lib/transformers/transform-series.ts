@@ -6,6 +6,7 @@ import z from "zod";
 
 import type { EpisodeBaseRecordSchema } from "../__generated__/zod/episodeBaseRecordSchema.ts";
 import type { SeriesExtendedRecordSchema } from "../__generated__/zod/seriesExtendedRecordSchema.ts";
+import type { CinemetaEpisodeNumbering } from "../datasource/cinemeta.datasource.ts";
 import type { ItemRequest } from "@repo/util-plugin-sdk/dto/entities";
 import type { MediaItemIndexRequestedShowResponse } from "@repo/util-plugin-sdk/schemas/events/media-item.index.requested.event";
 import type { TimezoneName } from "countries-and-timezones";
@@ -87,17 +88,59 @@ function getEpisodeAiredAtUtc(
   ).toUTC();
 }
 
+/**
+ * Gets the series' IMDb ID, preferring the one on the item request.
+ */
+export function getSeriesImdbId(
+  itemRequest: ItemRequest,
+  series: SeriesExtendedRecordSchema,
+) {
+  return (
+    itemRequest.imdbId ??
+    series.remoteIds?.find((id) => id.sourceName?.toLowerCase() === "imdb")
+      ?.id ??
+    null
+  );
+}
+
+/**
+ * Gets an episode's IMDb numbering where it differs from TVDB's.
+ *
+ * @returns The IMDb numbering if it differs, null if it agrees or IMDb does not list
+ * the episode, or undefined if the numbering could not be retrieved
+ */
+function getImdbNumbering(
+  episode: EpisodeBaseRecordSchema,
+  seasonNumber: number,
+  number: number,
+  imdbNumbering: Map<number, CinemetaEpisodeNumbering> | null,
+) {
+  if (!imdbNumbering) {
+    return undefined;
+  }
+
+  const numbering =
+    episode.id === undefined ? undefined : imdbNumbering.get(episode.id);
+
+  if (
+    !numbering ||
+    (numbering.seasonNumber === seasonNumber &&
+      numbering.episodeNumber === number)
+  ) {
+    return null;
+  }
+
+  return numbering;
+}
+
 export const transformSeries = (
   itemRequest: ItemRequest,
   series: SeriesExtendedRecordSchema,
   allEpisodes: EpisodeBaseRecordSchema[],
   originalReleaseTimezone: TimezoneName | undefined,
+  imdbNumbering: Map<number, CinemetaEpisodeNumbering> | null = null,
 ) => {
-  const imdbId =
-    itemRequest.imdbId ??
-    series.remoteIds?.find((id) => id.sourceName?.toLowerCase() === "imdb")
-      ?.id ??
-    null;
+  const imdbId = getSeriesImdbId(itemRequest, series);
 
   const {
     slug = "",
@@ -166,6 +209,12 @@ export const transformSeries = (
         : posterPath,
       airedAt: episodeAiredAtUtc?.toISO({ precision: "minute" }) ?? null,
       runtime: episode.runtime ?? null,
+      imdbNumbering: getImdbNumbering(
+        episode,
+        seasonNumber,
+        number,
+        imdbNumbering,
+      ),
     });
   }
 

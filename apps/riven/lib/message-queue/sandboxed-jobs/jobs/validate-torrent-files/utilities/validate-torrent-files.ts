@@ -54,7 +54,10 @@ const GET_VALIDATE_TORRENT_FILES_ITEM_QUERY: TypedDocumentNode<
       }
 
       ... on Episode {
+        id
         runtime
+        imdbSeasonNumber
+        imdbEpisodeNumber
         lookupKeys
         number
         season {
@@ -65,6 +68,10 @@ const GET_VALIDATE_TORRENT_FILES_ITEM_QUERY: TypedDocumentNode<
       ... on Season {
         number
         episodes {
+          id
+          runtime
+          imdbSeasonNumber
+          imdbEpisodeNumber
           lookupKeys
         }
       }
@@ -74,6 +81,10 @@ const GET_VALIDATE_TORRENT_FILES_ITEM_QUERY: TypedDocumentNode<
         seasons {
           totalEpisodes
           episodes {
+            id
+            runtime
+            imdbSeasonNumber
+            imdbEpisodeNumber
             lookupKeys
           }
         }
@@ -182,50 +193,59 @@ function getValidMovieFiles(
   return [];
 }
 
-function getLookupKeys(item: ShowLikeValidateTorrentFilesItem) {
+function getEpisodes(item: ShowLikeValidateTorrentFilesItem) {
   switch (item.__typename) {
     case "Episode": {
-      return item.lookupKeys;
+      return [item];
     }
     case "Season": {
-      return item.episodes.flatMap((episode) => episode.lookupKeys);
+      return item.episodes;
     }
     case "Show": {
-      return item.seasons.flatMap((season) =>
-        season.episodes.flatMap((episode) => episode.lookupKeys),
-      );
+      return item.seasons.flatMap((season) => season.episodes);
     }
   }
 }
 
+function getLookupKeys(item: ShowLikeValidateTorrentFilesItem) {
+  return new Set(getEpisodes(item).flatMap((episode) => episode.lookupKeys));
+}
+
 /**
- * Validates that a file corresponds to the expected episode of the item.
+ * Finds the item's episode whose IMDb numbering matches a file's season and episode.
  *
- * @returns The ID of the episode that the file matches
+ * Files named with IMDb numbering (e.g. S00E64 for an episode the indexer files as
+ * S25E01) cannot be found by the indexer's numbering, and may even match a different
+ * episode there.
  */
-async function getMatchedEpisodeId(
+function findImdbNumberedEpisode(
   item: ShowLikeValidateTorrentFilesItem,
-  file: TorrentFile,
+  seasonNumber: number | undefined,
+  episodeNumber: number,
 ) {
-  const { scraping } = getRuntimeSettings().general;
-  const parseData = parseFilePath(file.path);
-
-  assert.ok(
-    parseData.type === "show",
-    "Expected an episode, but found a movie",
+  return getEpisodes(item).find(
+    (episode) =>
+      episode.imdbSeasonNumber != null &&
+      episode.imdbSeasonNumber === seasonNumber &&
+      episode.imdbEpisodeNumber === episodeNumber,
   );
+}
 
-  assert.ok(
-    parseData.episodes[0] != null,
-    "File must have at least one episode number",
-  );
-
+/**
+ * Looks up the episode with a file's season and episode in the indexer's numbering,
+ * and checks that it belongs to the item.
+ */
+async function getIndexerNumberedEpisode(
+  item: ShowLikeValidateTorrentFilesItem,
+  seasonNumber: number | undefined,
+  episodeNumber: number,
+) {
   const episodeResult = await client.query({
     query: GET_VALIDATE_TORRENT_FILES_EPISODE_QUERY,
     variables: {
       tvdbId: item.tvdbId,
-      episodeNumber: parseData.episodes[0],
-      seasonNumber: parseData.seasons[0] ?? null,
+      episodeNumber,
+      seasonNumber: seasonNumber ?? null,
     },
   });
 
@@ -250,6 +270,43 @@ async function getMatchedEpisodeId(
       `Incorrect episode for ${item.fullTitle}`,
     );
   }
+
+  return episode;
+}
+
+/**
+ * Validates that a file corresponds to the expected episode of the item.
+ *
+ * @returns The ID of the episode that the file matches
+ */
+async function getMatchedEpisodeId(
+  item: ShowLikeValidateTorrentFilesItem,
+  file: TorrentFile,
+) {
+  const { scraping } = getRuntimeSettings().general;
+  const parseData = parseFilePath(file.path);
+
+  assert.ok(
+    parseData.type === "show",
+    "Expected an episode, but found a movie",
+  );
+
+  assert.ok(
+    parseData.episodes[0] != null,
+    "File must have at least one episode number",
+  );
+
+  const episode =
+    findImdbNumberedEpisode(
+      item,
+      parseData.seasons[0],
+      parseData.episodes[0],
+    ) ??
+    (await getIndexerNumberedEpisode(
+      item,
+      parseData.seasons[0],
+      parseData.episodes[0],
+    ));
 
   if (
     episode.runtime &&

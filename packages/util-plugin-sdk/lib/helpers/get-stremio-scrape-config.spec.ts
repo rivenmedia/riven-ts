@@ -74,6 +74,21 @@ it("scrapes an episode by its season and episode number", async ({
   });
 });
 
+it("scrapes an episode by its IMDb numbering when it differs", async ({
+  createEpisode,
+}) => {
+  const episode = createEpisode();
+
+  episode.imdbSeasonNumber = 0;
+  episode.imdbEpisodeNumber = 64;
+
+  await expect(getStremioScrapeConfig(episode)).resolves.toStrictEqual({
+    identifier: ":0:64",
+    imdbId: IMDB_ID,
+    scrapeType: "series",
+  });
+});
+
 it("rejects items without an IMDB ID", async () => {
   const movie = new Movie();
 

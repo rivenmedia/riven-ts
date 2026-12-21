@@ -71,6 +71,19 @@ it("returns the series if the item has a tvdbId", async ({
 
       return HttpResponse.json(breakingBadTvMazeLookupFixture);
     }),
+    http.get("https://v3-cinemeta.strem.io/meta/series/tt0903747.json", () =>
+      HttpResponse.json({
+        meta: {
+          videos: [
+            {
+              season: 0,
+              episode: 1,
+              tvdb_id: breakingBadOfficialOrderFixture.data.episodes[0]?.id,
+            },
+          ],
+        },
+      }),
+    ),
   );
 
   const result = await indexTVDBMediaItem({
@@ -121,6 +134,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: "2009-02-18T02:00Z",
             contentRating: "tv-ma",
             runtime: 3,
+            imdbNumbering: null,
             number: 1,
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/3859781.jpg",
@@ -130,6 +144,7 @@ it("returns the series if the item has a tvdbId", async ({
             title: "Wedding Day",
             airedAt: "2009-02-18T02:00Z",
             runtime: 5,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/3859791.jpg",
             number: 2,
@@ -140,6 +155,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: "2009-02-18T02:00Z",
             contentRating: "tv-ma",
             runtime: 4,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/3859801.jpg",
             number: 3,
@@ -150,6 +166,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: "2009-02-18T02:00Z",
             contentRating: "tv-ma",
             runtime: 3,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/3859811.jpg",
             number: 4,
@@ -160,6 +177,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: "2009-02-18T02:00Z",
             contentRating: "tv-ma",
             runtime: 5,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/3859821.jpg",
             number: 5,
@@ -170,6 +188,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 5,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 20,
@@ -180,6 +199,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 1,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 21,
@@ -190,6 +210,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 1,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 22,
@@ -200,6 +221,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 1,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 23,
@@ -210,6 +232,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 2,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 24,
@@ -220,6 +243,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 2,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 25,
@@ -230,6 +254,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 2,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 26,
@@ -240,6 +265,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 2,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 27,
@@ -250,6 +276,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 2,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 28,
@@ -260,6 +287,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 4,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 29,
@@ -270,6 +298,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 1,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 30,
@@ -280,6 +309,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: null,
             contentRating: "tv-ma",
             runtime: 1,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 31,
@@ -290,6 +320,7 @@ it("returns the series if the item has a tvdbId", async ({
             airedAt: "2020-02-18T02:00Z",
             contentRating: "tv-ma",
             runtime: 3,
+            imdbNumbering: null,
             posterPath:
               "https://artworks.thetvdb.com/banners/posters/81189-10.jpg",
             number: 32,
@@ -309,6 +340,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/6421d9584f9dd.jpg",
             runtime: 58,
+            imdbNumbering: null,
             title: "Pilot",
           },
           {
@@ -319,6 +351,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/642203f37c277.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Cat's in the Bag...",
           },
           {
@@ -329,6 +362,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ea716c6a773d.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "...And the Bag's in the River",
           },
           {
@@ -339,6 +373,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/64232be19ffa2.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Cancer Man",
           },
           {
@@ -349,6 +384,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ea71ca4d8cf8.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Gray Matter",
           },
           {
@@ -359,6 +395,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ea72a5bd991e.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Crazy Handful of Nothin'",
           },
           {
@@ -369,6 +406,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ea8700bb5d18.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "A No-Rough-Stuff-Type Deal",
           },
         ],
@@ -385,6 +423,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ea87588d39fc.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Seven Thirty-Seven",
           },
           {
@@ -395,6 +434,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ea89ad421a42.jpg",
             runtime: 46,
+            imdbNumbering: null,
             title: "Grilled",
           },
           {
@@ -405,6 +445,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ea89d1b129f3.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Bit by a Dead Bee",
           },
           {
@@ -415,6 +456,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebdbf1815106.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Down",
           },
           {
@@ -425,6 +467,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebdc501c14f5.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Breakage",
           },
           {
@@ -435,6 +478,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebdc8791a975.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Peekaboo",
           },
           {
@@ -445,6 +489,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebdcdc7e746f.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Negro y Azul",
           },
           {
@@ -455,6 +500,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebdd48aca19a.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Better Call Saul",
           },
           {
@@ -465,6 +511,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebede40ebf91.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "4 Days Out",
           },
           {
@@ -475,6 +522,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebedf6e80794.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Over",
           },
           {
@@ -485,6 +533,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebee9d56e81e.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Mandala",
           },
           {
@@ -495,6 +544,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebeed67dcacb.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Phoenix",
           },
           {
@@ -505,6 +555,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebeeecf13014.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "ABQ",
           },
         ],
@@ -521,6 +572,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/642c8e983cc69.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "No Más",
           },
           {
@@ -531,6 +583,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/642cae4b49286.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Caballo sin Nombre",
           },
           {
@@ -541,6 +594,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/642d74fc96d80.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "I.F.T.",
           },
           {
@@ -551,6 +605,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/642da9038a4b1.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Green Light",
           },
           {
@@ -561,6 +616,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/642dc2db9f454.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Más",
           },
           {
@@ -571,6 +627,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebf1d3fb3ff4.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Sunset",
           },
           {
@@ -581,6 +638,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebf237fb10b1.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "One Minute",
           },
           {
@@ -591,6 +649,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ebf24da09ad0.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "I See You",
           },
           {
@@ -601,6 +660,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/642f365806330.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Kafkaesque",
           },
           {
@@ -611,6 +671,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/642f367d1808f.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Fly",
           },
           {
@@ -621,6 +682,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec2ea711fdc5.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Abiquiu",
           },
           {
@@ -631,6 +693,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec2f2a8a7a3b.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Half Measures",
           },
           {
@@ -641,6 +704,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/6430a1fd84f79.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Full Measure",
           },
         ],
@@ -657,6 +721,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/6431eb24c04af.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Box Cutter",
           },
           {
@@ -667,6 +732,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/6432fb7d85d01.jpg",
             runtime: 46,
+            imdbNumbering: null,
             title: "Thirty-Eight Snub",
           },
           {
@@ -677,6 +743,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/64330d3336d8a.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Open House",
           },
           {
@@ -687,6 +754,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec3219910251.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Bullet Points",
           },
           {
@@ -697,6 +765,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643595909286e.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Shotgun",
           },
           {
@@ -707,6 +776,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/6435a700ddb2c.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Cornered",
           },
           {
@@ -717,6 +787,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/6435bcc005073.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Problem Dog",
           },
           {
@@ -727,6 +798,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/6437cc3d70968.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Hermanos",
           },
           {
@@ -737,6 +809,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec4384965fb5.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Bug",
           },
           {
@@ -747,6 +820,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec43964e72b8.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Salud",
           },
           {
@@ -757,6 +831,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/6439730668d56.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "Crawl Space",
           },
           {
@@ -767,6 +842,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec43f0bd0393.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "End Times",
           },
           {
@@ -777,6 +853,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/6439a250a06ca.jpg",
             runtime: 50,
+            imdbNumbering: null,
             title: "Face Off",
           },
         ],
@@ -793,6 +870,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec44a5282bb8.jpg",
             runtime: 43,
+            imdbNumbering: null,
             title: "Live Free or Die",
           },
           {
@@ -803,6 +881,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643a5dff8b925.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Madrigal",
           },
           {
@@ -813,6 +892,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643b0b02f2427.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Hazard Pay",
           },
           {
@@ -823,6 +903,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643c054d8f33a.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Fifty-One",
           },
           {
@@ -833,6 +914,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643c450d914f6.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Dead Freight",
           },
           {
@@ -843,6 +925,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec45d0ab85aa.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Buyout",
           },
           {
@@ -853,6 +936,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643d713000300.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Say My Name",
           },
           {
@@ -863,6 +947,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec4628385493.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Gliding Over All",
           },
           {
@@ -873,6 +958,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643d9bb73189e.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Blood Money",
           },
           {
@@ -883,6 +969,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/series/81189/episodes/5ec4787fbd5b3.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Buried",
           },
           {
@@ -893,6 +980,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643dc3212e518.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Confessions",
           },
           {
@@ -903,6 +991,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643eed7cc5a34.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Rabid Dog",
           },
           {
@@ -913,6 +1002,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643f05b447467.jpg",
             runtime: 47,
+            imdbNumbering: null,
             title: "To'hajiilee",
           },
           {
@@ -923,6 +1013,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643f13cf31542.jpg",
             runtime: 48,
+            imdbNumbering: null,
             title: "Ozymandias",
           },
           {
@@ -933,6 +1024,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643f2821d00fc.jpg",
             runtime: 55,
+            imdbNumbering: null,
             title: "Granite State",
           },
           {
@@ -943,6 +1035,7 @@ it("returns the series if the item has a tvdbId", async ({
             posterPath:
               "https://artworks.thetvdb.com/banners/episodes/81189/643f38bb24163.jpg",
             runtime: 55,
+            imdbNumbering: null,
             title: "Felina",
           },
         ],
@@ -951,4 +1044,97 @@ it("returns the series if the item has a tvdbId", async ({
       },
     },
   });
+});
+
+it("sets the IMDb numbering of episodes that IMDb numbers differently", async ({
+  item,
+  dataSourceMap,
+  settings,
+  server,
+  logger,
+}) => {
+  const seriesId = breakingBadOfficialOrderFixture.data.id.toString();
+  const [firstEpisode] = breakingBadOfficialOrderFixture.data.episodes;
+
+  expect.assert(firstEpisode);
+
+  item.tvdbId = seriesId;
+
+  server.use(
+    http.get(
+      `https://api4.thetvdb.com/v4/series/${seriesId}/episodes/official/eng`,
+      () => HttpResponse.json(breakingBadOfficialOrderFixture),
+    ),
+    http.get(`https://api4.thetvdb.com/v4/series/${seriesId}/extended`, () =>
+      HttpResponse.json(breakingBadExtendedSeriesFixture),
+    ),
+    http.get(`https://api.tvmaze.com/lookup/shows`, () =>
+      HttpResponse.json(breakingBadTvMazeLookupFixture),
+    ),
+    http.get("https://v3-cinemeta.strem.io/meta/series/tt0903747.json", () =>
+      HttpResponse.json({
+        meta: {
+          videos: [{ season: 0, episode: 99, tvdb_id: firstEpisode.id }],
+        },
+      }),
+    ),
+  );
+
+  const result = await indexTVDBMediaItem({
+    dataSources: dataSourceMap,
+    event: { item },
+    logger,
+    settings,
+  });
+
+  expect.assert(result?.item.type === "show");
+
+  expect(result.item.seasons[0]?.episodes[0]?.imdbNumbering).toStrictEqual({
+    seasonNumber: 0,
+    episodeNumber: 99,
+  });
+});
+
+it("leaves the IMDb numbering unknown when Cinemeta is unavailable", async ({
+  item,
+  dataSourceMap,
+  settings,
+  server,
+  logger,
+}) => {
+  const seriesId = breakingBadOfficialOrderFixture.data.id.toString();
+
+  item.tvdbId = seriesId;
+
+  server.use(
+    http.get(
+      `https://api4.thetvdb.com/v4/series/${seriesId}/episodes/official/eng`,
+      () => HttpResponse.json(breakingBadOfficialOrderFixture),
+    ),
+    http.get(`https://api4.thetvdb.com/v4/series/${seriesId}/extended`, () =>
+      HttpResponse.json(breakingBadExtendedSeriesFixture),
+    ),
+    http.get(`https://api.tvmaze.com/lookup/shows`, () =>
+      HttpResponse.json(breakingBadTvMazeLookupFixture),
+    ),
+    http.get("https://v3-cinemeta.strem.io/meta/series/tt0903747.json", () =>
+      HttpResponse.json(null, { status: 503 }),
+    ),
+  );
+
+  const result = await indexTVDBMediaItem({
+    dataSources: dataSourceMap,
+    event: { item },
+    logger,
+    settings,
+  });
+
+  expect.assert(result?.item.type === "show");
+
+  const knownNumberings = Object.values(result.item.seasons).flatMap(
+    ({ episodes }) =>
+      episodes.filter(({ imdbNumbering }) => imdbNumbering !== undefined),
+  );
+
+  expect(knownNumberings).toStrictEqual([]);
 });
