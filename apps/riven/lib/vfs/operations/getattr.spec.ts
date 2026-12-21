@@ -1,4 +1,4 @@
-import { SubtitleEntry } from "@repo/util-plugin-sdk/dto/entities";
+import { Season, SubtitleEntry } from "@repo/util-plugin-sdk/dto/entities";
 
 import Fuse from "@zkochan/fuse-native";
 import fs from "node:fs";
@@ -233,6 +233,45 @@ it("returns file stats for episodes", async ({
       size: mediaEntry.fileSize,
       nlink: 1,
     });
+  });
+});
+
+it("returns directory and file stats for specials (Season 00)", async ({
+  em,
+  seeders: { seedCompletedShow },
+}) => {
+  const { show, episodes: [episode] = [] } = await seedCompletedShow();
+
+  expect.assert(episode);
+
+  const season = await episode.season.loadOrFail();
+  const [mediaEntry] = await episode.getMediaEntries();
+
+  expect.assert(mediaEntry);
+
+  await em.nativeUpdate(Season, { id: season.id }, { number: 0 });
+
+  const dirCallback = vi.fn<GetAttrCallback>();
+  const fileCallback = vi.fn<GetAttrCallback>();
+
+  getattrSync(`/shows/{tvdb-${show.tvdbId}}/Season 00`, dirCallback);
+  getattrSync(
+    `/${mediaEntry.baseDirectory}/${mediaEntry.path}`.replace(
+      /Season \d{2}/u,
+      "Season 00",
+    ),
+    fileCallback,
+  );
+
+  await vi.waitFor(() => {
+    expect(dirCallback).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ mode: dirMode }),
+    );
+    expect(fileCallback).toHaveBeenCalledWith(
+      null,
+      expect.objectContaining({ mode: fileMode, size: mediaEntry.fileSize }),
+    );
   });
 });
 
