@@ -141,6 +141,28 @@ describe("onFlush", () => {
       expect(movie.state).toBe("completed");
     });
 
+    it("keeps a movie with a media filesystem entry completed after too many failed scrape attempts", async ({
+      em,
+      factories: { movieFactory, mediaEntryFactory },
+    }) => {
+      const movie = await movieFactory.createOne({
+        releaseDate: pastReleaseDate.toJSDate(),
+        indexedAt: indexedAt.toJSDate(),
+      });
+
+      movie.filesystemEntries.add(
+        mediaEntryFactory.makeOne({ mediaItem: movie }),
+      );
+
+      await em.flush();
+
+      movie.failedScrapeAttempts = 10;
+
+      await em.flush();
+
+      expect(movie.state).toBe("completed");
+    });
+
     it("sets a released movie with an available stream to scraped", async ({
       em,
       factories: { movieFactory, streamFactory },

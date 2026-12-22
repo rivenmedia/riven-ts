@@ -380,16 +380,6 @@ export class MediaItemStateSubscriber implements EventSubscriber<MediaItem> {
       return item.state;
     }
 
-    const { getRuntimeSettings } =
-      await import("#utilities/runtime-settings.ts");
-
-    if (
-      item.failedScrapeAttempts >=
-      getRuntimeSettings().general.scraping.maximumFailedAttempts
-    ) {
-      return "failed";
-    }
-
     if (item instanceof Episode || item instanceof Movie) {
       const filesystemEntries = await item.filesystemEntries.loadItems();
       const hasMediaEntry = filesystemEntries.some(
@@ -399,6 +389,16 @@ export class MediaItemStateSubscriber implements EventSubscriber<MediaItem> {
       if (hasMediaEntry) {
         return "completed";
       }
+    }
+
+    const { getRuntimeSettings } =
+      await import("#utilities/runtime-settings.ts");
+
+    if (
+      item.failedScrapeAttempts >=
+      getRuntimeSettings().general.scraping.maximumFailedAttempts
+    ) {
+      return "failed";
     }
 
     const blacklistedStreams = await item.blacklistedStreams.loadItems({
