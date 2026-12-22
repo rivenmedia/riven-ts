@@ -1,4 +1,5 @@
-import { UniqueConstraintViolationException } from "@mikro-orm/core";
+import { BlacklistedStream } from "@repo/util-plugin-sdk/dto/entities";
+
 import { expect } from "vitest";
 
 import { it } from "#__tests__/test-context.ts";
@@ -61,40 +62,40 @@ it("allows provider to be null when creating the BlacklistedStream record", asyn
   expect(updatedBlacklistedStreams[0].provider).toBeNull();
 });
 
-it("rejects duplicate blacklisted streams for the same media item", async ({
-  em,
-  services: { streamService },
-  completedMovieContext: {
-    completedMovie,
-    streams: [stream],
+it.for(["test-provider", null])(
+  "keeps the existing record if the stream is already blacklisted with provider %s",
+  async (
+    provider,
+    {
+      em,
+      services: { streamService },
+      completedMovieContext: {
+        completedMovie,
+        streams: [stream],
+      },
+    },
+  ) => {
+    expect.assert(stream);
+
+    for (let i = 0; i < 2; i += 1) {
+      await streamService.blacklistStreamByInfoHash(
+        completedMovie.id,
+        stream.infoHash,
+        "test-plugin",
+        provider,
+      );
+    }
+
+    await expect(
+      em.fork().count(BlacklistedStream, {
+        mediaItem: completedMovie.id,
+        stream: stream.infoHash,
+        plugin: "test-plugin",
+        provider,
+      }),
+    ).resolves.toBe(1);
   },
-}) => {
-  expect.assert(stream);
-
-  await streamService.blacklistStreamByInfoHash(
-    completedMovie.id,
-    stream.infoHash,
-    "test-plugin",
-    "test-provider",
-  );
-
-  await em.refresh(completedMovie);
-
-  em.persist(completedMovie).assign(completedMovie, {
-    activeStream: stream,
-  });
-
-  await em.flush();
-
-  await expect(
-    streamService.blacklistStreamByInfoHash(
-      completedMovie.id,
-      stream.infoHash,
-      "test-plugin",
-      "test-provider",
-    ),
-  ).rejects.toThrow(UniqueConstraintViolationException);
-});
+);
 
 it("does not reject duplicate info hashes for different plugins", async ({
   em,
@@ -143,9 +144,13 @@ it("does not reject duplicate info hashes for different providers within the sam
     plugin: "test-plugin",
   });
 
-  em.assign(completedMovie, {
+  await em.refresh(completedMovie);
+
+  em.persist(completedMovie).assign(completedMovie, {
     activeStream: stream,
   });
+
+  await em.flush();
 
   await expect(
     streamService.blacklistActiveStream({
@@ -173,9 +178,11 @@ it("does not reject different info hashes for the same plugin", async ({
     plugin: "test-plugin",
   });
 
-  em.assign(completedMovie, {
+  em.persist(completedMovie).assign(completedMovie, {
     activeStream: secondStream,
   });
+
+  await em.flush();
 
   await expect(
     streamService.blacklistActiveStream({
