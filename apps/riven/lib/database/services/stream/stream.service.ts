@@ -1,6 +1,7 @@
 import {
   BlacklistedStream,
   MediaEntry,
+  MediaItem,
 } from "@repo/util-plugin-sdk/dto/entities";
 
 import {
@@ -18,7 +19,6 @@ import { calculateItemsToReprocess } from "./utilities/calculate-items-to-reproc
 import { isFatalStatusCode } from "./utilities/is-fatal-status-code.ts";
 
 import type { FilterObject } from "@mikro-orm/core";
-import type { MediaItem } from "@repo/util-plugin-sdk/dto/entities";
 import type { UUID } from "node:crypto";
 
 export class StreamService extends BaseService {
@@ -77,6 +77,18 @@ export class StreamService extends BaseService {
     assert.ok(
       activeStream,
       `${mediaItem.fullTitle} does not have an active stream to blacklist`,
+    );
+
+    // Files of the same dead torrent are often opened together, so another job may have reset the item since it was
+    // loaded. Resetting it again would remove its replacement and queue another download.
+    const activeItemCount = await this.em.count(MediaItem, {
+      id: mediaItem.id,
+      activeStream: activeStream.infoHash,
+    });
+
+    assert.ok(
+      activeItemCount > 0,
+      `${mediaItem.fullTitle} no longer uses stream ${activeStream.infoHash}`,
     );
 
     const result = await this.blacklistStreamByInfoHash(
