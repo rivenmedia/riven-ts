@@ -7,6 +7,7 @@ import { expect, vi } from "vitest";
 
 import { it as baseIt } from "#__tests__/test-context.ts";
 import { flow } from "#message-queue/flows/producer.ts";
+import { createQueue } from "#message-queue/utilities/create-queue.ts";
 
 import { processMediaItemProcessor } from "./process-media-item.processor.ts";
 
@@ -234,6 +235,39 @@ it.for([
     ).toStrictEqual(enqueued);
   },
 );
+
+it("clears the job of a season that was completed by its last episode", async ({
+  createProcessorJob,
+  processJob,
+  completedShowContext: {
+    seasons: [season],
+    episodes: [episode],
+  },
+  onTestFinished,
+}) => {
+  expect.assert(season);
+  expect.assert(episode);
+
+  const queue = createQueue("process-media-item");
+
+  onTestFinished(async () => {
+    await queue.close();
+  });
+
+  // The season is waiting for its next scrape attempt
+  const { id: seasonJobId } = await queue.add(
+    season.fullTitle,
+    {},
+    {
+      delay: 60_000,
+      deduplication: { id: `process-season-${season.id}` },
+    },
+  );
+
+  await processJob(await createProcessorJob(episode, { step: "complete" }));
+
+  await expect(queue.getJob(String(seasonJobId))).resolves.toBeUndefined();
+});
 
 it("fails when the item has not been downloaded after processing", async ({
   createProcessorJob,

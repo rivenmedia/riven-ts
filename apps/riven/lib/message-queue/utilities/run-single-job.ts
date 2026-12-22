@@ -39,6 +39,11 @@ async function pollUntilSettled<DataType, ResultType, JobName extends string>(
       );
     }
 
+    // The job no longer exists, so it will never settle.
+    if (state === "unknown") {
+      throw new Error(`Job ${job.id ?? "unknown"} was removed`);
+    }
+
     await setTimeout(POLL_INTERVAL_MS);
   }
 }
