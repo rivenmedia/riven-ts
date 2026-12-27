@@ -162,6 +162,8 @@ export const startGqlServer = fromPromise<
       cache: redisCache,
       schema,
       introspection: true,
+      // Stops it from killing riven before cleanup sequence is over
+      stopOnTerminationSignals: false,
       plugins: [
         ApolloServerPluginLandingPageLocalDefault(),
         {
