@@ -1,4 +1,4 @@
-import { MediaItem } from "@repo/util-plugin-sdk/dto/entities";
+import { ItemRequest, MediaItem } from "@repo/util-plugin-sdk/dto/entities";
 import {
   RTN,
   createRankingModel,
@@ -161,6 +161,58 @@ it("sorts torrents by resolution and rank within the same resolution", async ({
     }),
   ]);
 });
+
+it.for([
+  { preferredResolution: "2160p", expected: ["4k", "720p", "1080p"] },
+  { preferredResolution: "480p", expected: ["720p", "4k", "1080p"] },
+  { preferredResolution: null, expected: ["720p", "4k", "1080p"] },
+] as const)(
+  "breaks rank ties by resolution with preference $preferredResolution",
+  async (
+    { preferredResolution, expected },
+    {
+      createMockJob,
+      em,
+      indexedMovieContext: { indexedMovie },
+      mockSentryScope,
+      services,
+      streams,
+    },
+  ) => {
+    expect.assert(streams[0]);
+    expect.assert(streams[1]);
+    expect.assert(streams[2]);
+    expect.assert(streams[3]);
+
+    await em.nativeUpdate(MediaItem, indexedMovie.id, {
+      title: "Example Item",
+    });
+    await em.nativeUpdate(ItemRequest, indexedMovie.itemRequest.id, {
+      preferredResolution,
+    });
+
+    const job = await createMockJob({
+      id: indexedMovie.id,
+      streams: {
+        [streams[0].infoHash]: "Example Item 720p DDP",
+        [streams[1].infoHash]: "Example Item 1080p",
+        [streams[2].infoHash]: "Example Item 2160p",
+        [streams[3].infoHash]: "Example Item 480p",
+      },
+    });
+
+    const result = await rankStreamsProcessor(
+      { job, scope: mockSentryScope },
+      {
+        sendEvent: vi.fn<MainRunnerMachineIntake>(),
+        services,
+        plugins: new Map(),
+      },
+    );
+
+    expect(result.map(({ data }) => data.resolution)).toStrictEqual(expected);
+  },
+);
 
 it("handles foreign language movies with aliases correctly", async ({
   createMockJob,

@@ -13,15 +13,18 @@ it("updates the existing request's seasons", async ({
     tvdbId: requestedId,
     externalRequestId,
     seasons: [1],
+    preferredResolution: "1080p",
   });
 
   const updatedRequest = await itemRequestService.requestShow({
     tvdbId: requestedId,
     externalRequestId,
     seasons: [1, 2],
+    preferredResolution: "720p",
   });
 
   expect(updatedRequest.item.seasons).toStrictEqual([1, 2]);
+  expect(updatedRequest.item.preferredResolution).toBe("1080p");
 });
 
 it("marks the newly requested items as requested", async ({

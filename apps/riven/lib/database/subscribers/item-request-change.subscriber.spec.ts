@@ -84,6 +84,33 @@ describe("afterTransactionCommit", () => {
     );
   });
 
+  it("refreshes the request when an episode changes streams without changing state", async ({
+    em,
+    spyOnPublish,
+    completedShowContext: { completedShow, streams },
+  }) => {
+    const [episode] = await completedShow.getEpisodes();
+    const request = await completedShow.itemRequest.loadOrFail();
+
+    expect.assert(episode);
+    expect.assert(streams[1]);
+    em.persist(request).assign(request, { preferredResolution: "2160p" });
+
+    await em.flush();
+
+    const publishSpy = spyOnPublish();
+
+    em.persist(episode).assign(episode, { activeStream: streams[1] });
+
+    await em.flush();
+
+    expect(publishSpy).toHaveBeenCalledWith(
+      "ITEM_REQUEST_CHANGED",
+      `tvdb:${request.tvdbId ?? ""}`,
+      request.id,
+    );
+  });
+
   it("publishes a change when an item request is removed", async ({
     spyOnPublish,
     services,

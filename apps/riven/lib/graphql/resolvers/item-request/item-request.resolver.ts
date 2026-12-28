@@ -1,11 +1,13 @@
 import { RequirePermissions } from "@repo/util-plugin-sdk";
-import { ItemRequest } from "@repo/util-plugin-sdk/dto/entities";
+import { ItemRequest, Stream } from "@repo/util-plugin-sdk/dto/entities";
+import { normalizeResolution } from "@repo/util-plugin-sdk/schemas/media/preferred-resolution";
 
 import {
   Arg,
   Args,
   Authorized,
   Ctx,
+  FieldResolver,
   ID,
   Mutation,
   Query,
@@ -59,6 +61,39 @@ export class ItemRequestResolver {
     return itemRequestService.getItemRequestByExternalIds(externalIds);
   }
 
+  @FieldResolver(() => [String])
+  public async fallbackResolutions(
+    @Root() request: ItemRequest,
+    @CoreContext() { em }: CoreContext,
+  ) {
+    if (!request.preferredResolution) {
+      return [];
+    }
+
+    const streams = await em.find(
+      Stream,
+      {
+        activeParents: {
+          $some: {
+            itemRequest: request.id,
+            isRequested: true,
+            type: request.type === "movie" ? "movie" : "episode",
+          },
+        },
+      },
+      { fields: ["parsedData"] },
+    );
+    const fallbacks = new Set(
+      streams.map(({ parsedData }) =>
+        normalizeResolution(parsedData.resolution),
+      ),
+    );
+
+    fallbacks.delete(request.preferredResolution);
+
+    return [...fallbacks].toSorted();
+  }
+
   @RequirePermissions(mediaItemActionPermissions.requestSingle)
   @Mutation(() => Boolean)
   public requestItem(
@@ -69,6 +104,7 @@ export class ItemRequestResolver {
     sendEvent({
       item: {
         requestedBy: input.requestedBy,
+        preferredResolution: input.preferredResolution,
         tmdbId: input.tmdbId,
         imdbId: input.imdbId,
         tvdbId: input.tvdbId,

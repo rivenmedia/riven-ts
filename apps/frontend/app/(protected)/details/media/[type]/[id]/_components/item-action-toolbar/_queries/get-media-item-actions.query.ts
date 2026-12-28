@@ -20,6 +20,8 @@ export const GET_MEDIA_ITEM_ACTIONS: TypedDocumentNode<
     itemRequestByExternalIds(tmdbId: $tmdbId, tvdbId: $tvdbId) {
       id
       seasons
+      preferredResolution
+      fallbackResolutions
       mediaItem(
         type: $type
         episodeNumber: $episodeNumber

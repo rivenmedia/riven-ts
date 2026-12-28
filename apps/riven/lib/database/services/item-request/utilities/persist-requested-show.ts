@@ -91,6 +91,7 @@ export async function persistRequestedShow(
     em.create(ItemRequest, {
       state: "requested",
       requestedBy: item.requestedBy ?? null,
+      preferredResolution: item.preferredResolution ?? null,
       type: "show",
       imdbId: item.imdbId ?? null,
       tvdbId: item.tvdbId ?? null,

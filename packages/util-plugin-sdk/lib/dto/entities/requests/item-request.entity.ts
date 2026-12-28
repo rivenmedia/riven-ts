@@ -20,6 +20,7 @@ import { MediaItemUnion } from "../../unions/media-item.union.ts";
 import { MediaItem } from "../media-items/media-item.entity.ts";
 import { Season } from "../media-items/season.entity.ts";
 
+import type { PreferredResolution } from "../../../schemas/media/preferred-resolution.ts";
 import type { Hidden, Opt } from "@mikro-orm/core";
 
 @ObjectType()
@@ -57,6 +58,10 @@ export class ItemRequest {
   @Field(() => String, { nullable: true })
   @Property()
   public requestedBy!: string | null;
+
+  @Field(() => String, { nullable: true })
+  @Property({ type: "text", nullable: true })
+  public preferredResolution?: PreferredResolution | null;
 
   @Field(() => String)
   @Property()

@@ -1732,6 +1732,23 @@
           "enumItems": [],
           "mappedType": "boolean"
         },
+        "preferred_resolution": {
+          "name": "preferred_resolution",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "requested_by": {
           "name": "requested_by",
           "type": "text",

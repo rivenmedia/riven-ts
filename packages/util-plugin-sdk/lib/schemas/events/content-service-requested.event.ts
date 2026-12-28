@@ -28,6 +28,7 @@ const ExternalIdsSchema = ItemRequest.pick({
 const BaseItemRequestData = ItemRequest.pick({
   externalRequestId: true,
   requestedBy: true,
+  preferredResolution: true,
 });
 
 export const ContentServiceRequestedResponse = z.object({

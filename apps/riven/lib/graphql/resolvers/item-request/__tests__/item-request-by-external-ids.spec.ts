@@ -24,6 +24,8 @@ const GET_ITEM_REQUEST_BY_EXTERNAL_IDS: TypedDocumentNode<
       tvdbId: $tvdbId
     ) {
       id
+      preferredResolution
+      fallbackResolutions
     }
   }
 `;
@@ -59,6 +61,58 @@ it("returns the item request matching the TMDB ID", async ({
   expect(data?.itemRequestByExternalIds?.id).toBe(
     completedMovie.itemRequest.id,
   );
+});
+
+it.for([
+  { preference: null, expected: [] },
+  { preference: "1080p", expected: [] },
+  { preference: "2160p", expected: ["1080p"] },
+] as const)(
+  "reports fallbacks for a 1080p movie with preference $preference",
+  async (
+    { preference, expected },
+    {
+      em,
+      completedMovieContext: { completedMovie },
+      getItemRequestByExternalIds,
+    },
+  ) => {
+    const request = await completedMovie.itemRequest.loadOrFail();
+
+    em.persist(request).assign(request, { preferredResolution: preference });
+
+    await em.flush();
+
+    const { data } = await getItemRequestByExternalIds({
+      tmdbId: completedMovie.tmdbId,
+    });
+
+    expect(data?.itemRequestByExternalIds).toMatchObject({
+      preferredResolution: preference,
+      fallbackResolutions: expected,
+    });
+  },
+);
+
+it("reports the fallback once for episodes downloaded without a show pack", async ({
+  em,
+  completedShowContext: { completedShow },
+  getItemRequestByExternalIds,
+}) => {
+  const request = await completedShow.itemRequest.loadOrFail();
+
+  em.persist(request).assign(request, { preferredResolution: "2160p" });
+  em.persist(completedShow).assign(completedShow, { activeStream: null });
+
+  await em.flush();
+
+  const { data } = await getItemRequestByExternalIds({
+    tvdbId: completedShow.tvdbId,
+  });
+
+  expect(data?.itemRequestByExternalIds?.fallbackResolutions).toStrictEqual([
+    "1080p",
+  ]);
 });
 
 it("returns the item request matching the TVDB ID", async ({

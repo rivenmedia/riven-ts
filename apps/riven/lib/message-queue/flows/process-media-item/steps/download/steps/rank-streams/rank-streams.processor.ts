@@ -44,7 +44,10 @@ export const rankStreamsProcessor = rankStreamsProcessorSchema.implementAsync(
       return [];
     }
 
-    const item = await mediaItemService.getMediaItemById(job.data.id);
+    const item = await mediaItemService.getMediaItemById(job.data.id, {
+      populate: ["itemRequest"],
+    });
+    const { preferredResolution } = item.itemRequest.$;
 
     const { title: itemTitle, aliases } =
       item instanceof ShowLikeMediaItem ? await item.getShow() : item;
@@ -96,10 +99,9 @@ export const rankStreamsProcessor = rankStreamsProcessorSchema.implementAsync(
     }
 
     const bucketedTorrents = rtn.sortTorrents(rankedResults);
-    const sortedTorrentsByResolution = bucketedTorrents.toSorted(
-      sortByRankAndResolution,
-    );
 
-    return sortedTorrentsByResolution;
+    return bucketedTorrents.toSorted((a, b) =>
+      sortByRankAndResolution(a, b, preferredResolution),
+    );
   },
 );

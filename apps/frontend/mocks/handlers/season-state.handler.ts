@@ -139,6 +139,8 @@ export function createSeasonStateHandlers(
             __typename: "ItemRequest",
             id: crypto.randomUUID(),
             seasons: [seasonState.number],
+            preferredResolution: null,
+            fallbackResolutions: [],
             mediaItem: toMediaItem(seasonState, variables),
           },
         },

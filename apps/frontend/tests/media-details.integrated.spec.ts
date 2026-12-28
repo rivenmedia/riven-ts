@@ -149,10 +149,14 @@ test.describe("a requested movie", () => {
       .toBeGreaterThan(0);
 
     await requestButton.click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Request" })
+
+    const dialog = page.getByRole("alertdialog");
+
+    await dialog
+      .getByRole("combobox", { name: "Preferred resolution" })
       .click();
+    await page.getByRole("option", { name: "2160p" }).click();
+    await dialog.getByRole("button", { name: "Request" }).click();
 
     await expect(page.getByText(/request successful/iu)).toBeVisible();
 
@@ -177,8 +181,14 @@ test.describe("a requested movie", () => {
       pageRefreshes.release();
     }
 
+    const fallback = page.getByText(
+      "Requested 2160p. Riven used 1080p as a fallback.",
+    );
+
+    await expect(fallback).toHaveCount(0);
     await riven.control.releaseGate(movieRequest.downloadGateKey);
 
     await expect(page.getByRole("status", { name: "Completed" })).toBeVisible();
+    await expect(fallback).toBeVisible();
   });
 });

@@ -32,6 +32,7 @@ export async function persistRequestedMovie(
   const itemRequest = em.create(ItemRequest, {
     state: "requested",
     requestedBy: item.requestedBy ?? null,
+    preferredResolution: item.preferredResolution ?? null,
     type: "movie",
     imdbId: item.imdbId ?? null,
     tmdbId: item.tmdbId ?? null,

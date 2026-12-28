@@ -1,4 +1,8 @@
-import { ItemRequest } from "@repo/util-plugin-sdk/dto/entities";
+import {
+  Episode,
+  ItemRequest,
+  Movie,
+} from "@repo/util-plugin-sdk/dto/entities";
 
 import { getExternalIdTopics, pubSub } from "#graphql/pubsub.ts";
 
@@ -7,6 +11,7 @@ import type {
   EntityName,
   EventArgs,
   EventSubscriber,
+  FlushEventArgs,
   TransactionEventArgs,
 } from "@mikro-orm/core";
 
@@ -25,16 +30,32 @@ export class ItemRequestChangeSubscriber implements EventSubscriber<ItemRequest>
     return [ItemRequest];
   }
 
+  public async onFlush({ em, uow }: FlushEventArgs) {
+    // A new episode stream can change the fallback list while the request stays ongoing.
+    for (const { entity, payload } of uow.getChangeSets()) {
+      if (
+        (entity instanceof Episode || entity instanceof Movie) &&
+        "activeStream" in payload
+      ) {
+        const request = await entity.itemRequest.loadOrFail();
+
+        if (request.preferredResolution) {
+          this.#trackChange(em, request);
+        }
+      }
+    }
+  }
+
   public afterCreate(args: EventArgs<ItemRequest>) {
-    this.#trackChange(args);
+    this.#trackChange(args.em, args.entity);
   }
 
   public afterUpdate(args: EventArgs<ItemRequest>) {
-    this.#trackChange(args);
+    this.#trackChange(args.em, args.entity);
   }
 
   public afterDelete(args: EventArgs<ItemRequest>) {
-    this.#trackChange(args);
+    this.#trackChange(args.em, args.entity);
   }
 
   public afterTransactionCommit({ em }: TransactionEventArgs) {
@@ -57,7 +78,7 @@ export class ItemRequestChangeSubscriber implements EventSubscriber<ItemRequest>
     this.#pendingChanges.delete(em);
   }
 
-  #trackChange({ em, entity }: EventArgs<ItemRequest>) {
+  #trackChange(em: EntityManager, entity: ItemRequest) {
     const changes = this.#pendingChanges.get(em) ?? new Set<ItemRequest>();
 
     changes.add(entity);

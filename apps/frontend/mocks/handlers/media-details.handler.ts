@@ -134,7 +134,11 @@ const mockItemState = (
 export const mockRequestedMovie = ({
   availableActions,
   mediaItem,
+  preferredResolution = null,
+  fallbackResolutions = [],
 }: {
+  preferredResolution?: string | null;
+  fallbackResolutions?: string[];
   availableActions: MediaItemAction[];
   mediaItem: RequestedMediaItem;
 }) => {
@@ -153,6 +157,8 @@ export const mockRequestedMovie = ({
             itemRequestByExternalIds: {
               __typename: "ItemRequest",
               id: itemRequestId,
+              preferredResolution,
+              fallbackResolutions,
               mediaItem: {
                 __typename: "Movie",
                 id: primaryMediaItemId,
@@ -228,8 +234,10 @@ export const mockRequestedShow = ({
   availableActions,
   mediaItem,
   seasons,
+  preferredResolution = null,
 }: {
   availableActions: MediaItemAction[];
+  preferredResolution?: string | null;
   mediaItem: RequestedMediaItem;
   /**
    * The state of each season's media item, or `null` if the season hasn't been indexed
@@ -251,12 +259,16 @@ export const mockRequestedShow = ({
             itemRequestByExternalIds: {
               __typename: "ItemRequest",
               id: itemRequestId,
+              preferredResolution,
+              fallbackResolutions: [],
               mediaItem: {
                 __typename: "Show",
                 id: primaryMediaItemId,
                 availableActions,
               },
-              seasons: null,
+              seasons: seasons.flatMap((season, index) =>
+                season?.isRequested ? [index + 1] : [],
+              ),
             },
           },
         }),

@@ -14,11 +14,13 @@ it("returns the item request if processed successfully", async ({
 
   const result = await itemRequestService.requestMovie({
     imdbId: requestedId,
+    preferredResolution: "1080p",
   });
 
   expect(result.item).toStrictEqual(
     expect.objectContaining({
       imdbId: requestedId,
+      preferredResolution: "1080p",
     }),
   );
 });

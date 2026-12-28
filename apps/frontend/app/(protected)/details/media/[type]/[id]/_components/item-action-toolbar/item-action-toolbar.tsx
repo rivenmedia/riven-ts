@@ -8,8 +8,7 @@ import { fetchItemSeasons } from "../item-seasons/_data-access/fetch-item-season
 import { RefreshOnItemRequestChange } from "./_components/refresh-on-item-request-change.tsx";
 import { GET_MEDIA_ITEM_ACTIONS } from "./_queries/get-media-item-actions.query.ts";
 import { ConfirmItemAction } from "./actions/_components/confirm-item-action.tsx";
-import { RequestMovieAction } from "./actions/request-item/request-movie-action.tsx";
-import { RequestShowAction } from "./actions/request-item/request-show-action.tsx";
+import { RequestItemAction } from "./actions/request-item/request-item-action.tsx";
 import { confirmItemActions } from "./confirm-item-actions.tsx";
 
 import type { MediaItemType } from "#app/_types/__generated__/graphql.ts";
@@ -60,20 +59,34 @@ export async function ItemActionToolbar({
     },
   });
 
+  const request = data?.itemRequestByExternalIds;
   const availableActions = new Set<MediaItemAction>(
-    data?.itemRequestByExternalIds?.mediaItem?.availableActions ?? [
+    request?.mediaItem?.availableActions ?? [
       mediaType === "movie" ? "request_single" : "request_multiple",
     ],
   );
 
   const targetIds = {
-    itemRequest: data?.itemRequestByExternalIds?.id,
-    mediaItem: data?.itemRequestByExternalIds?.mediaItem?.id,
+    itemRequest: request?.id,
+    mediaItem: request?.mediaItem?.id,
   };
 
   return (
     <>
       <RefreshOnItemRequestChange externalIds={externalIds} />
+      {request?.preferredResolution &&
+        request.fallbackResolutions.length > 0 && (
+          <output className="text-sm text-amber-300">
+            Requested {request.preferredResolution}. Riven used{" "}
+            {request.fallbackResolutions
+              .map((value) =>
+                value === "unknown" ? "an unknown resolution" : value,
+              )
+              .join(", ")}{" "}
+            as a fallback
+            {mediaType === "movie" ? "" : " for episodes in this series"}.
+          </output>
+        )}
       {availableActions.size > 0 && (
         <div
           className={cn(
@@ -82,17 +95,16 @@ export async function ItemActionToolbar({
           )}
         >
           {availableActions.has("request_single") && mediaType === "movie" && (
-            <RequestMovieAction title={title} externalIds={externalIds} />
+            <RequestItemAction title={title} externalIds={externalIds} />
           )}
           {(availableActions.has("request_multiple") ||
             availableActions.has("request_more")) &&
             mediaType !== "movie" && (
-              <RequestShowAction
+              <RequestItemAction
+                existingPreferredResolution={request?.preferredResolution}
                 title={title}
                 externalIds={externalIds}
-                requestedSeasons={
-                  new Set(data?.itemRequestByExternalIds?.seasons)
-                }
+                requestedSeasons={new Set(request?.seasons)}
                 seasons={await fetchItemSeasons(externalId)}
               />
             )}

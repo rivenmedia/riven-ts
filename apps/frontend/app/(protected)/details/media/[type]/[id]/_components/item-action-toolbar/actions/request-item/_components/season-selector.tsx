@@ -8,7 +8,7 @@ import type {
   IndexerEpisode,
   IndexerSeason,
 } from "#app/_types/__generated__/graphql.ts";
-import type { RequestShowFormValues } from "../_schemas/request-show.form-schema";
+import type { RequestItemFormValues } from "../_schemas/request-item.form-schema";
 import type { HTMLAttributes } from "react";
 
 interface SeasonSelectorProps extends Pick<
@@ -26,13 +26,21 @@ export function SeasonSelector({
   seasons,
   requestedSeasons,
 }: SeasonSelectorProps) {
-  const { setValue, control } = useFormContext<RequestShowFormValues>();
+  const {
+    setValue,
+    control,
+    formState: { errors },
+  } = useFormContext<RequestItemFormValues>();
   const { requestedSeasons: selectedSeasonNumbers = {} } = useWatch({
     control,
   });
 
-  const totalSelected = Object.keys(selectedSeasonNumbers).length;
-  const requestableSeasons = seasons.length - requestedSeasons.size;
+  const requestableSeasons = seasons.filter(
+    ({ number }) => !requestedSeasons.has(number),
+  );
+  const hasSelection = requestableSeasons.some(
+    ({ number }) => selectedSeasonNumbers[number],
+  );
 
   return (
     <div
@@ -41,6 +49,11 @@ export function SeasonSelector({
         "flex max-h-60 w-full flex-col gap-0.5 overflow-y-auto",
       )}
     >
+      {errors.requestedSeasons && (
+        <p role="alert" className="text-sm text-destructive">
+          Select at least one season.
+        </p>
+      )}
       <div className="flex items-center justify-end">
         <button
           type="button"
@@ -50,14 +63,10 @@ export function SeasonSelector({
             disabled:cursor-not-allowed disabled:opacity-50
           "
           onClick={() => {
-            const { length: selectedCount } = Object.values(
-              selectedSeasonNumbers,
-            ).filter(Boolean);
-
-            for (const season of seasons) {
+            for (const season of requestableSeasons) {
               setValue(
                 `requestedSeasons.${season.number.toString()}`,
-                selectedCount === 0,
+                !hasSelection,
                 {
                   shouldDirty: true,
                   shouldValidate: true,
@@ -65,9 +74,9 @@ export function SeasonSelector({
               );
             }
           }}
-          disabled={requestableSeasons === 0}
+          disabled={requestableSeasons.length === 0}
         >
-          {totalSelected > 0 ? "Deselect all" : "Select all"}
+          {hasSelection ? "Deselect all" : "Select all"}
         </button>
       </div>
       {seasons.map(({ id, number, episodes }) => {
@@ -109,12 +118,9 @@ export function SeasonSelector({
                     <Checkbox
                       {...field}
                       id={name}
-                      checked={field.value ?? false}
-                      defaultChecked={isPreviouslyRequested}
+                      checked={isPreviouslyRequested || field.value === true}
                       onCheckedChange={(checked) => {
-                        setValue(name, checked === true, {
-                          shouldDirty: true,
-                        });
+                        field.onChange(checked === true);
                       }}
                       value="1"
                     />

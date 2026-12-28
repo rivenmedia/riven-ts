@@ -1,7 +1,7 @@
 import { getRouter } from "@storybook/nextjs-vite/navigation.mock";
 import { HttpResponse } from "msw/http";
 import { startTransition, useEffect, useState } from "react";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 
 import preview from "#.storybook/preview.tsx";
 import { GET_MEDIA_ITEM_ACTIONS } from "#app/(protected)/details/media/[type]/[id]/_components/item-action-toolbar/_queries/get-media-item-actions.query.ts";
@@ -38,6 +38,8 @@ import {
 
 import { BLACKLIST_ACTIVE_STREAM } from "./_components/item-action-toolbar/actions/blacklist-active-stream/_mutations/blacklist-active-stream.mutation";
 
+import type { SeasonState } from "#app/(protected)/details/media/[type]/[id]/_components/item-seasons/_components/season-card/season-card.tsx";
+import type { RequestItemInput } from "#app/_types/__generated__/graphql.ts";
 import type { query, resetClient } from "#lib/graphql/__mocks__/client.ts";
 import type { MediaDetailsData } from "#mocks/handlers/media-details.handler.ts";
 import type { StoryContext } from "@storybook/nextjs-vite";
@@ -93,13 +95,13 @@ function RefreshablePage({ data: initialData }: { data: MediaDetailsData }) {
 /**
  * Opens an item action's dialog, then confirms it.
  */
-const requestItemSeasons = async (
+const requestMedia = async (
   {
     canvas,
     canvasElement,
     userEvent,
   }: Pick<StoryContext, "canvas" | "canvasElement" | "userEvent">,
-  seasons: Set<number>,
+  { seasons = [], resolution }: { seasons?: number[]; resolution?: string },
 ) => {
   await userEvent.click(
     await canvas.findByRole("button", { name: /request/iu }),
@@ -108,6 +110,21 @@ const requestItemSeasons = async (
   const dialog = within(canvasElement.ownerDocument.body).getByRole(
     "alertdialog",
   );
+
+  const picker = within(dialog).getByRole("combobox", {
+    name: "Preferred resolution",
+  });
+
+  await expect(picker).toHaveTextContent("Automatic");
+
+  if (resolution) {
+    await userEvent.click(picker);
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole("option", {
+        name: resolution,
+      }),
+    );
+  }
 
   for (const season of seasons) {
     await userEvent.click(
@@ -118,7 +135,7 @@ const requestItemSeasons = async (
   }
 
   await userEvent.click(
-    within(dialog).getByRole("button", { name: /request selected/iu }),
+    within(dialog).getByRole("button", { name: /request/iu }),
   );
 };
 
@@ -143,11 +160,14 @@ const confirmItemAction = async (
 };
 //#endregion
 
+const requestInput = fn<(input: RequestItemInput) => void>();
+
 const meta = preview.meta({
   title: "Pages / SingleMediaItem",
   component: MediaDetailsPage,
   render: (args) => <RefreshablePage {...args} />,
   beforeEach({ args, msw }) {
+    requestInput.mockClear();
     msw.use(
       createHasPermissionHandler({
         item: ["delete", "pause", "request", "reset", "resume", "retry"],
@@ -177,7 +197,9 @@ export const UnrequestedMovie = meta.story({
 
     msw.use(
       itemRequestChanges.handler,
-      api.mutation(REQUEST_ITEM, () => {
+      api.mutation(REQUEST_ITEM, ({ variables }) => {
+        requestInput(variables.input);
+
         const mediaItem = {
           id: crypto.randomUUID(),
           state: "indexed",
@@ -203,13 +225,30 @@ export const UnrequestedMovie = meta.story({
 });
 
 UnrequestedMovie.test(
-  'Requests the movie when the "Request" button is clicked',
+  "Sends the preferred resolution with the movie request",
   async ({ canvas, context }) => {
-    await confirmItemAction(context, /request/iu);
+    await requestMedia(context, { resolution: "2160p" });
 
     await expect(
       await canvas.findByText(/request successful/iu),
     ).toBeInTheDocument();
+    await expect(requestInput).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "movie", preferredResolution: "2160p" }),
+    );
+  },
+);
+
+UnrequestedMovie.test(
+  'Requests the movie when the "Request" button is clicked',
+  async ({ canvas, context }) => {
+    await requestMedia(context, {});
+
+    await expect(
+      await canvas.findByText(/request successful/iu),
+    ).toBeInTheDocument();
+    await expect(requestInput.mock.lastCall?.[0]).not.toHaveProperty(
+      "preferredResolution",
+    );
 
     await expect(
       await canvas.findByRole("status", { name: /indexed/iu }),
@@ -309,6 +348,28 @@ export const CompletedMovie = UnrequestedMovie.extend({
         },
       ),
     );
+  },
+});
+
+export const MovieWithFallback = CompletedMovie.extend({
+  beforeEach({ args, msw }) {
+    expect.assert(args.data.mediaItem);
+
+    msw.use(
+      ...mockRequestedMovie({
+        mediaItem: args.data.mediaItem,
+        availableActions: ["delete", "reset", "retry"],
+        preferredResolution: "2160p",
+        fallbackResolutions: ["1080p"],
+      }).handlers,
+    );
+  },
+  play: async ({ canvas }) => {
+    await waitFor(async () => {
+      await expect(
+        canvas.getByText("Requested 2160p. Riven used 1080p as a fallback."),
+      ).toBeVisible();
+    });
   },
 });
 
@@ -548,23 +609,36 @@ export const UnrequestedShow = meta.story({
     );
 
     const itemRequestChanges = mockItemRequestChanges(args.data.id);
+    const seasons: (SeasonState | null)[] = [null, null];
+    const mediaItem = {
+      id: crypto.randomUUID(),
+      state: "indexed",
+      isRequested: true,
+    } as const;
+    let preferredResolution: string | null = null;
 
     msw.use(
       itemRequestChanges.handler,
-      api.mutation(REQUEST_ITEM, () => {
-        const mediaItem = {
-          id: crypto.randomUUID(),
-          state: "indexed",
-          isRequested: true,
-        } as const;
+      api.mutation(REQUEST_ITEM, ({ variables: { input } }) => {
+        requestInput(input);
+
+        preferredResolution ??= input.preferredResolution ?? null;
+
+        for (const number of input.requestedSeasons ?? []) {
+          seasons[number - 1] = {
+            state: "indexed",
+            isRequested: true,
+            completedEpisodeCount: 0,
+          };
+        }
 
         const { itemRequestId, handlers } = mockRequestedShow({
-          availableActions: ["delete", "reset", "pause"],
+          availableActions: seasons.includes(null)
+            ? ["delete", "reset", "pause", "request_more"]
+            : ["delete", "reset", "pause"],
           mediaItem,
-          seasons: [
-            { state: "indexed", isRequested: true, completedEpisodeCount: 0 },
-            null,
-          ],
+          preferredResolution,
+          seasons,
         });
 
         msw.use(
@@ -581,13 +655,106 @@ export const UnrequestedShow = meta.story({
 });
 
 UnrequestedShow.test(
-  'Requests the show when the "Request" button is clicked',
+  "Requires a season before submitting a show request",
+  async ({ context }) => {
+    await requestMedia(context, { resolution: "1080p" });
+
+    await expect(
+      await within(context.canvasElement.ownerDocument.body).findByText(
+        "Select at least one season.",
+      ),
+    ).toBeVisible();
+    await expect(requestInput).not.toHaveBeenCalled();
+  },
+);
+
+UnrequestedShow.test(
+  "Sends the preferred resolution with the show request",
   async ({ canvas, context }) => {
-    await requestItemSeasons(context, new Set([1]));
+    await requestMedia(context, { seasons: [1], resolution: "1080p" });
 
     await expect(
       await canvas.findByText(/request successful/iu),
     ).toBeInTheDocument();
+    await expect(requestInput).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "show",
+        requestedSeasons: [1],
+        preferredResolution: "1080p",
+      }),
+    );
+  },
+);
+
+export const PartiallyRequestedShow = UnrequestedShow.extend({
+  play: async (context) => {
+    const { canvas, canvasElement, userEvent } = context;
+
+    await requestMedia(context, { seasons: [1], resolution: "1080p" });
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "Request more" }),
+    );
+
+    const dialog = within(
+      within(canvasElement.ownerDocument.body).getByRole("alertdialog"),
+    );
+    const firstSeason = dialog.getByRole("checkbox", { name: /Season 1/iu });
+
+    await expect(firstSeason).toBeChecked();
+    await expect(firstSeason).toBeDisabled();
+    await expect(
+      dialog.getByRole("checkbox", { name: /Season 2/iu }),
+    ).toBeEnabled();
+    await waitFor(async () => {
+      await expect(
+        dialog.getByText("Preferred resolution: 1080p"),
+      ).toBeVisible();
+    });
+  },
+});
+
+PartiallyRequestedShow.test(
+  "Requires a new season and submits only that season",
+  async ({ canvas, canvasElement, userEvent }) => {
+    const dialog = within(
+      within(canvasElement.ownerDocument.body).getByRole("alertdialog"),
+    );
+    const submit = dialog.getByRole("button", { name: "Request Selected" });
+
+    await userEvent.click(submit);
+    await expect(
+      await dialog.findByText("Select at least one season."),
+    ).toBeVisible();
+    await expect(canvas.queryByText("Request failed!")).not.toBeInTheDocument();
+    await expect(requestInput).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(dialog.getByRole("checkbox", { name: /Season 2/iu }));
+    await userEvent.click(submit);
+    await waitFor(async () => {
+      await expect(requestInput).toHaveBeenLastCalledWith(
+        expect.objectContaining({ requestedSeasons: [2] }),
+      );
+      await expect(
+        canvas.getAllByRole("status", { name: /indexed/iu }),
+      ).toHaveLength(3);
+    });
+    await expect(
+      canvas.queryByRole("button", { name: "Request more" }),
+    ).not.toBeInTheDocument();
+  },
+);
+
+UnrequestedShow.test(
+  'Requests the show when the "Request" button is clicked',
+  async ({ canvas, context }) => {
+    await requestMedia(context, { seasons: [1] });
+
+    await expect(
+      await canvas.findByText(/request successful/iu),
+    ).toBeInTheDocument();
+    await expect(requestInput.mock.lastCall?.[0]).not.toHaveProperty(
+      "preferredResolution",
+    );
 
     // The show and its requested season are both indexed
     await waitFor(async () => {
