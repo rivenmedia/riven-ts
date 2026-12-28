@@ -40,9 +40,9 @@ export function MoreDetailsPanel({
     <div className="min-w-0 flex-1">
       <SectionHeading title="More Details" />
       <div className="flex flex-col gap-6 text-sm">
-        {Boolean(budget ?? revenue) && (
+        {(Boolean(budget) || Boolean(revenue)) && (
           <div className="flex flex-wrap gap-12">
-            {budget && (
+            {budget ? (
               <div className="flex min-w-30 flex-col gap-1">
                 <span
                   className="
@@ -56,8 +56,8 @@ export function MoreDetailsPanel({
                   {formatCurrency(budget, "USD")}
                 </span>
               </div>
-            )}
-            {revenue && (
+            ) : null}
+            {revenue ? (
               <div className="flex min-w-30 flex-col gap-1">
                 <span
                   className="
@@ -71,7 +71,7 @@ export function MoreDetailsPanel({
                   {formatCurrency(revenue, "USD")}
                 </span>
               </div>
-            )}
+            ) : null}
           </div>
         )}
         {(originCountry.length > 0 ||
