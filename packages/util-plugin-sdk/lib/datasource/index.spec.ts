@@ -1,6 +1,6 @@
 import { KeyvAdapter } from "@apollo/utils.keyvadapter";
 import { QueueEvents, Scripts } from "bullmq";
-import { HttpResponse, http } from "msw/http";
+import { delay, HttpResponse, http } from "msw";
 import { randomUUID } from "node:crypto";
 import { expect, vi } from "vitest";
 import { createLogger } from "winston";
@@ -731,4 +731,95 @@ it("closes without error after the queue events fail to start", async ({
   await expect(dataSource.close()).resolves.toBeUndefined();
 
   expect(errorSpy).toHaveBeenCalledOnce();
+});
+
+it("rejects and clears in-flight deduplication when the request job is removed", async ({
+  server,
+  dataSourceConfig,
+}) => {
+  server.use(
+    http.get("**/endpoint", () => HttpResponse.json({ success: true })),
+  );
+
+  const dataSource = new TestDataSource(dataSourceConfig);
+
+  await dataSource.queue.pause();
+
+  const firstFetchError = dataSource
+    .fetch("endpoint")
+    .catch((error: unknown) => error);
+
+  await vi.waitFor(async () => {
+    const waitingJobs = await dataSource.queue.getWaiting();
+
+    expect(waitingJobs).toHaveLength(1);
+  });
+
+  const [waitingJob] = await dataSource.queue.getWaiting();
+
+  expect.assert(waitingJob);
+
+  await waitingJob.remove();
+
+  const removedError = await firstFetchError;
+
+  expect.assert(removedError instanceof Error);
+  expect(removedError.message).toContain("was removed before finishing");
+
+  await dataSource.queue.resume();
+
+  await expect(dataSource.fetch("endpoint")).resolves.toMatchObject({
+    parsedBody: { success: true },
+  });
+});
+
+it("does not retry a request job that is cancelled while active", async ({
+  server,
+  dataSourceConfig,
+}) => {
+  let requestCount = 0;
+  const requestStarted = Promise.withResolvers<undefined>();
+
+  server.use(
+    http.get("**/endpoint", async () => {
+      requestCount += 1;
+
+      if (requestCount === 1) {
+        requestStarted.resolve(undefined);
+
+        await delay("infinite");
+      }
+
+      return HttpResponse.json({ success: true });
+    }),
+  );
+
+  const dataSource = new TestDataSource({
+    ...dataSourceConfig,
+    requestAttempts: 3,
+    requestBackoffDelay: 0,
+  });
+
+  const firstFetchError = dataSource
+    .fetch("endpoint")
+    .catch((error: unknown) => error);
+
+  await requestStarted.promise;
+
+  const [activeJob] = await dataSource.queue.getActive();
+
+  expect.assert(activeJob?.id);
+
+  dataSource.worker.cancelJob(activeJob.id, "Job is being removed");
+
+  const cancelError = await firstFetchError;
+
+  expect.assert(cancelError instanceof Error);
+  expect(cancelError.message).toContain("aborted");
+
+  expect(requestCount).toBe(1);
+
+  await expect(dataSource.fetch("endpoint")).resolves.toMatchObject({
+    parsedBody: { success: true },
+  });
 });

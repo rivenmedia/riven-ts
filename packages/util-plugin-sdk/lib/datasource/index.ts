@@ -228,6 +228,14 @@ export abstract class BaseDataSource<
             responseFromCache,
           };
         } catch (error) {
+          if (signal?.aborted) {
+            // Stop BullMQ from scheduling a retry via `moveToDelayed`, which fails
+            // with "Missing key" if `removeJobTree` has already deleted the job.
+            throw new UnrecoverableError(
+              error instanceof Error ? error.message : String(error),
+            );
+          }
+
           const hasRemainingAttempts =
             job.attemptsStarted !== this.#requestAttempts;
 
@@ -546,6 +554,48 @@ export abstract class BaseDataSource<
     );
   }
 
+  /**
+   * BullMQ's `job.waitUntilFinished` only listens for `completed` and `failed`
+   * events and ignores `removed`. Without handling `removed`, clearing a parent
+   * flow tree leaves this promise—and its `#inFlightRequests` entry—pending forever.
+   */
+  async #waitForRequestJob(
+    job: Job<FetchJobInput, FetchResponse>,
+    queueEvents: QueueEvents,
+  ): Promise<FetchResponse> {
+    const jobId = job.id;
+
+    if (!jobId) {
+      return job.waitUntilFinished(queueEvents);
+    }
+
+    const removed = Promise.withResolvers<never>();
+
+    const onRemoved = ({ jobId: removedJobId }: { jobId: string }) => {
+      if (removedJobId === jobId) {
+        removed.reject(
+          new Error(
+            `[${this.serviceName}] Request job ${jobId} was removed before finishing`,
+          ),
+        );
+      }
+    };
+
+    queueEvents.on("removed", onRemoved);
+
+    const finished = job.waitUntilFinished(queueEvents);
+
+    // Prevent an unhandled rejection if `removed` settles the race first and
+    // `waitUntilFinished` later rejects (e.g. when the queue closes).
+    finished.catch(() => undefined);
+
+    try {
+      return await Promise.race([finished, removed.promise]);
+    } finally {
+      queueEvents.off("removed", onRemoved);
+    }
+  }
+
   async #fetchViaQueue<T>(
     path: string,
     augmentedRequest: AugmentedRequest,
@@ -580,7 +630,7 @@ export abstract class BaseDataSource<
       jobParentOptions,
     );
 
-    const result = await job.waitUntilFinished(queueEvents);
+    const result = await this.#waitForRequestJob(job, queueEvents);
 
     const clonedResponse = new Response(null, result.response);
 

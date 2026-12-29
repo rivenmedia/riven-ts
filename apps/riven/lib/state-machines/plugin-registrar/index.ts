@@ -170,10 +170,14 @@ function createPluginDataSources(
       });
 
       dataSources.set(DataSource, instance);
-      registerExternalQueue(instance.queue, {
-        kind: "fetch",
-        pluginId: pluginName,
-      });
+      registerExternalQueue(
+        instance.queue,
+        {
+          kind: "fetch",
+          pluginId: pluginName,
+        },
+        instance.worker,
+      );
     } catch (error) {
       logger.error(
         `Failed to construct data source ${DataSource.name} for ${pluginName}`,
