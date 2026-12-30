@@ -50,6 +50,8 @@ const transformLogLevel = (): Exclude<LogLevel, "success"> => {
   }
 };
 
+const sessionCheckRateLimit = { window: 1, max: 10_000 };
+
 export const authConfig = {
   secret: frontendSettings.authSecret ?? generateSecret(),
   baseURL: `http://${settings.host}:${settings.port.toString()}`,
@@ -135,6 +137,12 @@ export const authConfig = {
   },
   telemetry: {
     enabled: false,
+  },
+  rateLimit: {
+    customRules: {
+      "/get-session": sessionCheckRateLimit,
+      "/admin/has-permission": sessionCheckRateLimit,
+    },
   },
   session: {
     cookieCache: {
