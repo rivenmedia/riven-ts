@@ -116,7 +116,7 @@ test.describe("as an admin", () => {
     await showEmpty.click();
 
     await expect(
-      page.getByRole("columnheader", { name: "Flows · 10 queues" }),
+      page.getByRole("columnheader", { name: "Flows · 11 queues" }),
     ).toBeVisible();
     await expect(
       page.getByRole("columnheader", { name: "Sandboxed jobs · 3 queues" }),
