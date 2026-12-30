@@ -4,6 +4,32 @@ Issue: https://github.com/evo-de/riven-ts/issues/2. Upstream: https://github.com
 
 Branch: `feat/2-manual-scrape`, cut from `main` at `ad30a3d1`.
 
+## Progress
+
+Implemented on `feat/2-manual-scrape` (unpushed), on 2026-12-30.
+
+- [x] U1. `manual-scrape` flow and shared `rankStreams()`. Commit `91ef7678`.
+- [x] U2. Pinned download. Commit `bc669f51`.
+- [x] U3. GraphQL API and `selectStream`. Commits `a27b8ee2`, `d14c2e4a` (plugin display names), `8ca7c203` (Knip).
+- [x] U4. Frontend dialog. Commit `07918bcd`.
+- [x] U5. End-to-end journeys. Commits `5ead2880`, `8919a90b` (the queues page counts 11 flow queues now).
+
+Verified: the riven suite (1,345 tests), the frontend unit tests, the new story tests (34), the `e2e-manual-scrape`, media-details and queues integrated journeys against a real Riven, Knip, lint and formatting.
+
+Deviations from the design below:
+
+- **No BullMQ deduplication for manual scrapes.** A duplicate root job with children still adds the children, orphaned. `runManualScrape` shares an in-flight scrape per item in-process instead (Riven is one process).
+- **Scraper outcomes and `foundBy` come from the flow tree** (`flow.getFlow`), because `parse-scrape-results` merges plugin results and drops plugin names. `parse-scrape-results` is unchanged.
+- **Plugin display names.** `ScraperOutcome` and `StreamBlacklistEntry` resolve a `displayName` from the plugin's settings title, like the queues page.
+- **Errors the user can act on** (`BAD_USER_INPUT`, `MANUAL_SCRAPE_EXPIRED`, `MANUAL_SCRAPE_TIMEOUT`) are returned by the server actions as data, because next-safe-action masks thrown errors.
+- **Outline badges with an icon** mark failed scrapers and blacklisted streams. The destructive badge fails WCAG AA contrast (about 2.1:1) on the dark dialog.
+- **`createMovieRequestHandlers`** takes a list of torrents and an optional scrape gate, so `e2e-manual-scrape` shares it with `e2e-movie-request` and `e2e-queues`.
+
+Known issues outside this change:
+
+- 95 story tests fail on visual snapshots against the local, gitignored baselines in `apps/frontend/__vis__/local` (from 2026-11-07). They fail the same way with `main`'s `.storybook/preview.tsx`.
+- Contrast warnings in the existing `ErrorDisplay` (destructive text) and the Sonner success toast.
+
 ## Goal
 
 A manager or admin opens a media item's details page (movie, show, season or episode) and clicks **Manual scrape**. Riven runs every scraper for that item straight away, then filters and ranks the results the same way automatic processing does. A dialog lists the **ranked streams**, in the order Riven would try them. Riven normally keeps this list to itself: it quietly downloads the first stream that works. The user picks one stream, and Riven downloads that stream for the item instead of choosing one itself.
