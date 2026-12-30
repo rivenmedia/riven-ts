@@ -37,6 +37,59 @@ const it = baseIt.extend(
     },
 );
 
+async function sendRepeatedly(count: number, path: string, body?: unknown) {
+  const baseURL = "http://127.0.0.1:3000";
+  const auth = betterAuth({
+    ...authConfig,
+    baseURL,
+    database: memoryAdapter({ user: [], session: [], account: [] }),
+    rateLimit: { ...authConfig.rateLimit, enabled: true },
+  });
+
+  const statuses: number[] = [];
+
+  for (let request = 0; request < count; request += 1) {
+    const response = await auth.handler(
+      new Request(`${baseURL}/api/auth${path}`, {
+        method: body ? "POST" : "GET",
+        headers: {
+          "content-type": "application/json",
+          origin: baseURL,
+          "x-forwarded-for": "127.0.0.1",
+        },
+        ...(body !== undefined && { body: JSON.stringify(body) }),
+      }),
+    );
+
+    statuses.push(response.status);
+  }
+
+  return statuses;
+}
+
+it("lets a page full of links check the session as often as it needs", async () => {
+  const statuses = await sendRepeatedly(500, "/get-session");
+
+  expect(new Set(statuses)).toStrictEqual(new Set([200]));
+});
+
+it("lets actions check permissions as often as they need", async () => {
+  const statuses = await sendRepeatedly(500, "/admin/has-permission", {
+    permissions: { item: ["scrape"] },
+  });
+
+  expect(statuses).not.toContain(429);
+});
+
+it("still limits attempts to log in", async () => {
+  const statuses = await sendRepeatedly(5, "/sign-in/username", {
+    username: "somebody",
+    password: "a wrong password",
+  });
+
+  expect(statuses.slice(3)).toStrictEqual([429, 429]);
+});
+
 it.for(["127.0.0.1", "0.0.0.0"])(
   "accepts requests from the host the frontend forwarded, when bound to %s",
   async (host, { signOut }) => {
