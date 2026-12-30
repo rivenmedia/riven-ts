@@ -23,6 +23,10 @@ export const ProcessMediaItemFlow = createFlowSchema("process-media-item", {
       fullTitle: z.string(),
     }),
     isRootItem: z.boolean().default(true),
+    /**
+     * A stream the user selected for Riven to download, instead of the best ranked stream.
+     */
+    pinnedInfoHash: z.hash("sha1").optional(),
   }),
 });
 

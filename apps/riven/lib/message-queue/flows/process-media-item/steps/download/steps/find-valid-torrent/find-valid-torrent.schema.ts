@@ -38,6 +38,10 @@ export const FindValidTorrentFlow = createFlowSchema(
       id: UUID,
       itemTitle: z.string().min(1),
       failedInfoHashes: z.array(z.hash("sha1")),
+      /**
+       * A stream the user selected; when set, it is the only stream attempted, and ranking is skipped.
+       */
+      pinnedInfoHash: z.hash("sha1").optional(),
     }),
     output: createPluginResultSchema(ValidTorrent).nullable(),
   },

@@ -100,6 +100,9 @@ export const processMediaItemProcessor =
               await enqueueDownloadItem({
                 item: itemToDownload,
                 opts: { parent },
+                ...(job.data.pinnedInfoHash && {
+                  pinnedInfoHash: job.data.pinnedInfoHash,
+                }),
               });
 
               await job.updateData({
