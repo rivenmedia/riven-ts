@@ -31,6 +31,7 @@ const MANUAL_SCRAPE: TypedDocumentNode<
       expiresAt
       scrapers {
         plugin
+        displayName
         succeeded
         streamCount
         error
@@ -42,6 +43,7 @@ const MANUAL_SCRAPE: TypedDocumentNode<
         isActive
         blacklistedOn {
           plugin
+          displayName
           provider
         }
         foundBy
@@ -127,7 +129,7 @@ it("returns the ranked streams of a manual scrape", async ({
         parsedData: parse(rawTitle),
         rank: 1500,
         isActive: false,
-        blacklistedOn: [{ plugin: "@repo/plugin-test", provider: null }],
+        blacklistedOn: [{ plugin: "@repo/plugin-tmdb", provider: null }],
         foundBy: ["@repo/plugin-torrentio"],
         previouslyFound: false,
       },
@@ -159,7 +161,21 @@ it("returns the ranked streams of a manual scrape", async ({
 
   expect(data?.manualScrapeMediaItem).toStrictEqual({
     ...result,
-    streams: [expectedStream],
+    // An installed plugin is shown by its title, and any other plugin by its name
+    scrapers: [
+      {
+        ...result.scrapers[0],
+        displayName: "@repo/plugin-torrentio",
+      },
+    ],
+    streams: [
+      {
+        ...expectedStream,
+        blacklistedOn: [
+          { plugin: "@repo/plugin-tmdb", displayName: "TMDB", provider: null },
+        ],
+      },
+    ],
   });
 });
 
