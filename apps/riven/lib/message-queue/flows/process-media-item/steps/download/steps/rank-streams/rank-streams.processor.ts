@@ -1,19 +1,13 @@
-import { ShowLikeMediaItem, Stream } from "@repo/util-plugin-sdk/dto/entities";
-import { GarbageTorrentError } from "@repo/util-rank-torrent-name";
-
-import { NotFoundError } from "@mikro-orm/core";
 import chalk from "chalk";
 
-import { SkippedTorrentError } from "#message-queue/sandboxed-jobs/jobs/parse-scrape-results/utilities/validate-torrent.ts";
 import { getRankingEngine } from "#ranking/ranking-engine.ts";
 import { logger } from "#utilities/logger/logger.ts";
-import { getRuntimeSettings } from "#utilities/runtime-settings.ts";
 import { coreEnvironment } from "#utilities/settings.ts";
 
 import { rankStreamsProcessorSchema } from "./rank-streams.schema.ts";
-import { sortByRankAndResolution } from "./utilities/sort-by-rank-and-resolution.ts";
+import { rankStreams } from "./utilities/rank-streams.ts";
 
-import type { RankedResult } from "@repo/util-rank-torrent-name";
+import type { StreamToRank } from "./utilities/rank-streams.ts";
 
 export const rankStreamsProcessor = rankStreamsProcessorSchema.implementAsync(
   async (
@@ -46,60 +40,24 @@ export const rankStreamsProcessor = rankStreamsProcessorSchema.implementAsync(
 
     const item = await mediaItemService.getMediaItemById(job.data.id);
 
-    const { title: itemTitle, aliases } =
-      item instanceof ShowLikeMediaItem ? await item.getShow() : item;
+    const streamsToRank: StreamToRank[] = [];
 
-    const rankedResults: RankedResult[] = [];
+    for (const [infoHash, rawTitle] of Object.entries(job.data.streams)) {
+      const stream = streams.find(
+        (candidate) => candidate.infoHash === infoHash,
+      );
 
-    for (const [hash, rawTitle] of Object.entries(job.data.streams)) {
-      try {
-        const stream = streams.find(({ infoHash }) => infoHash === hash);
-
-        if (!stream) {
-          throw new NotFoundError(
-            `No stream found for hash ${chalk.bold(hash)}`,
-            Stream,
-          );
-        }
-
-        const { parsedData } = stream;
-
-        if (
-          item.isAnime &&
-          getRuntimeSettings().general.scraping.dubbedAnimeOnly &&
-          !parsedData.dubbed
-        ) {
-          throw new SkippedTorrentError(
-            "Skipping non-dubbed anime torrent",
-            itemTitle,
-            rawTitle,
-            hash,
-          );
-        }
-
-        rankedResults.push(
-          rtn.rankTorrent(rawTitle, hash, itemTitle, aliases ?? {}),
+      if (!stream) {
+        logger.error(
+          `Failed to rank torrent ${rawTitle} (${infoHash}) for ${item.fullTitle}: no stream found for hash ${chalk.bold(infoHash)}`,
         );
-      } catch (error) {
-        if (
-          error instanceof GarbageTorrentError ||
-          error instanceof SkippedTorrentError
-        ) {
-          logger.silly(error.message);
-        } else {
-          logger.error(
-            `Failed to rank torrent ${rawTitle} (${hash}) for ${itemTitle}:`,
-            { err: error },
-          );
-        }
+
+        continue;
       }
+
+      streamsToRank.push({ infoHash, rawTitle, parsedData: stream.parsedData });
     }
 
-    const bucketedTorrents = rtn.sortTorrents(rankedResults);
-    const sortedTorrentsByResolution = bucketedTorrents.toSorted(
-      sortByRankAndResolution,
-    );
-
-    return sortedTorrentsByResolution;
+    return rankStreams({ rtn, item, streams: streamsToRank });
   },
 );
