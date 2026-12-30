@@ -1,0 +1,258 @@
+import { parse } from "@repo/util-rank-torrent-name/parser";
+
+import { gql } from "@apollo/client";
+import { faker } from "@faker-js/faker";
+import { expect, vi } from "vitest";
+
+import { it } from "#__tests__/test-context.ts";
+import { mediaItemActionPermissions } from "#graphql/auth/media-item-action-permissions.ts";
+import * as runManualScrapeModule from "#message-queue/flows/manual-scrape/run-manual-scrape.ts";
+import { ManualScrapeTimeoutError } from "#message-queue/flows/manual-scrape/run-manual-scrape.ts";
+import * as clearProcessingJobsModule from "#message-queue/flows/process-item-request/utilities/clear-processing-jobs.ts";
+import * as enqueueProcessMediaItemModule from "#message-queue/flows/process-media-item/enqueue-process-media-item.ts";
+
+import type { ManualScrapeResult } from "#message-queue/flows/manual-scrape/manual-scrape.schema.ts";
+import type {
+  ManualScrapeResolverSpecManualScrapeMutation,
+  ManualScrapeResolverSpecManualScrapeMutationVariables,
+  ManualScrapeResolverSpecSelectStreamMutation,
+  ManualScrapeResolverSpecSelectStreamMutationVariables,
+} from "./manual-scrape.spec.typegen.ts";
+import type { TypedDocumentNode } from "@apollo/client";
+
+const MANUAL_SCRAPE: TypedDocumentNode<
+  ManualScrapeResolverSpecManualScrapeMutation,
+  ManualScrapeResolverSpecManualScrapeMutationVariables
+> = gql`
+  mutation ManualScrapeResolverSpecManualScrape($mediaItemId: ID!) {
+    manualScrapeMediaItem(mediaItemId: $mediaItemId) {
+      mediaItemId
+      scrapedAt
+      expiresAt
+      scrapers {
+        plugin
+        succeeded
+        streamCount
+        error
+      }
+      streams {
+        infoHash
+        rawTitle
+        rank
+        isActive
+        blacklistedOn {
+          plugin
+          provider
+        }
+        foundBy
+        previouslyFound
+      }
+    }
+  }
+`;
+
+const SELECT_STREAM: TypedDocumentNode<
+  ManualScrapeResolverSpecSelectStreamMutation,
+  ManualScrapeResolverSpecSelectStreamMutationVariables
+> = gql`
+  mutation ManualScrapeResolverSpecSelectStream(
+    $mediaItemId: ID!
+    $infoHash: String!
+  ) {
+    selectStream(mediaItemId: $mediaItemId, infoHash: $infoHash) {
+      ... on MediaItem {
+        id
+        state
+      }
+    }
+  }
+`;
+
+it("denies manual scraping to a caller without the manual scrape action's permissions", async ({
+  gqlExecuteAs,
+  indexedMovieContext: { indexedMovie },
+  userWithout,
+}) => {
+  await expect(
+    gqlExecuteAs(
+      userWithout(mediaItemActionPermissions.manualScrape),
+      MANUAL_SCRAPE,
+      { mediaItemId: indexedMovie.id },
+    ),
+  ).resolves.toStrictEqual({
+    data: null,
+    errors: [{ path: "manualScrapeMediaItem", code: "UNAUTHORIZED" }],
+  });
+});
+
+it("denies selecting a stream to a caller without the manual scrape action's permissions", async ({
+  gqlExecuteAs,
+  indexedMovieContext: { indexedMovie },
+  userWithout,
+}) => {
+  await expect(
+    gqlExecuteAs(
+      userWithout(mediaItemActionPermissions.manualScrape),
+      SELECT_STREAM,
+      { mediaItemId: indexedMovie.id, infoHash: faker.git.commitSha() },
+    ),
+  ).resolves.toStrictEqual({
+    data: null,
+    errors: [{ path: "selectStream", code: "UNAUTHORIZED" }],
+  });
+});
+
+it("returns the ranked streams of a manual scrape", async ({
+  gqlExecuteAs,
+  indexedMovieContext: { indexedMovie },
+  userWith,
+}) => {
+  const rawTitle = `${indexedMovie.title} 1080p`;
+  const result = {
+    mediaItemId: indexedMovie.id,
+    scrapedAt: "2026-12-30T12:00:00.000Z",
+    expiresAt: "2026-12-30T12:30:00.000Z",
+    scrapers: [
+      {
+        plugin: "@repo/plugin-torrentio",
+        succeeded: true,
+        streamCount: 1,
+        error: null,
+      },
+    ],
+    streams: [
+      {
+        infoHash: faker.git.commitSha(),
+        rawTitle,
+        parsedData: parse(rawTitle),
+        rank: 1500,
+        isActive: false,
+        blacklistedOn: [{ plugin: "@repo/plugin-test", provider: null }],
+        foundBy: ["@repo/plugin-torrentio"],
+        previouslyFound: false,
+      },
+    ],
+  } satisfies ManualScrapeResult;
+
+  const runManualScrapeSpy = vi
+    .spyOn(runManualScrapeModule, "runManualScrape")
+    .mockResolvedValue(result);
+
+  const { data, errors } = await gqlExecuteAs(
+    userWith(mediaItemActionPermissions.manualScrape),
+    MANUAL_SCRAPE,
+    { mediaItemId: indexedMovie.id },
+  );
+
+  expect(errors).toStrictEqual([]);
+  expect(runManualScrapeSpy).toHaveBeenCalledWith(
+    expect.objectContaining({
+      item: expect.objectContaining({ id: indexedMovie.id }),
+    }),
+  );
+
+  const [stream] = result.streams;
+
+  expect.assert(stream);
+
+  const { parsedData: _parsedData, ...expectedStream } = stream;
+
+  expect(data?.manualScrapeMediaItem).toStrictEqual({
+    ...result,
+    streams: [expectedStream],
+  });
+});
+
+it("reports a manual scrape that times out", async ({
+  gqlExecuteAs,
+  indexedMovieContext: { indexedMovie },
+  userWith,
+}) => {
+  vi.spyOn(runManualScrapeModule, "runManualScrape").mockRejectedValue(
+    new ManualScrapeTimeoutError(indexedMovie.fullTitle),
+  );
+
+  await expect(
+    gqlExecuteAs(
+      userWith(mediaItemActionPermissions.manualScrape),
+      MANUAL_SCRAPE,
+      { mediaItemId: indexedMovie.id },
+    ),
+  ).resolves.toStrictEqual({
+    data: null,
+    errors: [{ path: "manualScrapeMediaItem", code: "MANUAL_SCRAPE_TIMEOUT" }],
+  });
+});
+
+it("stops processing the item before selecting the stream, then enqueues a download of only that stream", async ({
+  completedMovieContext: { completedMovie },
+  gqlExecuteAs,
+  services: { manualScrapeService },
+  userWith,
+}) => {
+  const infoHash = faker.git.commitSha();
+
+  await manualScrapeService.cacheResult(completedMovie.id, {
+    streams: { [infoHash]: `${completedMovie.title} 2160p` },
+  });
+
+  const clearProcessingJobsSpy = vi
+    .spyOn(clearProcessingJobsModule, "clearProcessingJobs")
+    .mockResolvedValue();
+  const selectStreamSpy = vi.spyOn(manualScrapeService, "selectStream");
+  const enqueueProcessMediaItemSpy = vi
+    .spyOn(enqueueProcessMediaItemModule, "enqueueProcessMediaItem")
+    .mockResolvedValue(undefined);
+
+  const { data, errors } = await gqlExecuteAs(
+    userWith(mediaItemActionPermissions.manualScrape),
+    SELECT_STREAM,
+    { mediaItemId: completedMovie.id, infoHash },
+  );
+
+  expect(errors).toStrictEqual([]);
+  expect(data?.selectStream).toStrictEqual({
+    id: completedMovie.id,
+    state: "scraped",
+  });
+
+  expect(clearProcessingJobsSpy).toHaveBeenCalledWith([
+    expect.objectContaining({ id: completedMovie.id }),
+  ]);
+  expect(enqueueProcessMediaItemSpy).toHaveBeenCalledWith({
+    id: completedMovie.id,
+    step: "download",
+    fanOut: false,
+    pinnedInfoHash: infoHash,
+  });
+
+  const [clearOrder] = clearProcessingJobsSpy.mock.invocationCallOrder;
+  const [selectOrder] = selectStreamSpy.mock.invocationCallOrder;
+  const [enqueueOrder] = enqueueProcessMediaItemSpy.mock.invocationCallOrder;
+
+  expect.assert(clearOrder && selectOrder && enqueueOrder);
+  expect(clearOrder).toBeLessThan(selectOrder);
+  expect(selectOrder).toBeLessThan(enqueueOrder);
+});
+
+it("reports a selected stream that isn't in the latest manual scrape", async ({
+  gqlExecuteAs,
+  indexedMovieContext: { indexedMovie },
+  userWith,
+}) => {
+  vi.spyOn(
+    clearProcessingJobsModule,
+    "clearProcessingJobs",
+  ).mockResolvedValue();
+
+  await expect(
+    gqlExecuteAs(
+      userWith(mediaItemActionPermissions.manualScrape),
+      SELECT_STREAM,
+      { mediaItemId: indexedMovie.id, infoHash: faker.git.commitSha() },
+    ),
+  ).resolves.toStrictEqual({
+    data: null,
+    errors: [{ path: "selectStream", code: "MANUAL_SCRAPE_EXPIRED" }],
+  });
+});

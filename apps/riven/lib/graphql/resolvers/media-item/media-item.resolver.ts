@@ -459,6 +459,10 @@ export class MediaItemResolver {
       actions.add("delete");
     }
 
+    if (item.state !== "unreleased") {
+      actions.add("manual_scrape");
+    }
+
     return [...actions].filter((action) =>
       principalHasPermissions(
         principal,

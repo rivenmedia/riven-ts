@@ -1,6 +1,8 @@
 import {
   BlacklistedStream,
   MediaItem,
+  Season,
+  Show,
   Stream,
 } from "@repo/util-plugin-sdk/dto/entities";
 import { parse } from "@repo/util-rank-torrent-name/parser";
@@ -85,6 +87,27 @@ export class ManualScrapeService extends BaseService {
     }
 
     return item;
+  }
+
+  /**
+   * @returns The item, followed by its seasons and episodes if it has any
+   */
+  @CreateRequestContext()
+  public async getItemWithDescendants(id: UUID) {
+    const item = await this.em.getRepository(MediaItem).findOneOrFail(id);
+    const items: MediaItem[] = [item];
+
+    if (item instanceof Show) {
+      for (const season of await item.seasons.loadItems()) {
+        items.push(season, ...(await season.episodes.loadItems()));
+      }
+    }
+
+    if (item instanceof Season) {
+      items.push(...(await item.episodes.loadItems()));
+    }
+
+    return items;
   }
 
   /**
