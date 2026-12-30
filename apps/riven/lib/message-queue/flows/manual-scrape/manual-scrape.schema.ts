@@ -18,7 +18,7 @@ export const ScraperOutcome = z.object({
 
 export type ScraperOutcome = z.infer<typeof ScraperOutcome>;
 
-export const BlacklistEntry = z.object({
+const BlacklistEntry = z.object({
   plugin: z.string(),
   provider: z.string().nullable(),
 });
