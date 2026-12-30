@@ -7,6 +7,20 @@ import type { BetterAuthClientPlugin } from "better-auth";
 /** The first value of a header that proxies may have appended to */
 const firstValue = (value: string | null) => value?.split(",")[0]?.trim();
 
+const connectionHeaders = [
+  "connection",
+  "expect",
+  "http2-settings",
+  "keep-alive",
+  "proxy-authenticate",
+  "proxy-authorization",
+  "proxy-connection",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+];
+
 /** Returns the origin the browser addressed the incoming request to */
 function getAddressedOrigin(headers: Pick<Headers, "get">) {
   const host =
@@ -63,6 +77,7 @@ export const nextCookiesClientPlugin = {
               "content-length",
               "content-type",
               "cookie",
+              ...connectionHeaders,
             ]);
 
             // Forward request headers to the Better Auth client request

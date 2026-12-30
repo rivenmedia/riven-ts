@@ -1,5 +1,6 @@
 // @vitest-environment node
 import assert from "node:assert";
+import { createServer } from "node:http";
 import { expect, it, vi } from "vitest";
 
 import { nextCookiesClientPlugin } from "./next-cookies.ts";
@@ -67,6 +68,55 @@ it("forwards the incoming request headers and cookies to Better Auth", async () 
     origin: "https://riven.example.com",
     cookie: "riven.session_token=abc",
   });
+});
+
+it("leaves out the incoming connection's headers, which fetch refuses", async () => {
+  nextHeaders.requestHeaders.set("user-agent", "Mozilla/5.0");
+  nextHeaders.requestHeaders.set("transfer-encoding", "chunked");
+  nextHeaders.requestHeaders.set("connection", "keep-alive");
+  nextHeaders.requestHeaders.set("keep-alive", "timeout=5");
+  nextHeaders.requestHeaders.set("upgrade", "h2c");
+  nextHeaders.requestHeaders.set("te", "trailers");
+  nextHeaders.requestHeaders.set("expect", "100-continue");
+
+  const headers = new Headers();
+
+  await onRequest("http://localhost:8080/api/auth/get-session", headers);
+
+  expect(Object.fromEntries(headers)).toStrictEqual({
+    "user-agent": "Mozilla/5.0",
+    origin: "http://localhost:8080",
+    cookie: "riven.session_token=abc",
+  });
+});
+
+it("forwards headers that fetch can send, from a request that came in chunked", async () => {
+  nextHeaders.requestHeaders.set("transfer-encoding", "chunked");
+
+  const server = createServer((_request, response) => {
+    response.end();
+  });
+
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
+
+  try {
+    const address = server.address();
+
+    assert.ok(address && typeof address === "object");
+
+    const url = `http://127.0.0.1:${address.port.toString()}/api/auth/get-session`;
+    const headers = new Headers();
+
+    await onRequest(url, headers);
+
+    const response = await fetch(url, { headers });
+
+    expect(response.ok).toBe(true);
+  } finally {
+    server.close();
+  }
 });
 
 it("uses the origin the browser addressed when the incoming request has none", async () => {
