@@ -10,45 +10,58 @@ const { movieRequest } = journeyFixtures;
 
 const stremThru = "http://stremthru.e2e.invalid";
 
-// The torrent is named after its one file
-const torrentName = path.parse(movieRequest.fileName).name;
+interface Torrent {
+  infohash: string;
+  /** The torrent's one file, whose name without the extension is the torrent's title */
+  fileName: string;
+}
 
-const torrentFiles = [
-  {
-    name: movieRequest.fileName,
-    path: `/${movieRequest.fileName}`,
-    size: 4_294_967_296,
-  },
-];
+const describeTorrent = ({ infohash, fileName }: Torrent) => {
+  const file = { name: fileName, path: `/${fileName}`, size: 4_294_967_296 };
 
-// Once the store has downloaded the torrent, each file has a link to it, which Riven needs to keep the file
-const downloadedTorrentFiles = torrentFiles.map((file) => ({
-  ...file,
-  link: `${stremThru}/e2e/files/${movieRequest.infohash}/${file.name}`,
-}));
+  return {
+    infohash,
+    name: path.parse(fileName).name,
+    files: [file],
+    // Once the store has downloaded the torrent, its file has a link to it, which Riven needs to keep the file
+    downloadedFiles: [
+      { ...file, link: `${stremThru}/e2e/files/${infohash}/${fileName}` },
+    ],
+  };
+};
 
 // Riven files movies under `movies` in the library, which the media servers find under their `/mount` default
 const moviesLibraryPath = "/mount/movies";
 
 const noContent = () => new HttpResponse(null, { status: 204 });
 
-interface MovieRequestGates {
-  /** Holds Torrentio's answer to the scrape until the test releases it */
-  scrapeGateKey: string;
-  /** Holds StremThru's answer to adding the torrent until the test releases it. Without one, the download isn't held. */
+interface MovieRequestHandlersOptions {
+  /** Holds Torrentio's answer to the scrape until the test releases it. Without one, the scrape isn't held. */
+  scrapeGateKey?: string;
+  /** Holds StremThru's answer to adding a torrent until the test releases it. Without one, the download isn't held. */
   downloadGateKey?: string;
+  /** The torrents Torrentio finds, which are all cached on StremThru. By default, `movieRequest`'s one torrent. */
+  torrents?: readonly Torrent[];
 }
 
 /**
  * The answers Riven needs to scrape, download and complete `journeyFixtures.movieRequest`'s movie, once it's indexed from TMDB (in the baseline).
- * Torrentio finds the one torrent, the other scrapers find nothing, StremThru downloads it, and the media servers and notifications accept it.
+ * Torrentio finds the torrents, the other scrapers find nothing, StremThru downloads the one Riven picks, and the media servers and notifications accept it.
  */
 export const createMovieRequestHandlers = ({
   scrapeGateKey,
   downloadGateKey,
-}: MovieRequestGates) =>
-  [
-    // Scrape: Torrentio finds the torrent, and the other scrapers find nothing
+  torrents: torrentFixtures = [movieRequest],
+}: MovieRequestHandlersOptions) => {
+  const torrents = new Map(
+    torrentFixtures.map((torrent) => [
+      torrent.infohash,
+      describeTorrent(torrent),
+    ]),
+  );
+
+  return [
+    // Scrape: Torrentio finds the torrents, and the other scrapers find nothing
     http.get("https://torrentio.strem.fun/*", async ({ request }) => {
       if (
         !new URL(request.url).pathname.endsWith(
@@ -58,18 +71,19 @@ export const createMovieRequestHandlers = ({
         return undefined;
       }
 
-      if (!(await gates.wait(scrapeGateKey))) {
+      if (scrapeGateKey !== undefined && !(await gates.wait(scrapeGateKey))) {
         // The instance is being reset. Finding nothing ends the scrape without a retry.
         return HttpResponse.json({ streams: [] });
       }
 
       return HttpResponse.json({
-        streams: [
-          {
-            title: `${torrentName}\n👤 120 💾 4 GB ⚙️ E2E`,
-            infoHash: movieRequest.infohash,
-          },
-        ],
+        streams: torrents
+          .values()
+          .map(({ infohash, name }) => ({
+            title: `${name}\n👤 120 💾 4 GB ⚙️ E2E`,
+            infoHash: infohash,
+          }))
+          .toArray(),
       });
     }),
     http.get(
@@ -92,22 +106,21 @@ export const createMovieRequestHandlers = ({
 
       return HttpResponse.json({
         data: {
-          items: hashes.includes(movieRequest.infohash)
-            ? [
-                {
-                  hash: movieRequest.infohash,
-                  status: "cached",
-                  files: torrentFiles,
-                },
-              ]
-            : [],
+          items: hashes.flatMap((hash) => {
+            const torrent = torrents.get(hash);
+
+            return torrent
+              ? [{ hash, status: "cached", files: torrent.files }]
+              : [];
+          }),
         },
       });
     }),
     http.post(`${stremThru}/v0/store/torz`, async ({ request }) => {
       const { link } = (await request.json()) as { link?: string };
+      const torrent = link === undefined ? undefined : torrents.get(link);
 
-      if (link !== movieRequest.infohash) {
+      if (!torrent) {
         return undefined;
       }
 
@@ -124,9 +137,9 @@ export const createMovieRequestHandlers = ({
 
       return HttpResponse.json({
         data: {
-          id: `e2e-${movieRequest.infohash}`,
+          id: `e2e-${torrent.infohash}`,
           status: "downloaded",
-          files: downloadedTorrentFiles,
+          files: torrent.downloadedFiles,
         },
       });
     }),
@@ -155,3 +168,4 @@ export const createMovieRequestHandlers = ({
     ),
     http.post("http://notifications.e2e.invalid/hook", noContent),
   ] as const;
+};

@@ -51,6 +51,40 @@ const movieRequest = {
   downloadGateKey: "movie-request.add-magnet",
 } as const;
 
+interface JourneyTorrent {
+  infohash: string;
+  /** The torrent's one file. The torrent's title is its name without the extension. */
+  fileName: string;
+}
+
+const manualScrape = {
+  /** The completed movie the manager scrapes by hand, which the baseline answers TMDB for */
+  movie: {
+    tmdbId: movieRequest.tmdbId,
+    imdbId: movieRequest.imdbId,
+    title: movieRequest.title,
+    releaseDate: movieRequest.releaseDate,
+  },
+  /** The torrents Torrentio finds that pass ranking */
+  rankedTorrents: [
+    {
+      infohash: "6e2e6e2e6e2e6e2e6e2e6e2e6e2e6e2e6e2e6e2e",
+      fileName: "Interstellar.2014.1080p.BluRay.x264-RIVEN.mkv",
+    },
+    {
+      infohash: "7e2e7e2e7e2e7e2e7e2e7e2e7e2e7e2e7e2e7e2e",
+      fileName: "Interstellar.2014.1080p.WEB-DL.x264-RIVEN.mkv",
+    },
+  ],
+  /** A torrent Torrentio finds that ranking drops as trash, so the dialog never shows it */
+  trashTorrent: {
+    infohash: "8e2e8e2e8e2e8e2e8e2e8e2e8e2e8e2e8e2e8e2e",
+    fileName: "Interstellar.2014.CAM.x264-RIVEN.mkv",
+  },
+  /** Holds StremThru's answer to adding the selected torrent, so the movie stays scraped until the test releases it */
+  downloadGateKey: "manual-scrape.add-magnet",
+} as const;
+
 /**
  * The data a journey's mock scenario serves and its spec asserts on, keyed by journey.
  * Each journey adds its own entry, so the scenario and the spec share one source.
@@ -139,6 +173,8 @@ export const journeyFixtures = {
   },
   /** The movie a user requests, which Riven scrapes, downloads and completes */
   movieRequest,
+  /** What a manager sees when they scrape a completed movie by hand and pick a stream */
+  manualScrape,
   /** What the queue pages show while an admin watches Riven process a requested movie */
   queues: {
     // The requested movie, as the baseline answers TMDB for it, and its details page renders through `"use cache"`
@@ -167,6 +203,12 @@ export const journeyFixtures = {
     infohash: string;
     fileName: string;
     scrapeGateKey: string;
+    downloadGateKey: string;
+  };
+  manualScrape: {
+    movie: JourneyMovie & { imdbId: string };
+    rankedTorrents: readonly [JourneyTorrent, JourneyTorrent];
+    trashTorrent: JourneyTorrent;
     downloadGateKey: string;
   };
   queues: {
