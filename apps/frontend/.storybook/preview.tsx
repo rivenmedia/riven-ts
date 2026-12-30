@@ -17,6 +17,8 @@ import { expect, mocked, sb } from "storybook/test";
 import { themes } from "storybook/theming";
 
 import { i18n } from "#.storybook/i18n.ts";
+import { manualScrape } from "#app/(protected)/details/media/[type]/[id]/_components/item-action-toolbar/actions/manual-scrape/_actions/manual-scrape.action.ts";
+import { selectStream } from "#app/(protected)/details/media/[type]/[id]/_components/item-action-toolbar/actions/manual-scrape/_actions/select-stream.action.ts";
 import { cleanQueue } from "#app/(protected)/queues/[queueName]/_actions/clean-queue.action.ts";
 import { pauseQueue } from "#app/(protected)/queues/[queueName]/_actions/pause-queue.action.ts";
 import { removeJobs } from "#app/(protected)/queues/[queueName]/_actions/remove-jobs.action.ts";
@@ -74,6 +76,15 @@ sb.mock(
 );
 sb.mock(
   import("../app/(protected)/queues/[queueName]/_actions/clean-queue.action.ts"),
+  { spy: true },
+);
+// Spied so stories can answer a manual scrape and a stream selection, or hold one pending, without a running Riven
+sb.mock(
+  import("../app/(protected)/details/media/[type]/[id]/_components/item-action-toolbar/actions/manual-scrape/_actions/manual-scrape.action.ts"),
+  { spy: true },
+);
+sb.mock(
+  import("../app/(protected)/details/media/[type]/[id]/_components/item-action-toolbar/actions/manual-scrape/_actions/select-stream.action.ts"),
   { spy: true },
 );
 
@@ -241,6 +252,8 @@ export const preview = definePreview({
       pauseQueue,
       resumeQueue,
       cleanQueue,
+      manualScrape,
+      selectStream,
     ]) {
       mocked(action).mockReset();
     }
