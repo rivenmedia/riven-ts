@@ -20,7 +20,7 @@ import type { DebridFile } from "@repo/util-plugin-sdk/schemas/torrents/debrid-f
 /**
  * A downloader plugin, and the provider if it has any, that has a stream cached.
  */
-export interface CachedStream {
+interface CachedStream {
   plugin: string;
   provider: string | null;
   files: DebridFile[];

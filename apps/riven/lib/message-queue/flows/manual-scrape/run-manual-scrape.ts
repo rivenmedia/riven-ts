@@ -12,7 +12,7 @@ import type { UUID } from "node:crypto";
 /**
  * How long a caller waits for a manual scrape. The scrape carries on after this, and still caches its results.
  */
-export const MANUAL_SCRAPE_TIMEOUT = Duration.fromObject({ seconds: 60 });
+const MANUAL_SCRAPE_TIMEOUT = Duration.fromObject({ seconds: 60 });
 
 export class ManualScrapeTimeoutError extends Error {
   public constructor(title: string) {

@@ -14,7 +14,7 @@ import type { MediaItem } from "@repo/util-plugin-sdk/dto/entities";
 /**
  * How long a caller waits for a stream to be checked before it's selected.
  */
-export const STREAM_CHECK_TIMEOUT = Duration.fromObject({ seconds: 30 });
+const STREAM_CHECK_TIMEOUT = Duration.fromObject({ seconds: 30 });
 
 export interface AssertStreamIsDownloadableInput {
   item: MediaItem;
