@@ -89,6 +89,26 @@ it("enqueues the item for scraping and waits for the scrape to finish", async ({
   expect(job.data.step).toBe("validate-scrape");
 });
 
+it("drops a pinned stream when it scrapes again, so the next download is ranked automatically", async ({
+  createProcessorJob,
+  processJob,
+  indexedMovieContext: { indexedMovie },
+}) => {
+  const job = await createProcessorJob(
+    indexedMovie,
+    {
+      step: "scrape",
+      pinnedInfoHash: "2f9c611ceb3437b2f6d9c2942457c2d6507fba76",
+    },
+    { hasPendingChildren: true },
+  );
+
+  await expect(processJob(job)).rejects.toBeInstanceOf(WaitingChildrenError);
+
+  expect(job.data).not.toHaveProperty("pinnedInfoHash");
+  expect(job.data.step).toBe("validate-scrape");
+});
+
 it("fails without scraping an item that has exhausted its scrape attempts", async ({
   em,
   createProcessorJob,
