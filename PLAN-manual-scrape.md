@@ -25,6 +25,15 @@ Deviations from the design below:
 - **Outline badges with an icon** mark failed scrapers and blacklisted streams. The destructive badge fails WCAG AA contrast (about 2.1:1) on the dark dialog.
 - **`createMovieRequestHandlers`** takes a list of torrents and an optional scrape gate, so `e2e-manual-scrape` shares it with `e2e-movie-request` and `e2e-queues`.
 
+Follow-up after trying it on a real instance (2026-12-31). Selecting an uncached stream reset a completed movie, and the pinned download then failed. The original design checked nothing before the reset, and the pin survived the retry:
+
+- [x] **Check before downloading.** `selectStream` checks first that the stream is selectable (`getItemToSelectStreamFor`). Then `assertStreamIsDownloadable` checks that a downloader has it cached and that its cached files match the item. Only after that does Riven clear jobs and reset. `STREAM_UNAVAILABLE` leaves the item as it is. A stream that isn't cached passes when `attemptUnknownDownloads` is on (decision 6).
+- [x] **The pin applies to one attempt.** The scrape step drops `pinnedInfoHash`, so the retry 30 minutes after a failed pinned download ranks automatically again. Decision 3 said this, but the job data kept the pin.
+- [x] **Cache status in the dialog.** The manual scrape checks every ranked stream in one cache check per downloader provider (`getCachedStreams`, with fresh job IDs, because finished plugin jobs are kept for 6 hours). `RankedStream.cachedOn` and `ManualScrapeResult.isCacheChecked` carry the result. The dialog has a **Cached only** switch, a "Cached on …" badge and a count.
+- [x] **Setting** `general.scraping.manualScrapeShowCachedOnly` (default on) sets the switch's starting position. It's server-wide, as Riven has no per-user preferences.
+- `StreamBlacklistEntry` is now `DownloaderProvider`, shared by `blacklistedOn` and `cachedOn`.
+- Fixed in passing: the GraphQL schema generator imported the manual scrape service, which loads settings, through the resolver. That broke the Docker build. The error class now has its own file.
+
 Known issues outside this change:
 
 - 95 story tests fail on visual snapshots against the local, gitignored baselines in `apps/frontend/__vis__/local` (from 2026-11-07). They fail the same way with `main`'s `.storybook/preview.tsx`.

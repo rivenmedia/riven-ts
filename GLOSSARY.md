@@ -60,8 +60,15 @@ ranked streams in order, and downloads the first one that works. A manual
 scrape shows them in that order.
 _Avoid_: candidate, scrape result
 
+**Cached stream**:
+A stream that a downloader already has, so it's available straight away.
+Riven only downloads cached streams, unless "Attempt unknown downloads" is
+enabled.
+_Avoid_: instant stream, available stream
+
 **Pinned stream**:
 A ranked stream that a user selected in a manual scrape. Riven downloads only
 that stream for the media item, and doesn't fall back to another one if it
-fails.
+fails. The pin applies to one attempt: once the item is scraped again, Riven
+ranks the streams itself.
 _Avoid_: forced stream, manual stream
