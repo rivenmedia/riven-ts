@@ -19,10 +19,9 @@ export class ScraperOutcome {
 }
 
 @ObjectType({
-  description:
-    "A downloader plugin, and optionally one of its providers, that a stream is blacklisted on.",
+  description: "A downloader plugin, and one of its providers if it has any.",
 })
-export class StreamBlacklistEntry {
+export class DownloaderProvider {
   @Field()
   public plugin!: string;
 
@@ -49,8 +48,16 @@ export class RankedStream {
   @Field({ description: "Whether the media item is using this stream now." })
   public isActive!: boolean;
 
-  @Field(() => [StreamBlacklistEntry])
-  public blacklistedOn!: StreamBlacklistEntry[];
+  @Field(() => [DownloaderProvider], {
+    description: "The downloaders the stream is blacklisted on.",
+  })
+  public blacklistedOn!: DownloaderProvider[];
+
+  @Field(() => [DownloaderProvider], {
+    description:
+      "The downloaders that have the stream cached. Riven only downloads cached streams, unless it attempts unknown downloads.",
+  })
+  public cachedOn!: DownloaderProvider[];
 
   @Field(() => [String], {
     description: "The scraper plugins that returned this stream.",
@@ -82,6 +89,18 @@ export class ManualScrapeResult {
 
   @Field(() => [ScraperOutcome])
   public scrapers!: ScraperOutcome[];
+
+  @Field({
+    description:
+      "Whether at least one downloader's cache was checked. If not, `cachedOn` is empty for every stream.",
+  })
+  public isCacheChecked!: boolean;
+
+  @Field({
+    description:
+      "Whether to show only the cached streams at first, from Riven's settings.",
+  })
+  public showCachedOnlyByDefault!: boolean;
 
   @Field(() => [RankedStream])
   public streams!: RankedStream[];

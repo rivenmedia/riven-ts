@@ -9,7 +9,7 @@ import { expect } from "vitest";
 
 import { it as baseIt } from "#__tests__/test-context.ts";
 
-import { ManualScrapeStreamNotFoundError } from "./manual-scrape.service.ts";
+import { ManualScrapeStreamNotFoundError } from "./errors/manual-scrape-stream-not-found-error.ts";
 
 import type { UUID } from "node:crypto";
 

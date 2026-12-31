@@ -18,7 +18,10 @@ export const ScraperOutcome = z.object({
 
 export type ScraperOutcome = z.infer<typeof ScraperOutcome>;
 
-const BlacklistEntry = z.object({
+/**
+ * A downloader plugin, and one of its providers if it has any.
+ */
+const DownloaderProvider = z.object({
   plugin: z.string(),
   provider: z.string().nullable(),
 });
@@ -29,7 +32,11 @@ export const RankedStream = z.object({
   parsedData: z.custom<ParsedData>(),
   rank: z.number(),
   isActive: z.boolean(),
-  blacklistedOn: z.array(BlacklistEntry),
+  blacklistedOn: z.array(DownloaderProvider),
+  /**
+   * The downloaders that have the stream cached. Riven only downloads cached streams, unless it attempts unknown downloads.
+   */
+  cachedOn: z.array(DownloaderProvider),
   foundBy: z.array(z.string()),
   previouslyFound: z.boolean(),
 });
@@ -41,6 +48,14 @@ export const ManualScrapeResult = z.object({
   scrapedAt: z.iso.datetime(),
   expiresAt: z.iso.datetime(),
   scrapers: z.array(ScraperOutcome),
+  /**
+   * Whether at least one downloader's cache was checked. If not, `cachedOn` is empty for every stream.
+   */
+  isCacheChecked: z.boolean(),
+  /**
+   * Whether to show only the cached streams at first, from Riven's settings.
+   */
+  showCachedOnlyByDefault: z.boolean(),
   /**
    * The ranked streams, in the order Riven would attempt to download them.
    */

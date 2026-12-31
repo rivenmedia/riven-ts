@@ -6,9 +6,10 @@ import chalk from "chalk";
 import { GraphQLError } from "graphql";
 import { Arg, Authorized, Ctx, ID, Mutation, Resolver } from "type-graphql";
 
-import { ManualScrapeStreamNotFoundError } from "#database/services/manual-scrape/manual-scrape.service.ts";
+import { ManualScrapeStreamNotFoundError } from "#database/services/manual-scrape/errors/manual-scrape-stream-not-found-error.ts";
 import { mediaItemActionPermissions } from "#graphql/auth/media-item-action-permissions.ts";
 import { CoreContext } from "#graphql/decorators/core-context.ts";
+import { StreamUnavailableError } from "#message-queue/flows/manual-scrape/errors/stream-unavailable-error.ts";
 import { getPluginEventSubscribers } from "#state-machines/main-runner/utilities/get-plugin-event-subscribers.ts";
 
 import { ManualScrapeResult } from "./types/manual-scrape-result.type.ts";
@@ -36,6 +37,12 @@ async function withUserErrors<T>(operation: () => Promise<T>) {
     if (error instanceof ManualScrapeStreamNotFoundError) {
       throw new GraphQLError(error.message, {
         extensions: { code: "MANUAL_SCRAPE_EXPIRED" },
+      });
+    }
+
+    if (error instanceof StreamUnavailableError) {
+      throw new GraphQLError(error.message, {
+        extensions: { code: "STREAM_UNAVAILABLE" },
       });
     }
 
@@ -88,22 +95,37 @@ export class ManualScrapeResolver {
   @RequirePermissions(mediaItemActionPermissions.manualScrape)
   @Mutation(() => MediaItemUnion, {
     description:
-      "Makes Riven download the given stream for the media item, replacing what it has now. The stream must be from the media item's latest manual scrape, or already stored on it.",
+      "Makes Riven download the given stream for the media item, replacing what it has now. The stream must be from the media item's latest manual scrape, or already stored on it, and a downloader must have it cached. Nothing changes if any of this isn't the case.",
   })
   public async selectStream(
     @Arg("mediaItemId", () => ID) mediaItemId: UUID,
     @Arg("infoHash", () => String) infoHash: string,
     @CoreContext() { services: { manualScrapeService } }: CoreContext,
-    @Ctx() { logger }: ApolloServerContext,
+    @Ctx() { logger, plugins }: ApolloServerContext,
   ): Promise<MediaItem> {
-    const [{ clearProcessingJobs }, { enqueueProcessMediaItem }] =
-      await Promise.all([
-        import("#message-queue/flows/process-item-request/utilities/clear-processing-jobs.ts"),
-        import("#message-queue/flows/process-media-item/enqueue-process-media-item.ts"),
-      ]);
+    const [
+      { clearProcessingJobs },
+      { enqueueProcessMediaItem },
+      { assertStreamIsDownloadable },
+    ] = await Promise.all([
+      import("#message-queue/flows/process-item-request/utilities/clear-processing-jobs.ts"),
+      import("#message-queue/flows/process-media-item/enqueue-process-media-item.ts"),
+      import("#message-queue/flows/manual-scrape/utilities/assert-stream-is-downloadable.ts"),
+    ]);
 
     return withUserErrors(async () => {
-      await manualScrapeService.getItemToManuallyScrape(mediaItemId);
+      // Everything that can stop the selection is checked first, so that a stream Riven can't download
+      // doesn't cost the item what it has now.
+      const itemToCheck = await manualScrapeService.getItemToSelectStreamFor(
+        mediaItemId,
+        infoHash,
+      );
+
+      await assertStreamIsDownloadable({
+        item: itemToCheck,
+        infoHash,
+        plugins,
+      });
 
       // Processing is stopped first, so that a download in progress can't store its results after the reset.
       await clearProcessingJobs(

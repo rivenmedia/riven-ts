@@ -4,7 +4,7 @@ import { CoreContext } from "#graphql/decorators/core-context.ts";
 
 import {
   ScraperOutcome,
-  StreamBlacklistEntry,
+  DownloaderProvider,
 } from "./types/manual-scrape-result.type.ts";
 
 const description = "The plugin's title, or its name when it has none.";
@@ -22,11 +22,11 @@ export class ScraperOutcomeResolver {
 }
 
 @Authorized()
-@Resolver(() => StreamBlacklistEntry)
-export class StreamBlacklistEntryResolver {
+@Resolver(() => DownloaderProvider)
+export class DownloaderProviderResolver {
   @FieldResolver(() => String, { description })
   public displayName(
-    @Root() { plugin }: StreamBlacklistEntry,
+    @Root() { plugin }: DownloaderProvider,
     @CoreContext() { settingsManager }: CoreContext,
   ) {
     return settingsManager.getPluginTitle(plugin) ?? plugin;

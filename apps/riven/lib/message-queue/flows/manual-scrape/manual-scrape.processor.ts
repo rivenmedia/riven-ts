@@ -4,9 +4,11 @@ import { MANUAL_SCRAPE_RESULT_TTL } from "#database/services/manual-scrape/manua
 import { rankStreams } from "#message-queue/flows/process-media-item/steps/download/steps/rank-streams/utilities/rank-streams.ts";
 import { filterChildrenValues } from "#message-queue/utilities/filter-children-values.ts";
 import { getRankingEngine } from "#ranking/ranking-engine.ts";
+import { getRuntimeSettings } from "#utilities/runtime-settings.ts";
 import { coreEnvironment } from "#utilities/settings.ts";
 
 import { manualScrapeProcessorSchema } from "./manual-scrape.schema.ts";
+import { getCachedStreams } from "./utilities/get-cached-streams.ts";
 import { getScraperResults } from "./utilities/get-scraper-results.ts";
 
 import type { StreamToRank } from "#message-queue/flows/process-media-item/steps/download/steps/rank-streams/utilities/rank-streams.ts";
@@ -26,6 +28,7 @@ export const manualScrapeProcessor = manualScrapeProcessorSchema.implementAsync(
         rankingProfileService,
         settingsService,
       },
+      plugins,
     },
   ) => {
     const [parseResult] = Object.values(
@@ -74,10 +77,16 @@ export const manualScrapeProcessor = manualScrapeProcessorSchema.implementAsync(
       streams: candidates.values(),
     });
 
-    const [{ outcomes, foundBy }, blacklistedStreams] = await Promise.all([
-      getScraperResults(job),
-      item.blacklistedStreams.loadItems(),
-    ]);
+    const [{ outcomes, foundBy }, blacklistedStreams, cachedStreams] =
+      await Promise.all([
+        getScraperResults(job),
+        item.blacklistedStreams.loadItems(),
+        getCachedStreams({
+          infoHashes: rankedResults.map(({ hash }) => hash),
+          plugins,
+          rivenContext: { mediaItemId: item.id },
+        }),
+      ]);
 
     const activeInfoHash = item.activeStream?.unwrap().infoHash;
 
@@ -100,6 +109,9 @@ export const manualScrapeProcessor = manualScrapeProcessorSchema.implementAsync(
             plugin,
             provider: provider ?? null,
           })),
+        cachedOn: (cachedStreams.cachedOn.get(hash.toLowerCase()) ?? []).map(
+          ({ plugin, provider }) => ({ plugin, provider }),
+        ),
         foundBy: foundBy.get(hash.toLowerCase()) ?? [],
         previouslyFound: candidate.previouslyFound,
       };
@@ -118,6 +130,9 @@ export const manualScrapeProcessor = manualScrapeProcessorSchema.implementAsync(
       scrapedAt: scrapedAt.toISO(),
       expiresAt: scrapedAt.plus(MANUAL_SCRAPE_RESULT_TTL).toISO(),
       scrapers: outcomes,
+      isCacheChecked: cachedStreams.isChecked,
+      showCachedOnlyByDefault:
+        getRuntimeSettings().general.scraping.manualScrapeShowCachedOnly,
       streams,
     };
   },

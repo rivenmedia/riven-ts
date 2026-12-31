@@ -11,7 +11,7 @@ import { ItemRequestResolver } from "./item-request/item-request.resolver.ts";
 import { MediaEntryResolver } from "./media-entry.resolver.ts";
 import {
   ScraperOutcomeResolver,
-  StreamBlacklistEntryResolver,
+  DownloaderProviderResolver,
 } from "./media-item/manual-scrape-plugin-names.resolver.ts";
 import { ManualScrapeResolver } from "./media-item/manual-scrape.resolver.ts";
 import { MediaItemResolver } from "./media-item/media-item.resolver.ts";
@@ -32,7 +32,7 @@ export const resolvers = [
   MediaItemResolver,
   ManualScrapeResolver,
   ScraperOutcomeResolver,
-  StreamBlacklistEntryResolver,
+  DownloaderProviderResolver,
   MediaEntryResolver,
   EpisodeResolver,
   FileSystemEntryResolver,

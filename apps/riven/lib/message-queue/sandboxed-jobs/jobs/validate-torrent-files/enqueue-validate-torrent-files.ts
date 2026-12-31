@@ -9,7 +9,10 @@ import type { ParentOptions, TypedJobNode } from "bullmq";
 import type { UUID } from "node:crypto";
 
 export interface EnqueueValidateTorrentFilesInput {
-  parent: ParentOptions;
+  /**
+   * The job that waits for the validation, if any.
+   */
+  parent?: ParentOptions | undefined;
   mediaItemId: UUID;
   infoHash: string;
   files: DebridFile[];
@@ -52,7 +55,7 @@ export async function enqueueValidateTorrentFiles({
     {
       opts: {
         jobId: `${mediaItemId}-${infoHash}-validate-torrent-files-${isCacheCheck ? "cached" : "downloaded"}`,
-        parent,
+        ...(parent && { parent }),
         removeDependencyOnFailure: true,
         rivenContext,
       },

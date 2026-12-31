@@ -18,6 +18,7 @@ import * as rankingEngineModule from "#ranking/ranking-engine.ts";
 import { invalidateRankingEngine } from "#ranking/ranking-engine.ts";
 
 import { manualScrapeProcessor } from "./manual-scrape.processor.ts";
+import * as getCachedStreamsModule from "./utilities/get-cached-streams.ts";
 import * as getScraperResultsModule from "./utilities/get-scraper-results.ts";
 
 import type { MainRunnerMachineIntake } from "#state-machines/main-runner/index.ts";
@@ -236,4 +237,55 @@ it("does not change the item", async ({
     failedScrapeAttempts: 0,
   });
   expect(item.streams).toHaveLength(0);
+});
+
+it("lists where each stream is cached, and whether to show only cached streams at first", async ({
+  indexedMovieContext: { indexedMovie },
+  overrideRuntimeSettings,
+  runProcessor,
+}) => {
+  overrideRuntimeSettings({
+    general: { scraping: { manualScrapeShowCachedOnly: false } },
+  });
+
+  const { title } = indexedMovie;
+  const cachedInfoHash = faker.git.commitSha();
+  const uncachedInfoHash = faker.git.commitSha();
+
+  const getCachedStreamsSpy = vi
+    .spyOn(getCachedStreamsModule, "getCachedStreams")
+    .mockResolvedValue({
+      isChecked: true,
+      cachedOn: new Map([
+        [
+          cachedInfoHash,
+          [{ plugin: "@repo/plugin-stremthru", provider: "torbox", files: [] }],
+        ],
+      ]),
+    });
+
+  const result = await runProcessor(indexedMovie.id, {
+    [cachedInfoHash]: `${title} 1080p`,
+    [uncachedInfoHash]: `${title} 720p`,
+  });
+
+  expect(getCachedStreamsSpy).toHaveBeenCalledWith(
+    expect.objectContaining({
+      infoHashes: expect.arrayContaining([cachedInfoHash, uncachedInfoHash]),
+      rivenContext: { mediaItemId: indexedMovie.id },
+    }),
+  );
+
+  expect(result.isCacheChecked).toBe(true);
+  expect(result.showCachedOnlyByDefault).toBe(false);
+  expect(
+    Object.fromEntries(
+      result.streams.map(({ infoHash, cachedOn }) => [infoHash, cachedOn]),
+    ),
+  ).toStrictEqual({
+    [cachedInfoHash]: [
+      { plugin: "@repo/plugin-stremthru", provider: "torbox" },
+    ],
+    [uncachedInfoHash]: [],
+  });
 });

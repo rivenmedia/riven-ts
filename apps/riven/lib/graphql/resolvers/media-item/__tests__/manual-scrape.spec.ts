@@ -1,3 +1,4 @@
+import { MediaItem } from "@repo/util-plugin-sdk/dto/entities";
 import { parse } from "@repo/util-rank-torrent-name/parser";
 
 import { gql } from "@apollo/client";
@@ -6,8 +7,10 @@ import { expect, vi } from "vitest";
 
 import { it } from "#__tests__/test-context.ts";
 import { mediaItemActionPermissions } from "#graphql/auth/media-item-action-permissions.ts";
+import { StreamUnavailableError } from "#message-queue/flows/manual-scrape/errors/stream-unavailable-error.ts";
 import * as runManualScrapeModule from "#message-queue/flows/manual-scrape/run-manual-scrape.ts";
 import { ManualScrapeTimeoutError } from "#message-queue/flows/manual-scrape/run-manual-scrape.ts";
+import * as assertStreamIsDownloadableModule from "#message-queue/flows/manual-scrape/utilities/assert-stream-is-downloadable.ts";
 import * as clearProcessingJobsModule from "#message-queue/flows/process-item-request/utilities/clear-processing-jobs.ts";
 import * as enqueueProcessMediaItemModule from "#message-queue/flows/process-media-item/enqueue-process-media-item.ts";
 
@@ -36,12 +39,19 @@ const MANUAL_SCRAPE: TypedDocumentNode<
         streamCount
         error
       }
+      isCacheChecked
+      showCachedOnlyByDefault
       streams {
         infoHash
         rawTitle
         rank
         isActive
         blacklistedOn {
+          plugin
+          displayName
+          provider
+        }
+        cachedOn {
           plugin
           displayName
           provider
@@ -122,6 +132,8 @@ it("returns the ranked streams of a manual scrape", async ({
         error: null,
       },
     ],
+    isCacheChecked: true,
+    showCachedOnlyByDefault: false,
     streams: [
       {
         infoHash: faker.git.commitSha(),
@@ -130,6 +142,7 @@ it("returns the ranked streams of a manual scrape", async ({
         rank: 1500,
         isActive: false,
         blacklistedOn: [{ plugin: "@repo/plugin-tmdb", provider: null }],
+        cachedOn: [{ plugin: "@repo/plugin-tmdb", provider: "torbox" }],
         foundBy: ["@repo/plugin-torrentio"],
         previouslyFound: false,
       },
@@ -174,6 +187,13 @@ it("returns the ranked streams of a manual scrape", async ({
         blacklistedOn: [
           { plugin: "@repo/plugin-tmdb", displayName: "TMDB", provider: null },
         ],
+        cachedOn: [
+          {
+            plugin: "@repo/plugin-tmdb",
+            displayName: "TMDB",
+            provider: "torbox",
+          },
+        ],
       },
     ],
   });
@@ -212,6 +232,9 @@ it("stops processing the item before selecting the stream, then enqueues a downl
     streams: { [infoHash]: `${completedMovie.title} 2160p` },
   });
 
+  const assertStreamIsDownloadableSpy = vi
+    .spyOn(assertStreamIsDownloadableModule, "assertStreamIsDownloadable")
+    .mockResolvedValue();
   const clearProcessingJobsSpy = vi
     .spyOn(clearProcessingJobsModule, "clearProcessingJobs")
     .mockResolvedValue();
@@ -232,6 +255,12 @@ it("stops processing the item before selecting the stream, then enqueues a downl
     state: "scraped",
   });
 
+  expect(assertStreamIsDownloadableSpy).toHaveBeenCalledWith(
+    expect.objectContaining({
+      item: expect.objectContaining({ id: completedMovie.id }),
+      infoHash,
+    }),
+  );
   expect(clearProcessingJobsSpy).toHaveBeenCalledWith([
     expect.objectContaining({ id: completedMovie.id }),
   ]);
@@ -242,24 +271,25 @@ it("stops processing the item before selecting the stream, then enqueues a downl
     pinnedInfoHash: infoHash,
   });
 
+  const [checkOrder] = assertStreamIsDownloadableSpy.mock.invocationCallOrder;
   const [clearOrder] = clearProcessingJobsSpy.mock.invocationCallOrder;
   const [selectOrder] = selectStreamSpy.mock.invocationCallOrder;
   const [enqueueOrder] = enqueueProcessMediaItemSpy.mock.invocationCallOrder;
 
-  expect.assert(clearOrder && selectOrder && enqueueOrder);
+  expect.assert(checkOrder && clearOrder && selectOrder && enqueueOrder);
+  expect(checkOrder).toBeLessThan(clearOrder);
   expect(clearOrder).toBeLessThan(selectOrder);
   expect(selectOrder).toBeLessThan(enqueueOrder);
 });
 
-it("reports a selected stream that isn't in the latest manual scrape", async ({
+it("reports a selected stream that isn't in the latest manual scrape, without stopping the item's processing", async ({
   gqlExecuteAs,
   indexedMovieContext: { indexedMovie },
   userWith,
 }) => {
-  vi.spyOn(
-    clearProcessingJobsModule,
-    "clearProcessingJobs",
-  ).mockResolvedValue();
+  const clearProcessingJobsSpy = vi
+    .spyOn(clearProcessingJobsModule, "clearProcessingJobs")
+    .mockResolvedValue();
 
   await expect(
     gqlExecuteAs(
@@ -271,4 +301,52 @@ it("reports a selected stream that isn't in the latest manual scrape", async ({
     data: null,
     errors: [{ path: "selectStream", code: "MANUAL_SCRAPE_EXPIRED" }],
   });
+
+  expect(clearProcessingJobsSpy).not.toHaveBeenCalled();
+});
+
+it("leaves the item as it is when the selected stream can't be downloaded", async ({
+  completedMovieContext: { completedMovie },
+  em,
+  gqlExecuteAs,
+  services: { manualScrapeService },
+  userWith,
+}) => {
+  const infoHash = faker.git.commitSha();
+
+  await manualScrapeService.cacheResult(completedMovie.id, {
+    streams: { [infoHash]: `${completedMovie.title} 2160p` },
+  });
+
+  vi.spyOn(
+    assertStreamIsDownloadableModule,
+    "assertStreamIsDownloadable",
+  ).mockRejectedValue(
+    new StreamUnavailableError(
+      "None of your downloaders has the selected stream cached",
+    ),
+  );
+
+  const clearProcessingJobsSpy = vi
+    .spyOn(clearProcessingJobsModule, "clearProcessingJobs")
+    .mockResolvedValue();
+  const selectStreamSpy = vi.spyOn(manualScrapeService, "selectStream");
+
+  await expect(
+    gqlExecuteAs(
+      userWith(mediaItemActionPermissions.manualScrape),
+      SELECT_STREAM,
+      { mediaItemId: completedMovie.id, infoHash },
+    ),
+  ).resolves.toStrictEqual({
+    data: null,
+    errors: [{ path: "selectStream", code: "STREAM_UNAVAILABLE" }],
+  });
+
+  expect(clearProcessingJobsSpy).not.toHaveBeenCalled();
+  expect(selectStreamSpy).not.toHaveBeenCalled();
+
+  const item = await em.fork().findOneOrFail(MediaItem, completedMovie.id);
+
+  expect(item.state).toBe("completed");
 });

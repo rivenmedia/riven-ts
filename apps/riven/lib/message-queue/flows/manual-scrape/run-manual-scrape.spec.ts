@@ -21,6 +21,8 @@ const it = baseIt
       scrapedAt: "2026-12-30T12:00:00.000Z",
       expiresAt: "2026-12-30T12:30:00.000Z",
       scrapers: [],
+      isCacheChecked: true,
+      showCachedOnlyByDefault: true,
       streams: [],
     }),
   );

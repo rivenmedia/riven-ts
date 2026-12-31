@@ -17,6 +17,7 @@ import { Duration } from "luxon";
 import z from "zod";
 
 import { BaseService } from "#database/services/core/base-service.ts";
+import { ManualScrapeStreamNotFoundError } from "#database/services/manual-scrape/errors/manual-scrape-stream-not-found-error.ts";
 import { resetMediaItem } from "#database/services/media-item/utilities/reset-media-item.ts";
 import { redisCache } from "#utilities/redis-cache.ts";
 
@@ -35,20 +36,6 @@ const CachedManualScrape = z.object({
 });
 
 type CachedManualScrape = z.infer<typeof CachedManualScrape>;
-
-/**
- * Thrown when a stream is selected that isn't in the item's latest manual scrape,
- * either because the scrape expired or because it never returned that stream.
- */
-export class ManualScrapeStreamNotFoundError extends Error {
-  public constructor(infoHash: string, title: string) {
-    super(
-      `Stream ${infoHash} isn't in the latest manual scrape of ${title}. The results may have expired, so scrape again.`,
-    );
-
-    this.name = "ManualScrapeStreamNotFoundError";
-  }
-}
 
 const cacheKey = (mediaItemId: UUID) => `manual-scrape:${mediaItemId}`;
 
@@ -108,6 +95,21 @@ export class ManualScrapeService extends BaseService {
     }
 
     return items;
+  }
+
+  /**
+   * Checks that the stream can be selected for the item, without changing anything.
+   *
+   * @returns The item
+   * @throws {ManualScrapeStreamNotFoundError} If the stream isn't stored on the item or in its latest manual scrape
+   */
+  @CreateRequestContext()
+  public async getItemToSelectStreamFor(id: UUID, infoHash: string) {
+    const item = await this.#findItemToManuallyScrape(id);
+
+    await this.#findParsedData(item, infoHash);
+
+    return item;
   }
 
   /**
