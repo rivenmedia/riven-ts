@@ -121,3 +121,41 @@ it("defaults the details TMDB omits", async ({
     genres: [],
   });
 });
+
+it("returns a budget and revenue too large for a 32-bit integer", async ({
+  gqlContext,
+  gqlServer,
+  server,
+}) => {
+  server.use(
+    movieDetailsHandler({
+      id: 603,
+      genres: [],
+      budget: 2_400_000_000,
+      revenue: 2_923_706_026,
+    }),
+  );
+
+  const { body } = await gqlServer.executeOperation<{
+    tmdbItem: Pick<TmdbIndexerData, "budget" | "revenue">;
+  }>(
+    {
+      query: `
+        query TmdbMovieFinances {
+          tmdbItem(id: 603) {
+            budget
+            revenue
+          }
+        }
+      `,
+    },
+    { contextValue: gqlContext },
+  );
+
+  expect.assert(body.kind === "single");
+  expect(body.singleResult.errors).toBeUndefined();
+  expect(structuredClone(body.singleResult.data?.tmdbItem)).toStrictEqual({
+    budget: 2_400_000_000,
+    revenue: 2_923_706_026,
+  });
+});
