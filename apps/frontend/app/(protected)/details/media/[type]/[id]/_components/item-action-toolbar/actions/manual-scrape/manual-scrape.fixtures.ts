@@ -21,6 +21,14 @@ export const rankedStreams = [
     rank: 27_500,
     isActive: false,
     blacklistedOn: [],
+    cachedOn: [
+      {
+        __typename: "DownloaderProvider",
+        plugin: "@repo/plugin-stremthru",
+        displayName: "StremThru",
+        provider: "torbox",
+      },
+    ],
     foundBy: ["@repo/plugin-torrentio", "@repo/plugin-comet"],
     previouslyFound: true,
   },
@@ -41,6 +49,14 @@ export const rankedStreams = [
     rank: 12_000,
     isActive: true,
     blacklistedOn: [],
+    cachedOn: [
+      {
+        __typename: "DownloaderProvider",
+        plugin: "@repo/plugin-stremthru",
+        displayName: "StremThru",
+        provider: "torbox",
+      },
+    ],
     foundBy: ["@repo/plugin-torrentio"],
     previouslyFound: true,
   },
@@ -62,16 +78,27 @@ export const rankedStreams = [
     isActive: false,
     blacklistedOn: [
       {
-        __typename: "StreamBlacklistEntry",
+        __typename: "DownloaderProvider",
         plugin: "@repo/plugin-stremthru",
         displayName: "StremThru",
         provider: "realdebrid",
       },
     ],
+    cachedOn: [],
     foundBy: ["@repo/plugin-comet"],
     previouslyFound: false,
   },
 ] as const satisfies RankedStream[];
+
+const withoutCache = (stream: RankedStream): RankedStream => ({
+  ...stream,
+  cachedOn: [],
+});
+
+/**
+ * The ranked streams, as if none of the downloaders had them cached.
+ */
+export const uncachedRankedStreams = rankedStreams.map(withoutCache);
 
 export const seasonPackStream = {
   __typename: "RankedStream",
@@ -91,6 +118,7 @@ export const seasonPackStream = {
   rank: 8000,
   isActive: false,
   blacklistedOn: [],
+  cachedOn: [],
   foundBy: ["@repo/plugin-torrentio"],
   previouslyFound: false,
 } as const satisfies RankedStream;
@@ -130,5 +158,7 @@ export const manualScrapeResult = {
       error: "Request timed out",
     },
   ],
+  isCacheChecked: true,
+  showCachedOnlyByDefault: true,
   streams: rankedStreams,
 } as const satisfies ManualScrapeMediaItemMutation["manualScrapeMediaItem"];

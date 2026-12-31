@@ -39,7 +39,7 @@ Default.test(
 );
 
 Default.test(
-  "Shows what each stream contains and where it was found",
+  "Shows what each stream contains, where it's cached and where it was found",
   async ({ canvas }) => {
     await expect(
       await canvas.findByText("Found by Torrentio, Comet"),
@@ -48,6 +48,9 @@ Default.test(
     await expect(
       canvas.getByText("Blacklisted on StremThru (realdebrid)"),
     ).toBeInTheDocument();
+    await expect(
+      canvas.getAllByText("Cached on StremThru (torbox)"),
+    ).toHaveLength(2);
     await expect(canvas.getAllByText("REMUX")).not.toHaveLength(0);
   },
 );

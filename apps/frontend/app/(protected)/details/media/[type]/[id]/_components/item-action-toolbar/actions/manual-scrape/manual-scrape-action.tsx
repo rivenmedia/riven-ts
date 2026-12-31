@@ -3,7 +3,7 @@
 import { RefreshCw, Search, TriangleAlert } from "lucide-react";
 import { useAction } from "next-safe-action/hooks";
 import { useRouter } from "next/navigation";
-import { startTransition, useState } from "react";
+import { startTransition, useId, useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "#components/_ui/badge.tsx";
@@ -21,7 +21,9 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "#components/_ui/input-group.tsx";
+import { Label } from "#components/_ui/label.tsx";
 import { Skeleton } from "#components/_ui/skeleton.tsx";
+import { Switch } from "#components/_ui/switch.tsx";
 import { EmptyState } from "#components/empty-state/empty-state.tsx";
 import { ErrorDisplay } from "#components/error-display/error-display.tsx";
 
@@ -83,7 +85,11 @@ function ScrapeResults({
   onScrapeAgain,
   onSelect,
 }: ScrapeResultsProps) {
+  const cachedOnlyId = useId();
   const [query, setQuery] = useState("");
+  const [isCachedOnly, setIsCachedOnly] = useState(
+    result.isCacheChecked && result.showCachedOnlyByDefault,
+  );
 
   const scraperNames = new Map(
     result.scrapers.map(({ plugin, displayName }) => [plugin, displayName]),
@@ -95,9 +101,34 @@ function ScrapeResults({
       position: index + 1,
       stream,
     }))
+    .filter(({ stream }) => !isCachedOnly || stream.cachedOn.length > 0)
     .filter(({ stream }) =>
       stream.rawTitle.toLowerCase().includes(normalisedQuery),
     );
+  const cachedCount = result.streams.filter(
+    ({ cachedOn }) => cachedOn.length > 0,
+  ).length;
+
+  const renderNoRows = () => {
+    if (isCachedOnly && cachedCount === 0) {
+      return (
+        <EmptyState
+          message="None of the ranked streams is cached"
+          description="Riven only downloads streams that your downloaders have cached. Show every ranked stream to see the others."
+          actionText="Show all streams"
+          actionFn={() => {
+            setIsCachedOnly(false);
+          }}
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        message={`No ${isCachedOnly ? "cached " : ""}streams match “${query.trim()}”`}
+      />
+    );
+  };
 
   return (
     <div className="flex min-h-0 flex-col gap-4">
@@ -107,6 +138,13 @@ function ScrapeResults({
             ? "1 ranked stream"
             : `${result.streams.length.toLocaleString()} ranked streams`}
         </p>
+        {result.streams.length > 0 && (
+          <p className="text-muted-foreground">
+            {result.isCacheChecked
+              ? `${cachedCount.toLocaleString()} cached`
+              : "Couldn't check which are cached"}
+          </p>
+        )}
         <ul aria-label="Scrapers" className="flex flex-wrap gap-1">
           {result.scrapers.map((scraper) => (
             <li key={scraper.plugin}>
@@ -133,7 +171,7 @@ function ScrapeResults({
         />
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <InputGroup className="min-w-48 flex-1">
               <InputGroupInput
                 aria-label="Search streams"
@@ -147,6 +185,16 @@ function ScrapeResults({
                 <Search />
               </InputGroupAddon>
             </InputGroup>
+            {result.isCacheChecked && (
+              <div className="flex items-center gap-2">
+                <Switch
+                  id={cachedOnlyId}
+                  checked={isCachedOnly}
+                  onCheckedChange={setIsCachedOnly}
+                />
+                <Label htmlFor={cachedOnlyId}>Cached only</Label>
+              </div>
+            )}
             <Button variant="outline" onClick={onScrapeAgain}>
               <RefreshCw />
               Scrape again
@@ -160,7 +208,7 @@ function ScrapeResults({
                 onSelect={onSelect}
               />
             ) : (
-              <EmptyState message={`No streams match “${query.trim()}”`} />
+              renderNoRows()
             )}
           </div>
         </>

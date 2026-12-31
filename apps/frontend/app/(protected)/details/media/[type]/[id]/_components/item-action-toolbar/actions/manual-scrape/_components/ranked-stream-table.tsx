@@ -1,4 +1,4 @@
-import { CircleSlash } from "lucide-react";
+import { CircleSlash, Zap } from "lucide-react";
 
 import { Badge } from "#components/_ui/badge.tsx";
 import { Button } from "#components/_ui/button.tsx";
@@ -47,7 +47,7 @@ function describeSource(
 }
 
 /**
- * The streams that passed ranking, each with what it contains and a button to download it.
+ * The streams that passed ranking, each with what it contains, where it's cached, and a button to download it.
  */
 export function RankedStreamTable({
   rows,
@@ -90,9 +90,18 @@ export function RankedStreamTable({
                       <Badge>Active</Badge>
                     </li>
                   )}
+                  {stream.cachedOn.map(({ plugin, displayName, provider }) => (
+                    <li key={`cached-${plugin}-${provider ?? ""}`}>
+                      <Badge variant="outline">
+                        <Zap data-icon="inline-start" />
+                        Cached on {displayName}
+                        {provider ? ` (${provider})` : ""}
+                      </Badge>
+                    </li>
+                  ))}
                   {stream.blacklistedOn.map(
                     ({ plugin, displayName, provider }) => (
-                      <li key={`${plugin}-${provider ?? ""}`}>
+                      <li key={`blacklisted-${plugin}-${provider ?? ""}`}>
                         <Badge variant="outline">
                           <CircleSlash data-icon="inline-start" />
                           Blacklisted on {displayName}

@@ -7,6 +7,7 @@ it.for([
   "BAD_USER_INPUT",
   "MANUAL_SCRAPE_EXPIRED",
   "MANUAL_SCRAPE_TIMEOUT",
+  "STREAM_UNAVAILABLE",
 ] as const)("returns Riven's message for a %s error", (code) => {
   const error = new CombinedGraphQLErrors({
     errors: [{ message: "Scrape again", extensions: { code } }],

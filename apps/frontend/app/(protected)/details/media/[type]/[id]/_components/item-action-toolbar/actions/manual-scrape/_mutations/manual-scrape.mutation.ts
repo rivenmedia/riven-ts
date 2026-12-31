@@ -21,6 +21,8 @@ export const MANUAL_SCRAPE_MEDIA_ITEM: TypedDocumentNode<
         streamCount
         error
       }
+      isCacheChecked
+      showCachedOnlyByDefault
       streams {
         infoHash
         rawTitle
@@ -28,6 +30,11 @@ export const MANUAL_SCRAPE_MEDIA_ITEM: TypedDocumentNode<
         rank
         isActive
         blacklistedOn {
+          plugin
+          displayName
+          provider
+        }
+        cachedOn {
           plugin
           displayName
           provider

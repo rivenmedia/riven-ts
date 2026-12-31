@@ -7,6 +7,7 @@ const userErrorCodes = new Set([
   "BAD_USER_INPUT",
   "MANUAL_SCRAPE_EXPIRED",
   "MANUAL_SCRAPE_TIMEOUT",
+  "STREAM_UNAVAILABLE",
 ]);
 
 /**
