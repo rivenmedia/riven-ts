@@ -162,10 +162,11 @@ export abstract class IndexerData extends IndexerBaseItem {
   @Field(() => IndexerDataStatus.out.unwrap().enum)
   public status!: IndexerDataStatus;
 
-  @Field(() => Int, { nullable: true })
+  // Float, as amounts over 2^31 - 1 (about $2.1 billion) don't fit a GraphQL Int
+  @Field(() => Float, { nullable: true })
   public budget?: number | null;
 
-  @Field(() => Int, { nullable: true })
+  @Field(() => Float, { nullable: true })
   public revenue?: number | null;
 
   @Field(() => [String], { nullable: true })
