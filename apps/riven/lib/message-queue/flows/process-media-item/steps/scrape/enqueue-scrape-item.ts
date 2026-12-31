@@ -1,13 +1,11 @@
-import { MediaItemScrapeRequestedEvent } from "@repo/util-plugin-sdk/schemas/events/media-item.scrape-requested.event";
-
 import { flow } from "#message-queue/flows/producer.ts";
-import { createParseScrapeResultsJob } from "#message-queue/sandboxed-jobs/jobs/parse-scrape-results/parse-scrape-results.schema.ts";
-import { createPluginFlowJob } from "#message-queue/utilities/create-flow-plugin-job.ts";
 import { getRuntimeSettings } from "#utilities/runtime-settings.ts";
 
 import { createScrapeItemJob } from "./scrape-item.schema.ts";
+import { createParseScrapeResultsNode } from "./utilities/create-parse-scrape-results-node.ts";
 
 import type { RivenPlugin } from "@repo/util-plugin-sdk";
+import type { MediaItemScrapeRequestedEvent } from "@repo/util-plugin-sdk/schemas/events/media-item.scrape-requested.event";
 import type { ParentOptions } from "bullmq";
 
 export interface EnqueueScrapeItemInput {
@@ -34,37 +32,17 @@ export async function enqueueScrapeItem({
 
   const rivenContext = { mediaItemId: item.id };
 
-  const childNodes = subscribers.map((plugin) =>
-    createPluginFlowJob(
-      MediaItemScrapeRequestedEvent,
-      `Scrape ${item.fullTitle}`,
-      plugin.name.description ?? "unknown",
-      { item },
-      { ignoreDependencyOnFailure: true },
-      [],
-      rivenContext,
-    ),
-  );
-
   const node = createScrapeItemJob(
     `Scraping ${item.fullTitle}`,
     { id: item.id },
     {
       children: [
-        createParseScrapeResultsJob(
-          "Parse scrape results",
-          {
-            id: item.id,
-            title: item.fullTitle,
-          },
-          {
-            children: childNodes,
-            opts: {
-              ignoreDependencyOnFailure: true,
-              rivenContext,
-            },
-          },
-        ),
+        createParseScrapeResultsNode({
+          item,
+          subscribers,
+          rivenContext,
+          opts: { ignoreDependencyOnFailure: true },
+        }),
       ],
       opts: {
         parent,

@@ -8,6 +8,7 @@ import { fetchItemSeasons } from "../item-seasons/_data-access/fetch-item-season
 import { RefreshOnItemRequestChange } from "./_components/refresh-on-item-request-change.tsx";
 import { GET_MEDIA_ITEM_ACTIONS } from "./_queries/get-media-item-actions.query.ts";
 import { ConfirmItemAction } from "./actions/_components/confirm-item-action.tsx";
+import { ManualScrapeAction } from "./actions/manual-scrape/manual-scrape-action.tsx";
 import { RequestMovieAction } from "./actions/request-item/request-movie-action.tsx";
 import { RequestShowAction } from "./actions/request-item/request-show-action.tsx";
 import { confirmItemActions } from "./confirm-item-actions.tsx";
@@ -114,24 +115,12 @@ export async function ItemActionToolbar({
               );
             },
           )}
-          {availableActions.has("manual_scrape") && (
-            <>
-              <button disabled type="button">
-                Manual Scrape
-              </button>
-              {/* <ItemManualScrape
-            size="default"
-            variant="secondary"
-            className="border-border text-muted-foreground hover:bg-muted hover:text-foreground border bg-transparent px-4"
-            {title}
-            itemId={null}
-            externalId={externalId ?? ""}
-            mediaType={mediaType ?? "movie"}
-            {seasons}>
-            <Search className="mr-1.5 h-4 w-4" />
-            Manual Scrape
-          </ItemManualScrape> */}
-            </>
+          {availableActions.has("manual_scrape") && targetIds.mediaItem && (
+            <ManualScrapeAction
+              mediaItemId={targetIds.mediaItem}
+              title={title}
+              mediaType={mediaType}
+            />
           )}
         </div>
       )}

@@ -68,7 +68,7 @@ const pausableStates = [
 
 const nonPausableStates = MediaItemState.exclude(pausableStates).options;
 
-it("returns reset, blacklist_active_stream and delete for a completed movie", async ({
+it("returns reset, blacklist_active_stream, delete and manual_scrape for a completed movie", async ({
   completedMovieContext: { completedMovie },
   getAvailableActions,
 }) => {
@@ -76,10 +76,11 @@ it("returns reset, blacklist_active_stream and delete for a completed movie", as
     "reset",
     "blacklist_active_stream",
     "delete",
+    "manual_scrape",
   ]);
 });
 
-it("returns reset, pause and delete for a scraped movie", async ({
+it("returns reset, pause, delete and manual_scrape for a scraped movie", async ({
   scrapedMovieContext: { scrapedMovie },
   getAvailableActions,
 }) => {
@@ -87,10 +88,11 @@ it("returns reset, pause and delete for a scraped movie", async ({
     "reset",
     "pause",
     "delete",
+    "manual_scrape",
   ]);
 });
 
-it("returns reset, request_more and delete for a completed partially requested show", async ({
+it("returns reset, request_more, delete and manual_scrape for a completed partially requested show", async ({
   seeders: { seedPartiallyRequestedShow },
   getAvailableActions,
 }) => {
@@ -100,6 +102,7 @@ it("returns reset, request_more and delete for a completed partially requested s
     "reset",
     "request_more",
     "delete",
+    "manual_scrape",
   ]);
 });
 
@@ -259,8 +262,14 @@ it('does not include "request_more" when every season of a show has been request
 
 it.for([
   { role: "user", expected: ["request_more"] },
-  { role: "manager", expected: ["reset", "request_more", "delete"] },
-  { role: "admin", expected: ["reset", "request_more", "delete"] },
+  {
+    role: "manager",
+    expected: ["reset", "request_more", "delete", "manual_scrape"],
+  },
+  {
+    role: "admin",
+    expected: ["reset", "request_more", "delete", "manual_scrape"],
+  },
 ] as const satisfies { role: UserRole; expected: MediaItemAction[] }[])(
   "returns only the actions the $role role permits",
   async (
@@ -274,3 +283,33 @@ it.for([
     ).resolves.toStrictEqual(expected);
   },
 );
+
+it.for(MediaItemState.exclude(["unreleased"]).options)(
+  'includes "manual_scrape" when the media item is %s',
+  async (
+    state,
+    {
+      indexedMovieContext: { indexedMovie },
+      getAvailableActions,
+      setMediaItemState,
+    },
+  ) => {
+    await setMediaItemState(indexedMovie.id, state);
+
+    await expect(getAvailableActions(indexedMovie.id)).resolves.toContain(
+      "manual_scrape",
+    );
+  },
+);
+
+it('does not include "manual_scrape" when the media item is unreleased', async ({
+  indexedMovieContext: { indexedMovie },
+  getAvailableActions,
+  setMediaItemState,
+}) => {
+  await setMediaItemState(indexedMovie.id, "unreleased");
+
+  await expect(getAvailableActions(indexedMovie.id)).resolves.not.toContain(
+    "manual_scrape",
+  );
+});

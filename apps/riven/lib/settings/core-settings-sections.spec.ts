@@ -20,6 +20,7 @@ it("defaults the general settings to the previous core defaults", () => {
     scraping: {
       attemptUnknownDownloads: false,
       dubbedAnimeOnly: false,
+      manualScrapeShowCachedOnly: true,
       maximumFailedAttempts: 10,
       preferSeasonPacks: false,
       scrapeCooldownHours: [2, 6, 24],

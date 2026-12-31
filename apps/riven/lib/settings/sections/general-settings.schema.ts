@@ -37,6 +37,16 @@ export const GeneralSettings = z
           .describe(
             "The maximum number of scrape attempts before giving up on an item. Set to 0 to allow unlimited attempts (not recommended).",
           ),
+        manualScrapeShowCachedOnly: z
+          .boolean()
+          .default(true)
+          .describe(
+            dedent`
+              If true, a manual scrape starts by showing only the streams your downloaders have cached. You can still show every ranked stream from the manual scrape dialog.
+
+              **Note**: Riven only downloads streams that aren't cached when "Attempt unknown downloads" is enabled.
+            `,
+          ),
         minimumAverageBitrateMovies: z
           .int()
           .positive()

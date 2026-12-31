@@ -49,6 +49,30 @@ export interface InfoHashAttemptState {
   didEncounterRateLimit: boolean;
 }
 
+/**
+ * @returns The pinned info hash if the user selected a stream, otherwise the ranked info hashes in order
+ */
+async function getInfoHashesToAttempt(job: FindValidTorrentJob) {
+  if (job.data.pinnedInfoHash) {
+    return [job.data.pinnedInfoHash];
+  }
+
+  const childrenValues = filterChildrenValues(
+    await job.getChildrenValues(),
+    "download-item.rank-streams",
+  );
+
+  const [rankedStreams] = Object.values(childrenValues);
+
+  if (!rankedStreams?.length) {
+    throw new UnrecoverableError(
+      `No streams found that match the ranking criteria for ${job.data.itemTitle}`,
+    );
+  }
+
+  return rankedStreams.map((stream) => stream.hash);
+}
+
 export const findValidTorrentProcessor =
   findValidTorrentProcessorSchema.implementAsync(
     async (
@@ -57,26 +81,13 @@ export const findValidTorrentProcessor =
     ) => {
       assert.ok(token);
 
-      const childrenValues = filterChildrenValues(
-        await job.getChildrenValues(),
-        "download-item.rank-streams",
-      );
-
-      const [rankedStreams] = Object.values(childrenValues);
-
-      if (!rankedStreams?.length) {
-        throw new UnrecoverableError(
-          `No streams found that match the ranking criteria for ${job.data.itemTitle}`,
-        );
-      }
+      const infoHashes = await getInfoHashesToAttempt(job);
 
       const {
         data: { id: mediaItemId, failedInfoHashes },
       } = job;
 
       const mediaItem = await mediaItemService.getMediaItemById(mediaItemId);
-
-      const infoHashes = rankedStreams.map((stream) => stream.hash);
       const uncheckedInfoHashes = new Set(infoHashes).difference(
         new Set(failedInfoHashes),
       );

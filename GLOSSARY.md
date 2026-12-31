@@ -46,3 +46,29 @@ _Avoid_: password field, sensitive setting
 A setting whose value comes from an environment variable, so it can't be
 edited or reset from the UI.
 _Avoid_: read-only setting, env setting
+
+## Streams
+
+**Stream**:
+A torrent, identified by its info hash, that a scraper returned for a media
+item.
+_Avoid_: torrent result, release
+
+**Ranked stream**:
+A stream that passed ranking with the active ranking profile. Riven tries the
+ranked streams in order, and downloads the first one that works. A manual
+scrape shows them in that order.
+_Avoid_: candidate, scrape result
+
+**Cached stream**:
+A stream that a downloader already has, so it's available straight away.
+Riven only downloads cached streams, unless "Attempt unknown downloads" is
+enabled.
+_Avoid_: instant stream, available stream
+
+**Pinned stream**:
+A ranked stream that a user selected in a manual scrape. Riven downloads only
+that stream for the media item, and doesn't fall back to another one if it
+fails. The pin applies to one attempt: once the item is scraped again, Riven
+ranks the streams itself.
+_Avoid_: forced stream, manual stream

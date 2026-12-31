@@ -11,7 +11,7 @@ export async function getValidTorrentFiles(
   infoHash: string,
   files: DebridFile[],
   isCachedFiles: boolean,
-  parent: ParentOptions,
+  parent?: ParentOptions,
 ) {
   const validateTorrentFilesNode = await enqueueValidateTorrentFiles({
     parent,

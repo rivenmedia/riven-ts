@@ -3,6 +3,7 @@ import { Episode, Season } from "@repo/util-plugin-sdk/dto/entities";
 import { ValidationError } from "@mikro-orm/core";
 import { UnrecoverableError } from "bullmq";
 import chalk from "chalk";
+import { omit } from "es-toolkit";
 import assert from "node:assert";
 
 import { enqueuePostProcessMediaItem } from "#message-queue/flows/post-process-media-item/enqueue-post-process-media-item.ts";
@@ -73,8 +74,9 @@ export const processMediaItemProcessor =
                 );
               }
 
+              // A pinned stream applies to one download attempt. Once the item is scraped again, Riven ranks the streams itself.
               await job.updateData({
-                ...job.data,
+                ...omit(job.data, ["pinnedInfoHash"]),
                 step: "validate-scrape",
               });
 
@@ -100,6 +102,9 @@ export const processMediaItemProcessor =
               await enqueueDownloadItem({
                 item: itemToDownload,
                 opts: { parent },
+                ...(job.data.pinnedInfoHash && {
+                  pinnedInfoHash: job.data.pinnedInfoHash,
+                }),
               });
 
               await job.updateData({

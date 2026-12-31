@@ -7,22 +7,22 @@ import { createFindValidTorrentJob } from "./steps/find-valid-torrent/find-valid
 import { createRankStreamsJob } from "./steps/rank-streams/rank-streams.schema.ts";
 
 import type { MediaItem } from "@repo/util-plugin-sdk/dto/entities";
-import type { FlowJob } from "bullmq";
+import type { FlowChildJob, FlowJob } from "bullmq";
 import type { PartialDeep, SetRequired } from "type-fest";
 
 export interface EnqueueDownloadItemInput {
   item: MediaItem;
   opts: SetRequired<NonNullable<FlowJob["opts"]>, "parent">;
+  /**
+   * A stream the user selected; when set, only this stream is attempted, and the item's streams aren't ranked.
+   */
+  pinnedInfoHash?: string;
 }
 
-export async function enqueueDownloadItem({
-  item,
-  opts,
-}: EnqueueDownloadItemInput) {
+async function createRankStreamsNode(item: MediaItem): Promise<FlowChildJob> {
   const streams = await item.streams.loadItems();
-  const rivenContext = { mediaItemId: item.id };
 
-  const rankStreamsNode = createRankStreamsJob(
+  return createRankStreamsJob(
     `Ranking streams for ${item.fullTitle}`,
     {
       id: item.id,
@@ -30,8 +30,16 @@ export async function enqueueDownloadItem({
         streams.map((stream) => [stream.infoHash, stream.parsedData.rawTitle]),
       ),
     },
-    { opts: { rivenContext } },
+    { opts: { rivenContext: { mediaItemId: item.id } } },
   );
+}
+
+export async function enqueueDownloadItem({
+  item,
+  opts,
+  pinnedInfoHash,
+}: EnqueueDownloadItemInput) {
+  const rivenContext = { mediaItemId: item.id };
 
   const findValidTorrentNode = createFindValidTorrentJob(
     `Finding valid torrent for ${item.fullTitle}`,
@@ -39,13 +47,14 @@ export async function enqueueDownloadItem({
       id: item.id,
       itemTitle: item.fullTitle,
       failedInfoHashes: [],
+      ...(pinnedInfoHash && { pinnedInfoHash }),
     },
     {
       opts: {
         continueParentOnFailure: true,
         rivenContext,
       },
-      children: [rankStreamsNode],
+      children: pinnedInfoHash ? [] : [await createRankStreamsNode(item)],
     },
   );
 

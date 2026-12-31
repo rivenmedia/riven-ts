@@ -66,3 +66,33 @@ it("tags every job with the media item", async ({
     Array.from(contexts, () => ({ mediaItemId: scrapedMovie.id })),
   );
 });
+
+it("only attempts the pinned stream, without ranking the item's streams", async ({
+  scrapedMovieContext: {
+    scrapedMovie,
+    streams: [, pinnedStream],
+  },
+  getFirstAddedFlowJob,
+}) => {
+  expect.assert(pinnedStream);
+
+  const parent = { id: "parent-id", queue: "bull:process-media-item" };
+
+  await enqueueDownloadItem({
+    item: scrapedMovie,
+    opts: { parent },
+    pinnedInfoHash: pinnedStream.infoHash,
+  });
+
+  const [findValidTorrentNode] = getFirstAddedFlowJob().children ?? [];
+
+  expect(findValidTorrentNode).toMatchObject({
+    queueName: "download-item.find-valid-torrent",
+    data: {
+      id: scrapedMovie.id,
+      failedInfoHashes: [],
+      pinnedInfoHash: pinnedStream.infoHash,
+    },
+    children: [],
+  });
+});

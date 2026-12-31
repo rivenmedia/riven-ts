@@ -1,6 +1,7 @@
 import { journeyFixtures } from "@repo/util-e2e";
 
 import { http } from "msw/http";
+import path from "node:path";
 
 import { expect, test } from "#playwright/integrated-fixtures.ts";
 import { trackSubscriptions } from "#playwright/track-subscriptions.ts";
@@ -10,7 +11,7 @@ import type { AnyHandler } from "msw";
 
 const { unrequestedMovie, unrequestedShow, season, episode } =
   journeyFixtures.mediaDetails;
-const { movieRequest } = journeyFixtures;
+const { movieRequest, manualScrape } = journeyFixtures;
 
 test.use({ signedInAs: "user" });
 
@@ -180,5 +181,113 @@ test.describe("a requested movie", () => {
     await riven.control.releaseGate(movieRequest.downloadGateKey);
 
     await expect(page.getByRole("status", { name: "Completed" })).toBeVisible();
+  });
+});
+
+test.describe("manually scraping a completed movie", () => {
+  test.use({ scenario: "e2e-manual-scrape" });
+
+  const moviePath = `/details/media/movie/${manualScrape.movie.tmdbId.toString()}`;
+
+  /** The torrent's title, which is its file name without the extension */
+  const titleOf = ({ fileName }: { fileName: string }) =>
+    path.parse(fileName).name;
+
+  test.describe("as a manager", () => {
+    test.use({ signedInAs: "manager" });
+
+    test("downloads the ranked stream the manager picks", async ({
+      page,
+      riven,
+    }) => {
+      await page.goto(moviePath);
+
+      const manualScrapeButton = page.getByRole("button", {
+        name: "Manual scrape",
+      });
+
+      await waitForHydration(manualScrapeButton);
+      await manualScrapeButton.click();
+
+      const dialog = page.getByRole("dialog", {
+        name: `Manual scrape: ${manualScrape.movie.title}`,
+      });
+
+      // Ranking drops the trash torrent, so only the ranked torrents are listed
+      await expect(dialog.getByText("2 ranked streams")).toBeVisible();
+      await expect(
+        dialog.getByText(titleOf(manualScrape.trashTorrent)),
+      ).toHaveCount(0);
+
+      // Picks the stream Riven would try second, rather than the one it would download itself
+      const secondRow = dialog.getByRole("row").filter({
+        has: page.getByRole("button", { name: "Use stream #2" }),
+      });
+      const secondRowText = (await secondRow.textContent()) ?? "";
+      const selectedTorrent = manualScrape.rankedTorrents.find((torrent) =>
+        secondRowText.includes(titleOf(torrent)),
+      );
+
+      if (!selectedTorrent) {
+        throw new Error(
+          `Stream #2 isn't one of the ranked torrents: ${secondRowText}`,
+        );
+      }
+
+      await secondRow.getByRole("button", { name: "Use stream #2" }).click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Download stream" })
+        .click();
+
+      await expect(
+        page.getByText(
+          `Downloading the selected stream for “${manualScrape.movie.title}”`,
+        ),
+      ).toBeVisible();
+      await expect(dialog).toBeHidden();
+
+      // The scenario holds the download, so the movie stays scraped until the gate is released
+      await expect(page.getByRole("status", { name: "Scraped" })).toBeVisible();
+
+      await riven.control.releaseGate(manualScrape.downloadGateKey);
+
+      await expect(
+        page.getByRole("status", { name: "Completed" }),
+      ).toBeVisible();
+
+      // The movie now uses the picked stream
+      await manualScrapeButton.click();
+
+      await expect(
+        dialog
+          .getByRole("row")
+          .filter({
+            hasText: titleOf(selectedTorrent),
+          })
+          .getByText("Active", { exact: true }),
+      ).toBeVisible();
+    });
+  });
+
+  test.describe("as a user", () => {
+    test.use({ signedInAs: "user" });
+
+    test("can't scrape the movie by hand", async ({ page }) => {
+      await page.goto(moviePath);
+
+      await expect(
+        page.getByRole("status", { name: "Completed" }),
+      ).toBeVisible();
+
+      // The item actions render with the movie's heading, as they share its loading boundary
+      await expect(
+        page.getByRole("heading", { name: manualScrape.movie.title, level: 1 }),
+      ).toBeVisible();
+
+      await expect(
+        page.getByRole("button", { name: "Manual scrape" }),
+      ).toHaveCount(0);
+    });
   });
 });
